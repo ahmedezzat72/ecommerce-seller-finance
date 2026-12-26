@@ -1,0 +1,385 @@
+#!/usr/bin/env python3
+"""Build ecommerce-seller-finance.xlsx — SellerLedger SAMPLE workbook.
+
+Standalone (openpyxl only). Usage:
+    python3 build_workbook.py            # writes ecommerce-seller-finance.xlsx beside this file
+    python3 build_workbook.py out.xlsx   # optional output path
+
+All data is fictional SAMPLE. Yellow = input, blue = formula.
+Logic: net = gross - refund; commission = net * channel commission %;
+gateway = (net + shipCharged) * channel gateway %;
+expected payout = net + shipCharged - commission - gateway - shipCost;
+variance = received - expected (blank until payout arrives);
+COGS = 0 for returned orders, else qty * unitCost;
+contribution = net - COGS - commission - gateway - (shipCost - shipCharged).
+Seed dates are relative to the build date.
+"""
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.datavalidation import DataValidation
+
+CHANNELS = [  # name, commission %, gateway %
+    ("متجر خاص SAMPLE", 0.0, 0.025),
+    ("منصة بيع SAMPLE", 0.12, 0.0),
+    ("قناة اجتماعية SAMPLE", 0.05, 0.018),
+]
+SKUS = [  # sku, product, category, price, cost
+    ("SKU-A", "سماعات لاسلكية SAMPLE", "إلكترونيات", 1200, 720),
+    ("SKU-B", "حقيبة ظهر SAMPLE", "إكسسوارات", 850, 460),
+    ("SKU-C", "مصباح مكتب SAMPLE", "منزل", 640, 350),
+    ("SKU-D", "حذاء رياضي SAMPLE", "أزياء", 1600, 980),
+    ("SKU-E", "زجاجة حرارية SAMPLE", "منزل", 420, 210),
+    ("SKU-F", "لوحة مفاتيح SAMPLE", "إلكترونيات", 1450, 1050),
+    ("SKU-G", "غطاء هاتف SAMPLE", "إكسسوارات", 180, 150),
+]
+STATUS_AR = {"delivered": "تم التسليم", "returned": "مرتجع",
+             "refunded": "مسترد جزئيًا", "shipped": "قيد الشحن"}
+# daysAgo, channelIdx, skuIdx, qty, refund, shipCharged, shipCost, status, payoutDelta|None
+SEED = [
+    (1, 0, 0, 2, 0, 60, 75, "delivered", 0),
+    (2, 1, 3, 1, 0, 0, 90, "delivered", -45),
+    (3, 2, 1, 1, 0, 50, 65, "delivered", 0),
+    (4, 1, 0, 1, 0, 0, 80, "delivered", 0),
+    (5, 0, 2, 2, 0, 60, 70, "shipped", None),
+    (6, 1, 6, 4, 0, 0, 60, "delivered", 0),
+    (7, 2, 4, 2, 0, 45, 60, "delivered", 0),
+    (8, 1, 1, 1, 850, 0, 65, "returned", 0),
+    (9, 0, 5, 1, 0, 60, 85, "delivered", -20),
+    (10, 1, 2, 1, 200, 0, 70, "refunded", 0),
+    (11, 2, 3, 1, 0, 70, 95, "delivered", 0),
+    (12, 1, 4, 4, 0, 0, 60, "delivered", 0),
+    (13, 0, 1, 2, 0, 60, 80, "delivered", 0),
+    (14, 1, 5, 1, 0, 0, 85, "shipped", None),
+    (15, 2, 0, 1, 1200, 0, 75, "returned", 0),
+    (16, 1, 3, 2, 0, 0, 110, "delivered", -80),
+    (17, 0, 4, 3, 0, 50, 65, "delivered", 0),
+    (18, 2, 6, 1, 0, 40, 55, "delivered", 0),
+]
+
+INDIGO = "241A5E"
+CORAL = "FF7A59"
+YELLOW = PatternFill("solid", fgColor="FFF2B8")   # input
+BLUE = PatternFill("solid", fgColor="DCE9F7")     # formula
+HEADER_FILL = PatternFill("solid", fgColor=INDIGO)
+TITLE_FILL = PatternFill("solid", fgColor="3B2E7A")
+HEADER_FONT = Font(name="Calibri", bold=True, color="FFFFFF", size=11)
+TITLE_FONT = Font(name="Calibri", bold=True, color="FFFFFF", size=15)
+BOLD = Font(name="Calibri", bold=True, size=11)
+NORMAL = Font(name="Calibri", size=11)
+THIN = Border(*[Side(style="thin", color="B9B0DD")] * 4)
+MONEY = '#,##0.00'
+PCT = '0.0%'
+ORDERS_LAST = 61          # header + 60 rows (18 seed + spare)
+CH_LAST = 10              # channel rows 2..10
+SKU_LAST = 15             # sku rows 2..15
+
+
+def r2(n):
+    return round(n + 1e-9, 2)
+
+
+def expected_payout(row):
+    _, ch, sk, qty, refund, ship_ch, ship_cost, _, _ = row
+    gross = qty * SKUS[sk][3]
+    net = gross - refund
+    commission = r2(net * CHANNELS[ch][1])
+    gateway = r2((net + ship_ch) * CHANNELS[ch][2])
+    return r2(net + ship_ch - commission - gateway - ship_cost)
+
+
+def style_header(ws, row, ncols):
+    for c in range(1, ncols + 1):
+        cell = ws.cell(row=row, column=c)
+        cell.fill = HEADER_FILL
+        cell.font = HEADER_FONT
+        cell.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        cell.border = THIN
+    ws.row_dimensions[row].height = 34
+
+
+def setup_sheet(ws, widths, freeze="A2", landscape=True):
+    ws.sheet_view.rightToLeft = True
+    for i, w in enumerate(widths, 1):
+        ws.column_dimensions[get_column_letter(i)].width = w
+    if freeze:
+        ws.freeze_panes = freeze
+    ws.page_setup.orientation = "landscape" if landscape else "portrait"
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.print_title_rows = "1:1"
+
+
+def put(ws, row, col, value, fill=None, fmt=None, font=NORMAL, align=None):
+    cell = ws.cell(row=row, column=col, value=value)
+    cell.font = font
+    cell.border = THIN
+    if fill:
+        cell.fill = fill
+    if fmt:
+        cell.number_format = fmt
+    if align:
+        cell.alignment = Alignment(horizontal=align, vertical="center", wrap_text=True)
+    return cell
+
+
+def build(out_path):
+    today = date.today()
+    wb = Workbook()
+
+    # ---------- شرح ----------
+    ws = wb.active
+    ws.title = "شرح"
+    setup_sheet(ws, [110], freeze=None, landscape=False)
+    lines = [
+        ("SellerLedger — مالية بائع التجارة الإلكترونية (SAMPLE)", TITLE_FONT, TITLE_FILL),
+        ("كل البيانات خيالية وموسومة SAMPLE — أسماء القنوات والمنتجات عامة وليست أي علامة حقيقية.", BOLD, None),
+        ("الأصفر = إدخال، الأزرق = معادلة. لا ماكرو ولا روابط خارجية. تواريخ البذرة نسبية ليوم بناء الملف.", NORMAL, None),
+        ("منطق الحساب والافتراضات:", BOLD, None),
+        ("• إجمالي المبيعات = الكمية × سعر الوحدة. صافي المبيعات = الإجمالي − المسترد/المرتجع.", NORMAL, None),
+        ("• عمولة القناة = صافي المبيعات × نسبة عمولة القناة (الأساس: الصافي).", NORMAL, None),
+        ("• رسوم بوابة الدفع = (صافي المبيعات + الشحن المحصّل من العميل) × نسبة البوابة (الأساس: المحصّل).", NORMAL, None),
+        ("• التحويل المتوقع Payout = الصافي + الشحن المحصّل − العمولة − البوابة − تكلفة الشحن.", NORMAL, None),
+        ("  افتراض صريح: تكلفة الشحن تُخصم قبل التحويل في كل القنوات (موحّد للمقارنة).", NORMAL, None),
+        ("• فرق التحويل = المستلم فعليًا − المتوقع، ويظهر فقط بعد وصول التحويل (اترك المستلم فارغًا = بانتظار التحويل).", NORMAL, None),
+        ("• تكلفة البضاعة COGS = صفر للطلب المرتجع (الصنف عاد للمخزون)، وإلا الكمية × تكلفة الوحدة.", NORMAL, None),
+        ("• هامش المساهمة = الصافي − COGS − العمولة − البوابة − (تكلفة الشحن − الشحن المحصّل).", NORMAL, None),
+        ("الشيتات: طلبات (60 صفًا بصفوف احتياطية) · قنوات وعمولات · مطابقة Payout · هامش SKU · لوحة · فحوصات صفرية.", NORMAL, None),
+        ("بداية فترة جديدة: انسخ الملف، امسح الخلايا الصفراء في شيت طلبات فقط، وابدأ الإدخال — المعادلات جاهزة.", NORMAL, None),
+        ("النطاق الصادق: نموذج محفظة أعمال وتعليم صمّمه محاسب؛ ليس نظامًا متكاملًا ولا يقدم إقرارات ضريبية.", NORMAL, None),
+        ("المؤلف: أحمد عزت أحمد — تقارير مالية وقوائم أرباح وخسائر ومطابقة إيرادات وأنظمة Excel — القاهرة وعن بُعد.", NORMAL, None),
+    ]
+    for i, (text, font, fill) in enumerate(lines, 1):
+        c = put(ws, i, 1, text, fill=fill, font=font, align="right")
+        c.alignment = Alignment(horizontal="right", vertical="center", wrap_text=True)
+        ws.row_dimensions[i].height = 30 if i == 1 else 22
+
+    # ---------- طلبات ----------
+    ws = wb.create_sheet("طلبات")
+    headers = ["رقم الطلب", "التاريخ", "قناة البيع", "SKU", "المنتج", "التصنيف", "الكمية",
+               "سعر الوحدة", "تكلفة الوحدة", "إجمالي المبيعات", "المسترد/المرتجع", "صافي المبيعات",
+               "شحن محصّل", "تكلفة الشحن", "عمولة القناة", "رسوم البوابة", "التحويل المتوقع",
+               "التحويل المستلم", "فرق التحويل", "COGS", "هامش المساهمة", "حالة الطلب", "حالة التحويل"]
+    widths = [12, 12, 20, 10, 24, 13, 9, 12, 12, 14, 14, 14, 11, 11, 12, 12, 14, 14, 12, 12, 14, 13, 16]
+    setup_sheet(ws, widths)
+    for c, h in enumerate(headers, 1):
+        ws.cell(row=1, column=c, value=h)
+    style_header(ws, 1, len(headers))
+    ws.auto_filter.ref = f"A1:W{ORDERS_LAST}"
+    ch_range = f"'قنوات وعمولات'!$A$2:$A${CH_LAST}"
+    for r in range(2, ORDERS_LAST + 1):
+        seed = SEED[r - 2] if r - 2 < len(SEED) else None
+        inputs = {}
+        if seed:
+            days, ch, sk, qty, refund, ship_ch, ship_cost, status, delta = seed
+            received = None if delta is None else r2(expected_payout(seed) + delta)
+            inputs = {1: f"ORD-{1001 + r - 2}", 2: today - timedelta(days=days),
+                      3: CHANNELS[ch][0], 4: SKUS[sk][0], 5: SKUS[sk][1], 6: SKUS[sk][2],
+                      7: qty, 8: SKUS[sk][3], 9: SKUS[sk][4], 11: refund,
+                      13: ship_ch, 14: ship_cost, 18: received, 22: STATUS_AR[status]}
+        for col in (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 14, 18, 22):
+            fmt = "yyyy-mm-dd" if col == 2 else (MONEY if col in (8, 9, 11, 13, 14, 18) else None)
+            put(ws, r, col, inputs.get(col), fill=YELLOW, fmt=fmt)
+        formulas = {
+            10: f'=IF($A{r}="","",ROUND($G{r}*$H{r},2))',
+            12: f'=IF($A{r}="","",$J{r}-$K{r})',
+            15: f'=IF($A{r}="","",ROUND($L{r}*INDEX(\'قنوات وعمولات\'!$B$2:$B${CH_LAST},MATCH($C{r},{ch_range},0)),2))',
+            16: f'=IF($A{r}="","",ROUND(($L{r}+$M{r})*INDEX(\'قنوات وعمولات\'!$C$2:$C${CH_LAST},MATCH($C{r},{ch_range},0)),2))',
+            17: f'=IF($A{r}="","",$L{r}+$M{r}-$O{r}-$P{r}-$N{r})',
+            19: f'=IF(OR($A{r}="",$R{r}=""),"",$R{r}-$Q{r})',
+            20: f'=IF($A{r}="","",IF($V{r}="مرتجع",0,ROUND($G{r}*$I{r},2)))',
+            21: f'=IF($A{r}="","",$L{r}-$T{r}-$O{r}-$P{r}-($N{r}-$M{r}))',
+            23: (f'=IF($A{r}="","",IF($R{r}="","بانتظار التحويل",'
+                 f'IF($S{r}<-0.01,"عجز",IF($S{r}>0.01,"زيادة","مطابق"))))'),
+        }
+        for col, f in formulas.items():
+            put(ws, r, col, f, fill=BLUE, fmt=MONEY if col != 23 else None)
+    dv_ch = DataValidation(type="list", formula1='"' + ",".join(c[0] for c in CHANNELS) + '"', allow_blank=True)
+    dv_sku = DataValidation(type="list", formula1='"' + ",".join(s[0] for s in SKUS) + '"', allow_blank=True)
+    dv_st = DataValidation(type="list", formula1='"' + ",".join(STATUS_AR.values()) + '"', allow_blank=True)
+    for dv, rng in ((dv_ch, f"C2:C{ORDERS_LAST}"), (dv_sku, f"D2:D{ORDERS_LAST}"), (dv_st, f"V2:V{ORDERS_LAST}")):
+        ws.add_data_validation(dv)
+        dv.add(rng)
+
+    O = f"طلبات!$A$2:$W${ORDERS_LAST}"  # noqa: F841 (documented range)
+    def oc(col):  # orders column range
+        return f"طلبات!${col}$2:${col}${ORDERS_LAST}"
+
+    # ---------- قنوات وعمولات ----------
+    ws = wb.create_sheet("قنوات وعمولات")
+    headers = ["قناة البيع", "عمولة القناة %", "بوابة الدفع %", "عدد الطلبات", "إجمالي المبيعات",
+               "المسترد", "صافي المبيعات", "العمولات", "رسوم البوابات", "التحويل المتوقع",
+               "التحويل المستلم", "فرق التحويل", "بانتظار التحويل"]
+    setup_sheet(ws, [24, 14, 14, 12, 15, 12, 15, 12, 13, 15, 15, 13, 15])
+    for c, h in enumerate(headers, 1):
+        ws.cell(row=1, column=c, value=h)
+    style_header(ws, 1, len(headers))
+    ws.auto_filter.ref = f"A1:M{CH_LAST}"
+    for r in range(2, CH_LAST + 1):
+        ch = CHANNELS[r - 2] if r - 2 < len(CHANNELS) else (None, None, None)
+        put(ws, r, 1, ch[0], fill=YELLOW)
+        put(ws, r, 2, ch[1], fill=YELLOW, fmt=PCT)
+        put(ws, r, 3, ch[2], fill=YELLOW, fmt=PCT)
+        crit = f"{oc('C')},$A{r}"
+        formulas = {
+            4: f'=IF($A{r}="","",COUNTIFS({crit}))',
+            5: f'=IF($A{r}="","",SUMIFS({oc("J")},{crit}))',
+            6: f'=IF($A{r}="","",SUMIFS({oc("K")},{crit}))',
+            7: f'=IF($A{r}="","",SUMIFS({oc("L")},{crit}))',
+            8: f'=IF($A{r}="","",SUMIFS({oc("O")},{crit}))',
+            9: f'=IF($A{r}="","",SUMIFS({oc("P")},{crit}))',
+            10: f'=IF($A{r}="","",SUMIFS({oc("Q")},{crit}))',
+            11: f'=IF($A{r}="","",SUMIFS({oc("R")},{crit}))',
+            12: f'=IF($A{r}="","",SUMIFS({oc("S")},{crit}))',
+            13: f'=IF($A{r}="","",$J{r}-($K{r}-$L{r}))',
+        }
+        for col, f in formulas.items():
+            put(ws, r, col, f, fill=BLUE, fmt=None if col == 4 else MONEY)
+    tr = CH_LAST + 2
+    put(ws, tr, 1, "الإجمالي", font=BOLD)
+    for col in range(4, 14):
+        letter = get_column_letter(col)
+        put(ws, tr, col, f"=SUM({letter}2:{letter}{CH_LAST})", fill=BLUE,
+            fmt=None if col == 4 else MONEY, font=BOLD)
+
+    # ---------- مطابقة Payout ----------
+    ws = wb.create_sheet("مطابقة Payout")
+    headers = ["قناة البيع", "التحويل المتوقع الكلي", "التحويل المستلم", "فرق التحويل",
+               "بانتظار التحويل", "طلبات بعجز", "طلبات بانتظار التحويل", "الحالة"]
+    setup_sheet(ws, [26, 20, 18, 16, 18, 14, 20, 16])
+    for c, h in enumerate(headers, 1):
+        ws.cell(row=1, column=c, value=h)
+    style_header(ws, 1, len(headers))
+    for r in range(2, CH_LAST + 1):
+        put(ws, r, 1, f"=IF('قنوات وعمولات'!$A{r}=\"\",\"\",'قنوات وعمولات'!$A{r})", fill=BLUE)
+        crit = f"{oc('C')},$A{r}"
+        formulas = {
+            2: f'=IF($A{r}="","",SUMIFS({oc("Q")},{crit}))',
+            3: f'=IF($A{r}="","",SUMIFS({oc("R")},{crit}))',
+            4: f'=IF($A{r}="","",SUMIFS({oc("S")},{crit}))',
+            5: f'=IF($A{r}="","",$B{r}-($C{r}-$D{r}))',
+            6: f'=IF($A{r}="","",COUNTIFS({crit},{oc("S")},"<-0.01"))',
+            7: f'=IF($A{r}="","",COUNTIFS({crit},{oc("W")},"بانتظار التحويل"))',
+            8: f'=IF($A{r}="","",IF($D{r}<-0.01,"عجز — راجع الكشف",IF($D{r}>0.01,"زيادة","مطابق")))',
+        }
+        for col, f in formulas.items():
+            put(ws, r, col, f, fill=BLUE, fmt=MONEY if col in (2, 3, 4, 5) else None)
+    put(ws, CH_LAST + 2, 1, "الإجمالي", font=BOLD)
+    for col in (2, 3, 4, 5, 6, 7):
+        letter = get_column_letter(col)
+        put(ws, CH_LAST + 2, col, f"=SUM({letter}2:{letter}{CH_LAST})", fill=BLUE,
+            fmt=MONEY if col in (2, 3, 4, 5) else None, font=BOLD)
+
+    # ---------- هامش SKU ----------
+    ws = wb.create_sheet("هامش SKU")
+    headers = ["SKU", "المنتج", "التصنيف", "عدد الطلبات", "إجمالي المبيعات", "المسترد",
+               "صافي المبيعات", "COGS", "عمولات وبوابات", "صافي الشحن", "هامش المساهمة",
+               "هامش %", "معدل المرتجع %", "تنبيه"]
+    setup_sheet(ws, [11, 26, 13, 12, 15, 12, 15, 12, 15, 12, 15, 10, 14, 18])
+    for c, h in enumerate(headers, 1):
+        ws.cell(row=1, column=c, value=h)
+    style_header(ws, 1, len(headers))
+    ws.auto_filter.ref = f"A1:N{SKU_LAST}"
+    for r in range(2, SKU_LAST + 1):
+        sk = SKUS[r - 2] if r - 2 < len(SKUS) else (None, None, None)
+        put(ws, r, 1, sk[0], fill=YELLOW)
+        put(ws, r, 2, sk[1], fill=YELLOW)
+        put(ws, r, 3, sk[2], fill=YELLOW)
+        crit = f"{oc('D')},$A{r}"
+        formulas = {
+            4: f'=IF($A{r}="","",COUNTIFS({crit}))',
+            5: f'=IF($A{r}="","",SUMIFS({oc("J")},{crit}))',
+            6: f'=IF($A{r}="","",SUMIFS({oc("K")},{crit}))',
+            7: f'=IF($A{r}="","",SUMIFS({oc("L")},{crit}))',
+            8: f'=IF($A{r}="","",SUMIFS({oc("T")},{crit}))',
+            9: f'=IF($A{r}="","",SUMIFS({oc("O")},{crit})+SUMIFS({oc("P")},{crit}))',
+            10: f'=IF($A{r}="","",SUMIFS({oc("N")},{crit})-SUMIFS({oc("M")},{crit}))',
+            11: f'=IF($A{r}="","",SUMIFS({oc("U")},{crit}))',
+            12: f'=IF($A{r}="","",IF($G{r}=0,0,$K{r}/$G{r}))',
+            13: f'=IF($A{r}="","",IF($E{r}=0,0,$F{r}/$E{r}))',
+            14: f'=IF($A{r}="","",IF($K{r}<-0.01,"هامش سالب",IF($M{r}>0.15,"مرتجع مرتفع","—")))',
+        }
+        for col, f in formulas.items():
+            fmt = PCT if col in (12, 13) else (None if col in (4, 14) else MONEY)
+            put(ws, r, col, f, fill=BLUE, fmt=fmt)
+    tr = SKU_LAST + 2
+    put(ws, tr, 1, "الإجمالي", font=BOLD)
+    for col in (4, 5, 6, 7, 8, 9, 10, 11):
+        letter = get_column_letter(col)
+        put(ws, tr, col, f"=SUM({letter}2:{letter}{SKU_LAST})", fill=BLUE,
+            fmt=None if col == 4 else MONEY, font=BOLD)
+
+    # ---------- لوحة ----------
+    ws = wb.create_sheet("لوحة")
+    setup_sheet(ws, [42, 20, 52], freeze=None, landscape=False)
+    ws.cell(row=1, column=1, value="المؤشر")
+    ws.cell(row=1, column=2, value="القيمة (جنيه — SAMPLE)")
+    ws.cell(row=1, column=3, value="ملاحظة")
+    style_header(ws, 1, 3)
+    kpis = [
+        ("عدد الطلبات", f"=COUNTA({oc('A')})", None, "طلبات مسجلة في شيت طلبات"),
+        ("إجمالي المبيعات Gross", f"=SUM({oc('J')})", MONEY, "كمية × سعر"),
+        ("المسترد / المرتجع", f"=SUM({oc('K')})", MONEY, ""),
+        ("معدل المرتجع %", "=IF(B3=0,0,B4/B3)", PCT, "المسترد ÷ الإجمالي"),
+        ("صافي المبيعات Net", f"=SUM({oc('L')})", MONEY, "إجمالي − مسترد"),
+        ("شحن محصّل من العميل", f"=SUM({oc('M')})", MONEY, ""),
+        ("تكلفة الشحن", f"=SUM({oc('N')})", MONEY, ""),
+        ("صافي الشحن", "=B8-B7", MONEY, "تكلفة − محصّل"),
+        ("عمولات القنوات", f"=SUM({oc('O')})", MONEY, "على صافي المبيعات"),
+        ("رسوم بوابات الدفع", f"=SUM({oc('P')})", MONEY, "على الصافي + الشحن المحصّل"),
+        ("التحويل المتوقع Payout", f"=SUM({oc('Q')})", MONEY, "صافي + محصّل − عمولة − بوابة − تكلفة شحن"),
+        ("التحويل المستلم", f"=SUM({oc('R')})", MONEY, "الفعلي الواصل فقط"),
+        ("فرق التحويل Variance", f"=SUM({oc('S')})", MONEY, "مستلم − متوقع (للواصل فقط)"),
+        ("بانتظار التحويل", "=B12-(B13-B14)", MONEY, "متوقع لم يصل بعد"),
+        ("تكلفة البضاعة COGS", f"=SUM({oc('T')})", MONEY, "المرتجع صفر"),
+        ("هامش المساهمة", f"=SUM({oc('U')})", MONEY, "بعد الرسوم وصافي الشحن"),
+        ("هامش المساهمة %", "=IF(B6=0,0,B17/B6)", PCT, "من صافي المبيعات"),
+        ("طلبات بعجز تحويل", f'=COUNTIFS({oc("S")},"<-0.01")', None, "تحتاج مراجعة كشف التحويلات"),
+        ("طلبات بانتظار التحويل", f'=COUNTIFS({oc("W")},"بانتظار التحويل")', None, ""),
+    ]
+    for i, (label, formula, fmt, note) in enumerate(kpis, 2):
+        put(ws, i, 1, label, font=BOLD)
+        put(ws, i, 2, formula, fill=BLUE, fmt=fmt)
+        put(ws, i, 3, note)
+
+    # ---------- فحوصات ----------
+    ws = wb.create_sheet("فحوصات")
+    setup_sheet(ws, [72, 20, 30], freeze=None, landscape=False)
+    ws.cell(row=1, column=1, value="فحص المطابقة (يجب أن يكون 0.00)")
+    ws.cell(row=1, column=2, value="الفرق")
+    ws.cell(row=1, column=3, value="الحالة")
+    style_header(ws, 1, 3)
+    ch_total = CH_LAST + 2
+    sku_total = SKU_LAST + 2
+    checks = [
+        ("إجمالي المبيعات − المسترد − صافي المبيعات", "=لوحة!B3-لوحة!B4-لوحة!B6"),
+        ("التحويل المتوقع − (الصافي + شحن محصّل − عمولات − بوابات − تكلفة شحن)",
+         "=لوحة!B12-(لوحة!B6+لوحة!B7-لوحة!B10-لوحة!B11-لوحة!B8)"),
+        ("فرق التحويل − (المستلم − متوقع الطلبات المستلمة)",
+         f"=لوحة!B14-(لوحة!B13-(لوحة!B12-لوحة!B15))"),
+        ("هامش المساهمة − (التحويل المتوقع − COGS)", "=لوحة!B17-(لوحة!B12-لوحة!B16)"),
+        ("مجموع صافي القنوات − صافي المبيعات", f"='قنوات وعمولات'!G{ch_total}-لوحة!B6"),
+        ("مجموع هامش الأصناف − هامش المساهمة", f"='هامش SKU'!K{sku_total}-لوحة!B17"),
+        ("مجموع فرق تحويل القنوات − فرق التحويل الكلي",
+         f"='مطابقة Payout'!D{ch_total}-لوحة!B14"),
+    ]
+    for i, (label, formula) in enumerate(checks, 2):
+        put(ws, i, 1, label)
+        put(ws, i, 2, formula, fill=BLUE, fmt=MONEY)
+        put(ws, i, 3, f'=IF(ABS(B{i})<0.005,"مطابق ✓","فرق — راجع")', fill=BLUE)
+
+    wb.save(out_path)
+    return out_path
+
+
+if __name__ == "__main__":
+    default = Path(__file__).resolve().parent / "ecommerce-seller-finance.xlsx"
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else default
+    build(out)
+    print(f"Wrote {out}")
