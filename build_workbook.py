@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ecommerce-seller-finance.xlsx — SellerLedger SAMPLE workbook.
+"""Build ecommerce-seller-finance.xlsx — SellerLedger v2 workbook (2026-12-27).
 
 Standalone (openpyxl only). Usage:
     python3 build_workbook.py            # writes ecommerce-seller-finance.xlsx beside this file
@@ -39,6 +39,18 @@ SKUS = [  # sku, product, category, price, cost
 ]
 STATUS_AR = {"delivered": "تم التسليم", "returned": "مرتجع",
              "refunded": "مسترد جزئيًا", "shipped": "قيد الشحن"}
+RETURN_AR = ["لا مرتجع", "مرتجع بانتظار الاستلام", "تم استلام المرتجع",
+             "استرداد بانتظار التنفيذ", "تمت التسوية"]
+REASON_AR = ["فرق عمولة قناة", "فرق رسوم بوابة دفع", "فرق شحن",
+             "مرتجع/استرداد لم يظهر بعد", "تسوية/خصم من القناة", "سبب آخر"]
+# seed return status / exception reason / note by order id (v2)
+SEED_V2 = {
+    "ORD-1002": ("لا مرتجع", "فرق عمولة قناة", "SAMPLE: عمولة المنصة أعلى من المتفق عليه"),
+    "ORD-1008": ("تم استلام المرتجع", "", ""),
+    "ORD-1009": ("لا مرتجع", "فرق شحن", "SAMPLE: خصم شحن إضافي من البوابة"),
+    "ORD-1010": ("استرداد بانتظار التنفيذ", "", ""),
+    "ORD-1015": ("مرتجع بانتظار الاستلام", "", ""),
+}
 # daysAgo, channelIdx, skuIdx, qty, refund, shipCharged, shipCost, status, payoutDelta|None
 SEED = [
     (1, 0, 0, 2, 0, 60, 75, "delivered", 0),
@@ -144,15 +156,20 @@ def build(out_path):
         ("منطق الحساب والافتراضات:", BOLD, None),
         ("• إجمالي المبيعات = الكمية × سعر الوحدة. صافي المبيعات = الإجمالي − المسترد/المرتجع.", NORMAL, None),
         ("• عمولة القناة = صافي المبيعات × نسبة عمولة القناة (الأساس: الصافي).", NORMAL, None),
-        ("• رسوم بوابة الدفع = (صافي المبيعات + الشحن المحصّل من العميل) × نسبة البوابة (الأساس: المحصّل).", NORMAL, None),
-        ("• التحويل المتوقع Payout = الصافي + الشحن المحصّل − العمولة − البوابة − تكلفة الشحن.", NORMAL, None),
-        ("  افتراض صريح: تكلفة الشحن تُخصم قبل التحويل في كل القنوات (موحّد للمقارنة).", NORMAL, None),
+        ("• رسوم بوابة الدفع = (صافي المبيعات + الشحن المحصل من العميل) × نسبة البوابة (الأساس: المحصل).", NORMAL, None),
+        ("• التحويل المتوقع Payout = الصافي + الشحن المحصل − العمولة − البوابة − تكلفة الشحن.", NORMAL, None),
+        ("  افتراض صريح: تكلفة الشحن تُخصم قبل التحويل في كل القنوات (موحد للمقارنة).", NORMAL, None),
         ("• فرق التحويل = المستلم فعليًا − المتوقع، ويظهر فقط بعد وصول التحويل (اترك المستلم فارغًا = بانتظار التحويل).", NORMAL, None),
         ("• تكلفة البضاعة COGS = صفر للطلب المرتجع (الصنف عاد للمخزون)، وإلا الكمية × تكلفة الوحدة.", NORMAL, None),
-        ("• هامش المساهمة = الصافي − COGS − العمولة − البوابة − (تكلفة الشحن − الشحن المحصّل).", NORMAL, None),
-        ("الشيتات: طلبات (60 صفًا بصفوف احتياطية) · قنوات وعمولات · مطابقة Payout · هامش SKU · لوحة · فحوصات صفرية.", NORMAL, None),
+        ("• هامش المساهمة = الصافي − COGS − العمولة − البوابة − (تكلفة الشحن − الشحن المحصل).", NORMAL, None),
+        ("الشيتات: طلبات (60 صفًا بصفوف احتياطية) · قنوات وعمولات · مطابقة Payout · استثناءات التحويل · أعمار مستحقات القنوات · هامش SKU · لوحة · فحوصات صفرية.", NORMAL, None),
+        ("v2 — 2026-12-27: أعمدة حالة المرتجع وسبب الاستثناء والملاحظة في شيت طلبات (إدخال أصفر بقوائم تحقق).", BOLD, None),
+        ("• استثناءات التحويل: كل فرق غير صفري يصنف سببه في عمود سبب الاستثناء؛ الفارغ = غير مصنف ويظهر في شيت الاستثناءات.", NORMAL, None),
+        ("• أعمار مستحقات القنوات: قيمة متوقعة بانتظار التحويل في فئات عمر من تاريخ الطلب حتى خلية «حتى تاريخ» (غيرها ليتحدث التوزيع).", NORMAL, None),
+        ("• حالة المرتجع تتابع دورة المرتجع/الاسترداد حتى التسوية، ولا تغير الحسابات.", NORMAL, None),
+        ("• قفل شهر قناة والاستيراد والنسخ الاحتياطي موجودة في تطبيق الويب v2؛ في المصنف احم الشيت يدويًا إن احتجت.", NORMAL, None),
         ("بداية فترة جديدة: انسخ الملف، امسح الخلايا الصفراء في شيت طلبات فقط، وابدأ الإدخال — المعادلات جاهزة.", NORMAL, None),
-        ("النطاق الصادق: نموذج محفظة أعمال وتعليم صمّمه محاسب؛ ليس نظامًا متكاملًا ولا يقدم إقرارات ضريبية.", NORMAL, None),
+        ("النطاق الصادق: نموذج محفظة أعمال وتعليم صممه محاسب؛ ليس نظامًا متكاملًا ولا يقدم إقرارات ضريبية.", NORMAL, None),
         ("المؤلف: أحمد عزت أحمد — تقارير مالية وقوائم أرباح وخسائر ومطابقة إيرادات وأنظمة Excel — القاهرة وعن بُعد.", NORMAL, None),
     ]
     for i, (text, font, fill) in enumerate(lines, 1):
@@ -164,14 +181,15 @@ def build(out_path):
     ws = wb.create_sheet("طلبات")
     headers = ["رقم الطلب", "التاريخ", "قناة البيع", "SKU", "المنتج", "التصنيف", "الكمية",
                "سعر الوحدة", "تكلفة الوحدة", "إجمالي المبيعات", "المسترد/المرتجع", "صافي المبيعات",
-               "شحن محصّل", "تكلفة الشحن", "عمولة القناة", "رسوم البوابة", "التحويل المتوقع",
-               "التحويل المستلم", "فرق التحويل", "COGS", "هامش المساهمة", "حالة الطلب", "حالة التحويل"]
-    widths = [12, 12, 20, 10, 24, 13, 9, 12, 12, 14, 14, 14, 11, 11, 12, 12, 14, 14, 12, 12, 14, 13, 16]
+               "شحن محصل", "تكلفة الشحن", "عمولة القناة", "رسوم البوابة", "التحويل المتوقع",
+               "التحويل المستلم", "فرق التحويل", "COGS", "هامش المساهمة", "حالة الطلب", "حالة التحويل",
+               "حالة المرتجع", "سبب الاستثناء", "ملاحظة"]
+    widths = [12, 12, 20, 10, 24, 13, 9, 12, 12, 14, 14, 14, 11, 11, 12, 12, 14, 14, 12, 12, 14, 13, 16, 22, 22, 30]
     setup_sheet(ws, widths)
     for c, h in enumerate(headers, 1):
         ws.cell(row=1, column=c, value=h)
     style_header(ws, 1, len(headers))
-    ws.auto_filter.ref = f"A1:W{ORDERS_LAST}"
+    ws.auto_filter.ref = f"A1:Z{ORDERS_LAST}"
     ch_range = f"'قنوات وعمولات'!$A$2:$A${CH_LAST}"
     for r in range(2, ORDERS_LAST + 1):
         seed = SEED[r - 2] if r - 2 < len(SEED) else None
@@ -179,11 +197,14 @@ def build(out_path):
         if seed:
             days, ch, sk, qty, refund, ship_ch, ship_cost, status, delta = seed
             received = None if delta is None else r2(expected_payout(seed) + delta)
-            inputs = {1: f"ORD-{1001 + r - 2}", 2: today - timedelta(days=days),
+            oid = f"ORD-{1001 + r - 2}"
+            v2 = SEED_V2.get(oid, ("لا مرتجع", "", ""))
+            inputs = {1: oid, 2: today - timedelta(days=days), 24: v2[0],
+                      25: v2[1] or None, 26: v2[2] or None,
                       3: CHANNELS[ch][0], 4: SKUS[sk][0], 5: SKUS[sk][1], 6: SKUS[sk][2],
                       7: qty, 8: SKUS[sk][3], 9: SKUS[sk][4], 11: refund,
                       13: ship_ch, 14: ship_cost, 18: received, 22: STATUS_AR[status]}
-        for col in (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 14, 18, 22):
+        for col in (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 14, 18, 22, 24, 25, 26):
             fmt = "yyyy-mm-dd" if col == 2 else (MONEY if col in (8, 9, 11, 13, 14, 18) else None)
             put(ws, r, col, inputs.get(col), fill=YELLOW, fmt=fmt)
         formulas = {
@@ -203,7 +224,11 @@ def build(out_path):
     dv_ch = DataValidation(type="list", formula1='"' + ",".join(c[0] for c in CHANNELS) + '"', allow_blank=True)
     dv_sku = DataValidation(type="list", formula1='"' + ",".join(s[0] for s in SKUS) + '"', allow_blank=True)
     dv_st = DataValidation(type="list", formula1='"' + ",".join(STATUS_AR.values()) + '"', allow_blank=True)
-    for dv, rng in ((dv_ch, f"C2:C{ORDERS_LAST}"), (dv_sku, f"D2:D{ORDERS_LAST}"), (dv_st, f"V2:V{ORDERS_LAST}")):
+    dv_ret = DataValidation(type="list", formula1='"' + ",".join(RETURN_AR) + '"', allow_blank=True)
+    dv_rsn = DataValidation(type="list", formula1='"' + ",".join(REASON_AR) + '"', allow_blank=True)
+    for dv, rng in ((dv_ch, f"C2:C{ORDERS_LAST}"), (dv_sku, f"D2:D{ORDERS_LAST}"),
+                    (dv_st, f"V2:V{ORDERS_LAST}"), (dv_ret, f"X2:X{ORDERS_LAST}"),
+                    (dv_rsn, f"Y2:Y{ORDERS_LAST}")):
         ws.add_data_validation(dv)
         dv.add(rng)
 
@@ -276,6 +301,67 @@ def build(out_path):
         put(ws, CH_LAST + 2, col, f"=SUM({letter}2:{letter}{CH_LAST})", fill=BLUE,
             fmt=MONEY if col in (2, 3, 4, 5) else None, font=BOLD)
 
+    # ---------- استثناءات التحويل (v2) ----------
+    ws = wb.create_sheet("استثناءات التحويل")
+    setup_sheet(ws, [34, 14, 16, 52])
+    for c, htxt in enumerate(["سبب الاستثناء", "عدد الاستثناءات", "مجموع الفروق", "ملاحظة"], 1):
+        ws.cell(row=1, column=c, value=htxt)
+    style_header(ws, 1, 4)
+    exc_rows = REASON_AR + ["غير مصنف — يحتاج مراجعة"]
+    for i, reason in enumerate(exc_rows, 2):
+        put(ws, i, 1, reason)
+        if reason.startswith("غير مصنف"):
+            put(ws, i, 2, f'=COUNTIFS({oc("S")},"<-0.01",{oc("Y")},"")'
+                          f'+COUNTIFS({oc("S")},">0.01",{oc("Y")},"")', fill=BLUE)
+            put(ws, i, 3, f'=SUMIFS({oc("S")},{oc("S")},"<-0.01",{oc("Y")},"")'
+                          f'+SUMIFS({oc("S")},{oc("S")},">0.01",{oc("Y")},"")',
+                fill=BLUE, fmt=MONEY)
+            put(ws, i, 4, "صنف السبب في عمود سبب الاستثناء بشيت طلبات")
+        else:
+            put(ws, i, 2, f'=COUNTIFS({oc("Y")},$A{i},{oc("S")},"<-0.01")'
+                          f'+COUNTIFS({oc("Y")},$A{i},{oc("S")},">0.01")', fill=BLUE)
+            put(ws, i, 3, f'=SUMIFS({oc("S")},{oc("Y")},$A{i},{oc("S")},"<-0.01")'
+                          f'+SUMIFS({oc("S")},{oc("Y")},$A{i},{oc("S")},">0.01")',
+                fill=BLUE, fmt=MONEY)
+            put(ws, i, 4, "")
+    exc_total = len(exc_rows) + 2
+    put(ws, exc_total, 1, "الإجمالي", font=BOLD)
+    put(ws, exc_total, 2, f"=SUM(B2:B{exc_total - 1})", fill=BLUE, font=BOLD)
+    put(ws, exc_total, 3, f"=SUM(C2:C{exc_total - 1})", fill=BLUE, fmt=MONEY, font=BOLD)
+    put(ws, exc_total, 4, "يجب أن يساوي فرق التحويل في اللوحة (فحص صفري)")
+
+    # ---------- أعمار مستحقات القنوات (v2) ----------
+    ws = wb.create_sheet("أعمار مستحقات القنوات")
+    setup_sheet(ws, [24, 14, 14, 14, 14, 16, 14, 14])
+    put(ws, 1, 1, "حتى تاريخ", font=BOLD)
+    put(ws, 1, 2, "=TODAY()", fill=YELLOW, fmt="yyyy-mm-dd")
+    put(ws, 1, 3, "قيمة متوقعة بانتظار التحويل حسب عمر الطلب — غير التاريخ ليتحدث التوزيع")
+    buckets = ["0-7 أيام", "8-14 يوم", "15-30 يوم", "31-60 يوم", "أكثر من 60 يوم"]
+    for c, htxt in enumerate(["قناة البيع"] + buckets + ["الإجمالي", "طلبات بانتظار التحويل"], 1):
+        ws.cell(row=2, column=c, value=htxt)
+    style_header(ws, 2, 8)
+    # date criteria per bucket relative to $B$1 (age = asOf - order date)
+    crit = [
+        [f'{oc("B")},">="&$B$1-7'],
+        [f'{oc("B")},">="&$B$1-14', f'{oc("B")},"<"&$B$1-7'],
+        [f'{oc("B")},">="&$B$1-30', f'{oc("B")},"<"&$B$1-14'],
+        [f'{oc("B")},">="&$B$1-60', f'{oc("B")},"<"&$B$1-30'],
+        [f'{oc("B")},"<"&$B$1-60'],
+    ]
+    for i, (ch_name, _c, _g) in enumerate(CHANNELS, 3):
+        put(ws, i, 1, ch_name)
+        for j, cr in enumerate(crit, 2):
+            put(ws, i, j, f'=SUMIFS({oc("Q")},{oc("C")},$A{i},{oc("R")},"=",'
+                          + ",".join(cr) + ")", fill=BLUE, fmt=MONEY)
+        put(ws, i, 7, f"=SUM(B{i}:F{i})", fill=BLUE, fmt=MONEY, font=BOLD)
+        put(ws, i, 8, f'=COUNTIFS({oc("C")},$A{i},{oc("R")},"=")', fill=BLUE)
+    aging_total = 3 + len(CHANNELS)
+    put(ws, aging_total, 1, "الإجمالي", font=BOLD)
+    for col in range(2, 9):
+        letter = get_column_letter(col)
+        put(ws, aging_total, col, f"=SUM({letter}3:{letter}{aging_total - 1})",
+            fill=BLUE, fmt=MONEY if col < 8 else None, font=BOLD)
+
     # ---------- هامش SKU ----------
     ws = wb.create_sheet("هامش SKU")
     headers = ["SKU", "المنتج", "التصنيف", "عدد الطلبات", "إجمالي المبيعات", "المسترد",
@@ -328,12 +414,12 @@ def build(out_path):
         ("المسترد / المرتجع", f"=SUM({oc('K')})", MONEY, ""),
         ("معدل المرتجع %", "=IF(B3=0,0,B4/B3)", PCT, "المسترد ÷ الإجمالي"),
         ("صافي المبيعات Net", f"=SUM({oc('L')})", MONEY, "إجمالي − مسترد"),
-        ("شحن محصّل من العميل", f"=SUM({oc('M')})", MONEY, ""),
+        ("شحن محصل من العميل", f"=SUM({oc('M')})", MONEY, ""),
         ("تكلفة الشحن", f"=SUM({oc('N')})", MONEY, ""),
-        ("صافي الشحن", "=B8-B7", MONEY, "تكلفة − محصّل"),
+        ("صافي الشحن", "=B8-B7", MONEY, "تكلفة − محصل"),
         ("عمولات القنوات", f"=SUM({oc('O')})", MONEY, "على صافي المبيعات"),
-        ("رسوم بوابات الدفع", f"=SUM({oc('P')})", MONEY, "على الصافي + الشحن المحصّل"),
-        ("التحويل المتوقع Payout", f"=SUM({oc('Q')})", MONEY, "صافي + محصّل − عمولة − بوابة − تكلفة شحن"),
+        ("رسوم بوابات الدفع", f"=SUM({oc('P')})", MONEY, "على الصافي + الشحن المحصل"),
+        ("التحويل المتوقع Payout", f"=SUM({oc('Q')})", MONEY, "صافي + محصل − عمولة − بوابة − تكلفة شحن"),
         ("التحويل المستلم", f"=SUM({oc('R')})", MONEY, "الفعلي الواصل فقط"),
         ("فرق التحويل Variance", f"=SUM({oc('S')})", MONEY, "مستلم − متوقع (للواصل فقط)"),
         ("بانتظار التحويل", "=B12-(B13-B14)", MONEY, "متوقع لم يصل بعد"),
@@ -342,6 +428,12 @@ def build(out_path):
         ("هامش المساهمة %", "=IF(B6=0,0,B17/B6)", PCT, "من صافي المبيعات"),
         ("طلبات بعجز تحويل", f'=COUNTIFS({oc("S")},"<-0.01")', None, "تحتاج مراجعة كشف التحويلات"),
         ("طلبات بانتظار التحويل", f'=COUNTIFS({oc("W")},"بانتظار التحويل")', None, ""),
+        ("استثناءات تحويل غير مصنفة",
+         f'=COUNTIFS({oc("S")},"<-0.01",{oc("Y")},"")+COUNTIFS({oc("S")},">0.01",{oc("Y")},"")',
+         None, "صنف سببها في شيت طلبات"),
+        ("مرتجعات/استرداد مفتوح",
+         f'=COUNTIF({oc("X")},"مرتجع بانتظار الاستلام")+COUNTIF({oc("X")},"استرداد بانتظار التنفيذ")',
+         None, "بانتظار الاستلام أو التنفيذ"),
     ]
     for i, (label, formula, fmt, note) in enumerate(kpis, 2):
         put(ws, i, 1, label, font=BOLD)
@@ -359,7 +451,7 @@ def build(out_path):
     sku_total = SKU_LAST + 2
     checks = [
         ("إجمالي المبيعات − المسترد − صافي المبيعات", "=لوحة!B3-لوحة!B4-لوحة!B6"),
-        ("التحويل المتوقع − (الصافي + شحن محصّل − عمولات − بوابات − تكلفة شحن)",
+        ("التحويل المتوقع − (الصافي + شحن محصل − عمولات − بوابات − تكلفة شحن)",
          "=لوحة!B12-(لوحة!B6+لوحة!B7-لوحة!B10-لوحة!B11-لوحة!B8)"),
         ("فرق التحويل − (المستلم − متوقع الطلبات المستلمة)",
          f"=لوحة!B14-(لوحة!B13-(لوحة!B12-لوحة!B15))"),
@@ -368,6 +460,10 @@ def build(out_path):
         ("مجموع هامش الأصناف − هامش المساهمة", f"='هامش SKU'!K{sku_total}-لوحة!B17"),
         ("مجموع فرق تحويل القنوات − فرق التحويل الكلي",
          f"='مطابقة Payout'!D{ch_total}-لوحة!B14"),
+        ("مجموع أعمار مستحقات القنوات − بانتظار التحويل",
+         f"='أعمار مستحقات القنوات'!G{aging_total}-لوحة!B15"),
+        ("مجموع استثناءات التحويل حسب السبب − فرق التحويل الكلي",
+         f"='استثناءات التحويل'!C{exc_total}-لوحة!B14"),
     ]
     for i, (label, formula) in enumerate(checks, 2):
         put(ws, i, 1, label)

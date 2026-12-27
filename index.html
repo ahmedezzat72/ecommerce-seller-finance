@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SellerLedger — مالية بائع التجارة الإلكترونية | SAMPLE</title>
-<meta name="description" content="نموذج SAMPLE لمطابقة تحويلات البائع (Payout) وعمولات القنوات وهامش SKU للتجارة الإلكترونية.">
+<title>SellerLedger — مالية بائع التجارة الإلكترونية</title>
+<meta name="description" content="نظام عربي RTL لمالية بائع التجارة الإلكترونية لعملك الفعلي: بداية فارغة، طلبات وقنوات، عمولات وبوابات، مطابقة تحويل متوقع مقابل مستلم مع استثناءات مصنفة، أعمار مستحقات القنوات، مرتجعات، قفل شهر قناة، هامش SKU، استيراد وتصدير Excel ونسخ احتياطي. بيانات SAMPLE اختيارية للتجربة فقط.">
 <style>
 :root{
   --bg:#120e2b; --bg2:#1a1440; --card:#211a4d; --card2:#281f5c;
@@ -120,7 +120,18 @@ footer a{color:var(--amber)}
   .brand{font-size:24px}
   .actions .btn{flex:1 1 100%}
 }
+.hidden{display:none !important}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.msg{min-height:22px;font-weight:700}
+.msg.err{color:var(--rose)}
+#importPreview ol{max-height:220px;overflow:auto}
+.guide ol{margin:0;padding-inline-start:22px;display:grid;gap:8px}
+td select{min-width:170px}
+#printArea{display:none}
 @media print{
+  body.printing-report .wrap{display:none}
+  body.printing-report #printArea{display:block;color:#111;background:#fff;padding:16px}
+  body.printing-report #printArea table{background:#fff;color:#111;min-width:0}
   body{background:#fff;color:#111;padding:0}
   .no-print{display:none !important}
   .card,.kpi,table{background:#fff;color:#111;box-shadow:none;border-color:#bbb}
@@ -135,9 +146,11 @@ footer a{color:var(--amber)}
 <div class="wrap">
 <header class="hero">
   <div>
-    <h1 class="brand">Seller<span class="accent">Ledger</span> <span class="badge">SAMPLE</span></h1>
-    <p class="tagline">مالية بائع التجارة الإلكترونية: طلبات وقنوات بيع، عمولات منصات وبوابات دفع،
-    مطابقة التحويل المتوقع بالمستلم فعليًا (Payout Reconciliation)، وهامش مساهمة كل SKU — كل البيانات خيالية وموسومة SAMPLE.</p>
+    <h1 class="brand">Seller<span class="accent">Ledger</span> <span class="badge">v2 — 2026-12-27</span></h1>
+    <p class="tagline">مالية بائع التجارة الإلكترونية لعملك الفعلي: طلبات وقنوات بيع، عمولات منصات وبوابات دفع،
+    مطابقة التحويل المتوقع بالمستلم فعليًا (Payout Reconciliation) مع استثناءات مصنفة، أعمار مستحقات القنوات،
+    مرتجعات وقفل شهر قناة، وهامش مساهمة كل SKU. يفتح فارغًا لبياناتك، وبيانات SAMPLE اختيارية للتجربة فقط.</p>
+    <p class="small" id="modeBar" role="status"></p>
   </div>
   <nav class="hero-links no-print">
     <a class="btn" href="https://ahmedezzat72.github.io/">المحفظة</a>
@@ -147,7 +160,7 @@ footer a{color:var(--amber)}
 </header>
 
 <section class="card no-print" aria-label="الفلاتر">
-  <h2>الفلاتر الموحّدة <span class="sub">— تحدّث المؤشرات والرسوم والجداول والفحوصات معًا</span></h2>
+  <h2>الفلاتر الموحدة <span class="sub">— تحدث المؤشرات والرسوم والجداول والفحوصات معًا</span></h2>
   <div class="filters">
     <label class="field">بحث (طلب / SKU / منتج)
       <input id="fSearch" type="search" placeholder="مثال: SKU-A"></label>
@@ -165,6 +178,19 @@ footer a{color:var(--amber)}
         <option value="refunded">مسترد جزئيًا</option>
         <option value="shipped">قيد الشحن</option>
       </select></label>
+    <label class="field">تاريخ «كما في» لأعمار المستحقات
+      <input id="fAsOf" type="date"></label>
+    <label class="field">حالة المرتجع / الاسترداد
+      <select id="fReturn"><option value="">كل الحالات</option>
+        <option value="none">لا مرتجع</option><option value="pending">مرتجع بانتظار الاستلام</option>
+        <option value="received">تم استلام المرتجع</option><option value="refund_pending">استرداد بانتظار التنفيذ</option>
+        <option value="settled">تمت التسوية</option></select></label>
+    <label class="field">سبب استثناء التحويل
+      <select id="fException"><option value="">كل الأسباب</option>
+        <option value="unexplained">غير مصنف — يحتاج مراجعة</option>
+        <option value="commission">فرق عمولة قناة</option><option value="gateway">فرق رسوم بوابة دفع</option>
+        <option value="shipping">فرق شحن</option><option value="refund_timing">مرتجع/استرداد لم يظهر بعد</option>
+        <option value="adjustment">تسوية/خصم من القناة</option><option value="other">سبب آخر</option></select></label>
     <label class="field">حالة التحويل (Payout)
       <select id="fPayout">
         <option value="">الكل</option>
@@ -175,10 +201,47 @@ footer a{color:var(--amber)}
       </select></label>
   </div>
   <p class="small" id="filterInfo"></p>
+  <div class="toolbar" aria-label="أدوات البيانات">
+    <button class="btn primary" type="button" id="btnExportExcel">تصدير تقرير Excel منسق</button>
+    <button class="btn" type="button" id="btnExport">تصدير الطلبات CSV</button>
+    <button class="btn" type="button" id="btnImport">استيراد Excel / CSV</button>
+    <input id="fileImport" type="file" class="hidden" accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="اختيار ملف Excel أو CSV للاستيراد">
+    <button class="btn" type="button" id="btnBackup">نسخة احتياطية JSON</button>
+    <button class="btn" type="button" id="btnRestore">استعادة JSON</button>
+    <input id="fileRestore" type="file" class="hidden" accept=".json,application/json" aria-label="اختيار ملف نسخة JSON">
+    <button class="btn" type="button" id="btnGuide" aria-expanded="false">دليل الاستخدام</button>
+    <button class="btn" type="button" data-report="exceptions">طباعة استثناءات التحويل</button>
+    <button class="btn" type="button" data-report="aging">طباعة أعمار مستحقات القنوات</button>
+    <button class="btn" type="button" data-report="returns">طباعة المرتجعات</button>
+    <button class="btn" type="button" id="btnReset">تحميل بيانات SAMPLE التجريبية</button>
+    <button class="btn danger" type="button" id="btnClear">إعادة تهيئة / مسح كل البيانات</button>
+  </div>
+  <p class="small msg" id="ioMsg" role="status"></p>
+  <div id="importPreview" aria-live="polite"></div>
+  <p class="small">بياناتك محلية في متصفحك فقط (localStorage) وغير مضمونة الحفظ — نزل نسخة JSON بانتظام.
+  الاستيراد يقبل Excel (.xlsx/.xls) وCSV بعناوين عربية أو إنجليزية، مع معاينة وأخطاء مرقمة بالصف قبل التطبيق،
+  ولا يطبق شيء قبل تأكيدك. أسماء القنوات عامة وليست أي علامة حقيقية، ويمكنك تعديل نسبها.</p>
+</section>
+
+<section class="card guide no-print" id="guidePanel" hidden aria-labelledby="guideTitle">
+  <h2 id="guideTitle">دليل الاستخدام — سير العمل الحقيقي خطوة بخطوة</h2>
+  <ol>
+    <li><strong>ابدأ فارغًا:</strong> أدخل طلباتك الفعلية أو استوردها، أو جرب بيانات SAMPLE المعلنة أولًا ثم امسحها قبل الشغل الحقيقي. بياناتك المحفوظة سابقًا في هذا المتصفح لا تمس وتهاجر كما هي.</li>
+    <li><strong>القنوات والنسب:</strong> عدل نسبة عمولة كل قناة وبوابة دفعها من أسفل نموذج الطلب؛ يعاد حساب المتوقع والفروق والهامش فورًا. العمولة على صافي المبيعات، والبوابة على الصافي + الشحن المحصل.</li>
+    <li><strong>الطلب:</strong> التاريخ والقناة وSKU والكمية والسعر والتكلفة والمسترد والشحن المحصل وتكلفة الشحن وحالة الطلب، ثم التحويل المستلم فعليًا (فارغ = بانتظار التحويل). المسترد لا يتجاوز إجمالي الطلب، والتكرار في رقم الطلب يمنع الحفظ.</li>
+    <li><strong>مطابقة التحويل والاستثناءات:</strong> المتوقع = الصافي + الشحن المحصل − العمولة − البوابة − تكلفة الشحن. أي فرق غير صفري يظهر في قائمة الاستثناءات؛ صنف سببه (عمولة/بوابة/شحن/مرتجع لم يظهر/تسوية/آخر) من القائمة بجانبه، أو صنف كل غير المصنف دفعة واحدة بزر التصنيف الجماعي.</li>
+    <li><strong>أعمار مستحقات القنوات:</strong> الطلبات بانتظار التحويل تظهر بقيمتها المتوقعة موزعة على فئات عمر من تاريخ الطلب حتى تاريخ «كما في» — تابع القديم منها مع القناة أولًا.</li>
+    <li><strong>المرتجعات:</strong> لكل طلب مرتجع أو مسترد حالة متابعة (بانتظار الاستلام/تم الاستلام/استرداد بانتظار التنفيذ/تمت التسوية) وملاحظة اختيارية، وتغيرها من جدول المرتجعات.</li>
+    <li><strong>قفل شهر قناة:</strong> بعد مراجعة شهر قناة معينة اقفله من قسم القفل؛ أي إضافة أو تعديل أو حذف أو تصنيف داخل الشهر المقفل يمنع برسالة واضحة حتى تفك القفل بنفسك.</li>
+    <li><strong>الاستيراد:</strong> Excel أو CSV بعناوين عربية أو إنجليزية (رقم الطلب، التاريخ، القناة، SKU، الكمية، سعر الوحدة، تكلفة الوحدة، المسترد، الشحن المحصل، تكلفة الشحن، الحالة، التحويل المستلم…). تظهر معاينة وأخطاء مرقمة، والصفوف الخاطئة تتخطى، والتطبيق يستبدل الطلبات الحالية بعد تأكيدك.</li>
+    <li><strong>التصدير والتقارير:</strong> تقرير Excel منسق (ملخص/طلبات/مطابقة قنوات/استثناءات/أعمار/مرتجعات/هامش SKU) يبنى محليًا بدون إنترنت، أو CSV للطلبات، أو طباعة الاستثناءات والأعمار والمرتجعات.</li>
+    <li><strong>النسخ والمسح:</strong> نسخة JSON للاحتفاظ والاستعادة بتحقق كامل قبل الاستبدال. «إعادة تهيئة / مسح كل البيانات» يطلب تأكيدًا مزدوجًا وكتابة «مسح».</li>
+    <li><strong>النطاق الصادق:</strong> متابعة طلبات وتحويلات وهامش — طلب واحد = صنف واحد، لا ضرائب أو إقرارات، ولا إقفال شهري كامل، والبيانات محلية غير مضمونة فاحتفظ بنسخك.</li>
+  </ol>
 </section>
 
 <section aria-label="المؤشرات">
-  <h2>لوحة المؤشرات <span class="sub">(جنيه مصري — SAMPLE)</span></h2>
+  <h2>لوحة المؤشرات <span class="sub">(جنيه مصري)</span></h2>
   <div class="grid kpis" id="kpis"></div>
 </section>
 
@@ -200,8 +263,47 @@ footer a{color:var(--amber)}
 <section aria-label="مطابقة التحويلات">
   <h2>مطابقة التحويلات Payout — متوقع مقابل مستلم</h2>
   <div class="table-wrap"><table id="payoutTable"></table></div>
-  <p class="small">المتوقع = صافي المبيعات + الشحن المحصّل من العميل − عمولة القناة − رسوم بوابة الدفع − تكلفة الشحن.
+  <p class="small">المتوقع = صافي المبيعات + الشحن المحصل من العميل − عمولة القناة − رسوم بوابة الدفع − تكلفة الشحن.
   الفرق يُحتسب فقط للطلبات التي وصل تحويلها فعلًا.</p>
+</section>
+
+<section aria-label="استثناءات التحويل">
+  <h2>استثناءات التحويل — متوقع مقابل مستلم <span class="sub">صنف سبب كل فرق حتى لا يبقى عجز بلا تفسير</span></h2>
+  <div class="table-wrap"><table id="exceptionsTable"></table></div>
+  <div class="toolbar no-print">
+    <label class="field" style="min-width:min(260px,100%)">تصنيف جماعي لكل الاستثناءات غير المصنفة
+      <select id="bulkReason">
+        <option value="commission">فرق عمولة قناة</option><option value="gateway">فرق رسوم بوابة دفع</option>
+        <option value="shipping">فرق شحن</option><option value="refund_timing">مرتجع/استرداد لم يظهر بعد</option>
+        <option value="adjustment">تسوية/خصم من القناة</option><option value="other">سبب آخر</option>
+      </select></label>
+    <button class="btn" type="button" id="btnBulkClassify">تطبيق التصنيف الجماعي</button>
+  </div>
+  <p class="small" id="exceptionInfo"></p>
+</section>
+
+<section aria-label="أعمار مستحقات القنوات">
+  <h2>أعمار مستحقات القنوات <span class="sub">قيمة متوقعة بانتظار التحويل حسب عمر الطلب</span></h2>
+  <div class="table-wrap"><table id="agingTable"></table></div>
+  <p class="small" id="agingInfo"></p>
+</section>
+
+<section aria-label="المرتجعات والاسترداد">
+  <h2>المرتجعات والاسترداد — متابعة الحالة</h2>
+  <div class="table-wrap"><table id="returnsTable"></table></div>
+</section>
+
+<section class="card no-print" aria-label="قفل شهر قناة">
+  <h2>قفل شهر قناة <span class="sub">بعد مراجعة الشهر امنع أي تعديل داخله</span></h2>
+  <div class="form-grid">
+    <label class="field">القناة<select id="lockChannel"></select></label>
+    <label class="field">الشهر<input id="lockMonth" type="month"></label>
+  </div>
+  <div class="actions">
+    <button class="btn" type="button" id="btnLock">قفل الشهر</button>
+    <button class="btn" type="button" id="btnUnlock">فك القفل</button>
+  </div>
+  <p class="small" id="lockInfo"></p>
 </section>
 
 <section aria-label="هامش الأصناف">
@@ -221,7 +323,7 @@ footer a{color:var(--amber)}
       <label class="field">سعر الوحدة<input id="oPrice" type="number" min="0" step="0.01" required></label>
       <label class="field">تكلفة الوحدة<input id="oCost" type="number" min="0" step="0.01" required></label>
       <label class="field">المسترد / المرتجع (قيمة)<input id="oRefund" type="number" min="0" step="0.01" value="0"></label>
-      <label class="field">شحن محصّل من العميل<input id="oShipCharged" type="number" min="0" step="0.01" value="0"></label>
+      <label class="field">شحن محصل من العميل<input id="oShipCharged" type="number" min="0" step="0.01" value="0"></label>
       <label class="field">تكلفة الشحن<input id="oShipCost" type="number" min="0" step="0.01" value="0"></label>
       <label class="field">حالة الطلب
         <select id="oStatus">
@@ -232,7 +334,22 @@ footer a{color:var(--amber)}
         </select></label>
       <label class="field">التحويل المستلم فعليًا (اتركه فارغًا = بانتظار التحويل)
         <input id="oReceived" type="number" step="0.01" placeholder="فارغ = لم يصل بعد"></label>
+      <label class="field">حالة المرتجع / الاسترداد
+        <select id="oReturnStatus">
+          <option value="none">لا مرتجع</option><option value="pending">مرتجع بانتظار الاستلام</option>
+          <option value="received">تم استلام المرتجع</option><option value="refund_pending">استرداد بانتظار التنفيذ</option>
+          <option value="settled">تمت التسوية</option>
+        </select></label>
+      <label class="field">سبب استثناء التحويل (إن وجد فرق)
+        <select id="oExceptionReason">
+          <option value="">غير مصنف — يحتاج مراجعة</option>
+          <option value="commission">فرق عمولة قناة</option><option value="gateway">فرق رسوم بوابة دفع</option>
+          <option value="shipping">فرق شحن</option><option value="refund_timing">مرتجع/استرداد لم يظهر بعد</option>
+          <option value="adjustment">تسوية/خصم من القناة</option><option value="other">سبب آخر</option>
+        </select></label>
+      <label class="field">ملاحظة مرتجع / استثناء<input id="oNote" type="text" placeholder="اختيارية"></label>
     </div>
+    <p class="small msg" id="formMsg" role="status"></p>
     <div class="actions">
       <button class="btn primary" type="submit" id="btnSave">حفظ الطلب</button>
       <button class="btn" type="button" id="btnCancelEdit" hidden>إلغاء التعديل</button>
@@ -240,14 +357,7 @@ footer a{color:var(--amber)}
   </form>
   <h2 style="margin-top:22px">نسب العمولات والبوابات <span class="sub">قابلة للتعديل — يعاد الحساب فورًا</span></h2>
   <div class="form-grid" id="rateForm"></div>
-  <div class="actions">
-    <button class="btn" type="button" id="btnExport">تصدير CSV</button>
-    <label class="btn" for="fileImport" style="cursor:pointer">استيراد CSV</label>
-    <input id="fileImport" type="file" accept=".csv,text/csv" hidden>
-    <button class="btn" type="button" id="btnReset">إعادة بيانات SAMPLE</button>
-    <button class="btn danger" type="button" id="btnClear">مسح الكل</button>
-  </div>
-  <p class="small">تُحفظ تعديلاتك في متصفحك فقط (localStorage). أسماء القنوات عامة (متجر خاص / منصة بيع / قناة اجتماعية — SAMPLE) وليست أي علامة حقيقية.</p>
+  <p class="small">تعديل نسبة قناة يعيد حساب كل طلباتها فورًا، بما فيها الشهور المقفلة حسابيًا — القفل يمنع تعديل الطلبات نفسها لا إعادة الحساب. نزل نسخة JSON قبل تغيير نسب شهر مقفل.</p>
 </section>
 
 <section aria-label="الطلبات">
@@ -256,18 +366,19 @@ footer a{color:var(--amber)}
 </section>
 
 <section aria-label="الفحوصات الصفرية">
-  <h2>فحوصات المطابقة الصفرية <span class="sub">يجب أن تظهر كلها 0.00</span></h2>
+  <h2>فحوصات المطابقة الصفرية <span class="sub">على كل البيانات — يجب أن تظهر كلها 0.00</span></h2>
   <div class="checks" id="checks"></div>
 </section>
 
 <footer>
-  <p><strong>SellerLedger — نموذج SAMPLE خيالي بالكامل</strong> صمّمه المحاسب أحمد عزت أحمد
-  (تقارير مالية، قوائم أرباح وخسائر ومطابقة إيرادات، وأنظمة Excel) — القاهرة وعن بُعد (Cairo &amp; Remote).
-  العرض التجريبي على الويب بُني بمساعدة الذكاء الاصطناعي، وليس ادعاء خبرة برمجية.</p>
+  <p><strong>SellerLedger v2 — 2026-12-27</strong> صممه المحاسب أحمد عزت أحمد
+  (تقارير مالية، قوائم أرباح وخسائر ومطابقة إيرادات، وأنظمة Excel) — القاهرة وعن بعد (Cairo &amp; Remote).
+  بيانات SAMPLE اختيارية للتجربة فقط وبياناتك تبقى في متصفحك. العرض على الويب بني بمساعدة الذكاء الاصطناعي، وليس ادعاء خبرة برمجية.</p>
   <p>المحفظة: <a href="https://ahmedezzat72.github.io/">ahmedezzat72.github.io</a> ·
   GitHub: <a href="https://github.com/ahmedezzat72">github.com/ahmedezzat72</a></p>
 </footer>
 </div>
+<div id="printArea" aria-hidden="true"></div>
 <script>
 /*PURE_START*/
 "use strict";
@@ -374,9 +485,20 @@ function seedData(todayStr){
       shipCharged:row[5], shipCost:row[6], status:row[7], received:null
     };
     if (row[8] !== null) o.received = r2(enrichOrder(o, CHANNELS).expected + row[8]);
+    o.returnStatus = row[7]==="returned" ? "received"
+      : row[7]==="refunded" ? "refund_pending" : "none";
+    o.exceptionReason = ""; o.note = "";
     return o;
   });
-  return { channels: JSON.parse(JSON.stringify(CHANNELS)), skus: SKUS, orders: orders };
+  orders.forEach(function(o){
+    if (o.id==="ORD-1002"){ o.exceptionReason="commission";
+      o.note="SAMPLE: عمولة المنصة أعلى من النسبة المتفق عليها"; }
+    if (o.id==="ORD-1009"){ o.exceptionReason="shipping";
+      o.note="SAMPLE: خصم شحن إضافي من البوابة"; }
+    if (o.id==="ORD-1015") o.returnStatus="pending";
+  });
+  return { channels: JSON.parse(JSON.stringify(CHANNELS)), skus: SKUS, orders: orders,
+    lockedMonths: [], mode: "sample" };
 }
 function filterOrders(orders, f, channels){
   f = f || {};
@@ -388,6 +510,9 @@ function filterOrders(orders, f, channels){
     if (f.sku && o.sku !== f.sku) return false;
     if (f.status && o.status !== f.status) return false;
     if (f.payout && o.payoutState !== f.payout) return false;
+    if (f.returnStatus && returnStatusOf(o) !== f.returnStatus) return false;
+    if (f.exception && !(o.variance!==null && Math.abs(o.variance)>0.01
+        && reasonOf(o)===f.exception)) return false;
     return true;
   });
 }
@@ -445,20 +570,488 @@ function computeState(enriched){
   });
   return { total:total, byChannel:byChannel, bySku:bySku, alerts:alerts, count:enriched.length };
 }
-function zeroChecks(enriched){
+function zeroChecks(enriched, asOfISO){
   var st = computeState(enriched), t = st.total;
   var chNet = 0, skuContrib = 0;
   Object.keys(st.byChannel).forEach(function(k){ chNet += st.byChannel[k].net; });
   Object.keys(st.bySku).forEach(function(k){ skuContrib += st.bySku[k].contribution; });
   return [
     { label:"إجمالي المبيعات − المسترد − صافي المبيعات", value:r2(t.gross - t.refund - t.net) },
-    { label:"التحويل المتوقع − (الصافي + شحن محصّل − عمولات − بوابات − تكلفة شحن)",
+    { label:"التحويل المتوقع − (الصافي + شحن محصل − عمولات − بوابات − تكلفة شحن)",
       value:r2(t.expected - (t.net + t.shipCharged - t.commission - t.gateway - t.shipCost)) },
     { label:"فرق التحويل − (المستلم − متوقع الطلبات المستلمة)", value:r2(t.variance - (t.received - t.expectedReceived)) },
     { label:"هامش المساهمة − (التحويل المتوقع − تكلفة البضاعة)", value:r2(t.contribution - (t.expected - t.cogs)) },
     { label:"مجموع صافي القنوات − صافي المبيعات", value:r2(chNet - t.net) },
-    { label:"مجموع هامش الأصناف − هامش المساهمة", value:r2(skuContrib - t.contribution) }
+    { label:"مجموع هامش الأصناف − هامش المساهمة", value:r2(skuContrib - t.contribution) },
+    { label:"مجموع فئات أعمار مستحقات القنوات − بانتظار التحويل",
+      value:r2(channelAging(enriched, asOfISO || latestDate(enriched)).grand
+        - t.pendingExpected) },
+    { label:"مجموع استثناءات التحويل − فرق التحويل الكلي",
+      value:r2(exceptionSummary(enriched).total - t.variance) }
   ];
+}
+function latestDate(enriched){
+  var d=""; (enriched||[]).forEach(function(o){ if (o.date>d) d=o.date; });
+  return d || "2026-12-27";
+}
+/* ===== v2 real-use: exceptions, aging, returns, month lock,
+   validation, import mapping, backup, Excel export (pure) ===== */
+var EXCEPTION_REASONS = {
+  unexplained:"غير مصنف — يحتاج مراجعة", commission:"فرق عمولة قناة",
+  gateway:"فرق رسوم بوابة دفع", shipping:"فرق شحن",
+  refund_timing:"مرتجع/استرداد لم يظهر بعد", adjustment:"تسوية/خصم من القناة",
+  other:"سبب آخر" };
+var RETURN_STATUSES = {
+  none:"لا مرتجع", pending:"مرتجع بانتظار الاستلام", received:"تم استلام المرتجع",
+  refund_pending:"استرداد بانتظار التنفيذ", settled:"تمت التسوية" };
+var AGING_BUCKETS = ["0-7 أيام","8-14 يوم","15-30 يوم","31-60 يوم","أكثر من 60 يوم"];
+function arToEnDigits(v){ return String(v==null?"":v)
+  .replace(/[٠-٩]/g,function(d){ return "٠١٢٣٤٥٦٧٨٩".indexOf(d); })
+  .replace(/[۰-۹]/g,function(d){ return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); })
+  .replace(/٫/g,".").replace(/٬/g,","); }
+function parseNumberLoose(v){
+  if (typeof v === "number") return isFinite(v) ? v : NaN;
+  var s = arToEnDigits(v).trim().replace(/,/g,"").replace(/\s+/g,"");
+  if (s === "") return NaN;
+  var n = Number(s); return isFinite(n) ? n : NaN;
+}
+function validYmd(y,mo,d){
+  var dt = new Date(Date.UTC(y,mo-1,d));
+  if (dt.getUTCFullYear()!==y || dt.getUTCMonth()!==mo-1 || dt.getUTCDate()!==d) return "";
+  return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+}
+function parseDateLoose(v){
+  if (v==null || String(v).trim()==="") return "";
+  var s = arToEnDigits(v).trim();
+  if (/^\d+(\.\d+)?$/.test(s) && Number(s)>19000 && Number(s)<80000)
+    return new Date(Date.UTC(1899,11,30)+Math.round(Number(s))*86400000).toISOString().slice(0,10);
+  var m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (m) return validYmd(+m[1],+m[2],+m[3]);
+  m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if (m) return validYmd(+m[3],+m[2],+m[1]);
+  return "";
+}
+function isValidDate(s){ return !!s && parseDateLoose(s)===String(s).trim(); }
+function daysBetween(fromISO,toISO){
+  return Math.round((Date.parse(toISO+"T00:00:00Z")-Date.parse(fromISO+"T00:00:00Z"))/86400000);
+}
+function agingBucketFor(days){
+  if (days<=7) return AGING_BUCKETS[0];
+  if (days<=14) return AGING_BUCKETS[1];
+  if (days<=30) return AGING_BUCKETS[2];
+  if (days<=60) return AGING_BUCKETS[3];
+  return AGING_BUCKETS[4];
+}
+function monthKey(date){ return String(date||"").slice(0,7); }
+function lockKey(channel,date){ return channel+"|"+monthKey(date); }
+function isMonthLocked(lockedMonths,channel,date){
+  return (lockedMonths||[]).indexOf(lockKey(channel,date))>=0;
+}
+function reasonOf(o){
+  return (o.exceptionReason && EXCEPTION_REASONS[o.exceptionReason] && o.exceptionReason!=="unexplained")
+    ? o.exceptionReason : "unexplained";
+}
+function returnStatusOf(o){
+  if (o.returnStatus && RETURN_STATUSES[o.returnStatus]) return o.returnStatus;
+  if (o.status==="returned") return "pending";
+  if (o.status==="refunded" || (Number(o.refund)||0)>0) return "refund_pending";
+  return "none";
+}
+function payoutExceptions(enriched){
+  return (enriched||[]).filter(function(o){
+      return o.variance!==null && o.variance!==undefined && Math.abs(o.variance)>0.01; })
+    .map(function(o){
+      var out={}; for (var k in o) out[k]=o[k];
+      out.reason=reasonOf(o); out.reasonLabel=EXCEPTION_REASONS[out.reason];
+      return out; })
+    .sort(function(a,b){ return Math.abs(b.variance)-Math.abs(a.variance); });
+}
+function exceptionSummary(enriched){
+  var by={}, list=payoutExceptions(enriched);
+  list.forEach(function(o){
+    if (!by[o.reason]) by[o.reason]={reason:o.reason,label:o.reasonLabel,count:0,total:0};
+    by[o.reason].count++; by[o.reason].total=r2(by[o.reason].total+o.variance);
+  });
+  return { list:list, byReason:Object.keys(by).map(function(k){ return by[k]; }),
+    count:list.length,
+    unexplained:list.filter(function(o){ return o.reason==="unexplained"; }).length,
+    total:r2(list.reduce(function(a,o){ return a+o.variance; },0)) };
+}
+function channelAging(enriched,asOfISO){
+  var rows={}, totals={}; AGING_BUCKETS.forEach(function(b){ totals[b]=0; });
+  var grand=0, count=0;
+  (enriched||[]).forEach(function(o){
+    if (o.received!==null && o.received!==undefined) return;
+    if (!rows[o.channel]){ rows[o.channel]={channel:o.channel,name:o.channelName,
+      buckets:{},counts:{},total:0,count:0};
+      AGING_BUCKETS.forEach(function(b){ rows[o.channel].buckets[b]=0; rows[o.channel].counts[b]=0; }); }
+    var b=agingBucketFor(daysBetween(o.date,asOfISO)), r=rows[o.channel];
+    r.buckets[b]=r2(r.buckets[b]+o.expected); r.counts[b]++;
+    r.total=r2(r.total+o.expected); r.count++;
+    totals[b]=r2(totals[b]+o.expected); grand=r2(grand+o.expected); count++;
+  });
+  return { rows:Object.keys(rows).map(function(k){ return rows[k]; }),
+    totals:totals, grand:grand, count:count, asOf:asOfISO };
+}
+function returnsList(enriched){
+  return (enriched||[]).filter(function(o){
+      return o.status==="returned" || o.status==="refunded" || (o.refund||0)>0
+        || returnStatusOf(o)!=="none"; })
+    .map(function(o){ var out={}; for (var k in o) out[k]=o[k];
+      out.returnStatus=returnStatusOf(o);
+      out.returnStatusLabel=RETURN_STATUSES[out.returnStatus]; return out; })
+    .sort(function(a,b){ return a.date<b.date?1:-1; });
+}
+function validateOrder(o,orders,selfId,channels,lockedMonths){
+  var errors=[], warnings=[];
+  channels = channels || CHANNELS;
+  if (!String(o.id||"").trim()) errors.push("رقم الطلب مطلوب");
+  if (!isValidDate(o.date)) errors.push("تاريخ الطلب غير صالح");
+  if (!channels.some(function(c){ return c.id===o.channel; }))
+    errors.push("قناة بيع غير معروفة: "+o.channel);
+  if (!String(o.sku||"").trim()) errors.push("SKU مطلوب");
+  if (!isFinite(Number(o.qty)) || Number(o.qty)<=0 || Math.floor(Number(o.qty))!==Number(o.qty))
+    errors.push("الكمية يجب أن تكون عددًا صحيحًا أكبر من صفر");
+  [["سعر الوحدة",o.unitPrice],["تكلفة الوحدة",o.unitCost],["المسترد",o.refund],
+   ["الشحن المحصل",o.shipCharged],["تكلفة الشحن",o.shipCost]].forEach(function(f){
+    if (!isFinite(Number(f[1])) || Number(f[1])<0)
+      errors.push(f[0]+" يجب أن يكون رقمًا غير سالب"); });
+  var gross=(Number(o.qty)||0)*(Number(o.unitPrice)||0);
+  if (isFinite(Number(o.refund)) && Number(o.refund)>gross+0.01)
+    errors.push("المسترد أكبر من إجمالي الطلب");
+  if (!STATUS_LABELS[o.status]) errors.push("حالة طلب غير معروفة: "+o.status);
+  if (o.received!==null && o.received!==undefined && o.received!==""
+      && !isFinite(Number(o.received)))
+    errors.push("التحويل المستلم يجب أن يكون رقمًا أو فارغًا");
+  if (o.returnStatus && !RETURN_STATUSES[o.returnStatus])
+    errors.push("حالة مرتجع غير معروفة: "+o.returnStatus);
+  if (o.exceptionReason && !EXCEPTION_REASONS[o.exceptionReason])
+    errors.push("سبب استثناء غير معروف: "+o.exceptionReason);
+  (orders||[]).forEach(function(x){
+    if (x.id!==selfId && String(x.id).trim().toLowerCase()===String(o.id||"").trim().toLowerCase()
+        && String(o.id||"").trim())
+      errors.push("رقم الطلب مكرر: "+o.id); });
+  if (isValidDate(o.date) && isMonthLocked(lockedMonths,o.channel,o.date))
+    errors.push("شهر "+monthKey(o.date)+" مقفل لقناة "+channelById(channels,o.channel).name
+      +" — فك القفل أولًا إن كان التعديل مقصودًا");
+  if (Number(o.unitPrice)===0) warnings.push("سعر الوحدة صفر");
+  if ((Number(o.refund)||0)>0 && o.status==="delivered")
+    warnings.push("يوجد مسترد لكن حالة الطلب «تم التسليم»");
+  if (o.status==="returned" && (Number(o.refund)||0)<gross-0.01)
+    warnings.push("طلب مرتجع والمسترد أقل من إجمالي الطلب");
+  if (o.received!==null && o.received!==undefined && o.received!==""
+      && Number(o.received)<0 && o.status!=="returned")
+    warnings.push("التحويل المستلم سالب لطلب غير مرتجع");
+  return { errors:errors, warnings:warnings };
+}
+var HEADER_ALIASES = {
+  id:["id","order_id","order id","order","رقم الطلب","الطلب","كود الطلب"],
+  date:["date","order_date","order date","التاريخ","تاريخ الطلب"],
+  channel:["channel","channel_id","sales_channel","القناة","قناة البيع"],
+  sku:["sku","item_sku","SKU","كود الصنف","الصنف"],
+  product:["product","product_name","المنتج","اسم المنتج"],
+  category:["category","التصنيف"],
+  qty:["qty","quantity","الكمية","عدد"],
+  unitPrice:["unit_price","unitprice","unit price","price","سعر الوحدة","السعر"],
+  unitCost:["unit_cost","unitcost","unit cost","cost","تكلفة الوحدة","التكلفة"],
+  refund:["refund","refunded_amount","المسترد","المرتجع","قيمة المسترد"],
+  shipCharged:["ship_charged","shipcharged","shipping_charged","الشحن المحصل","شحن محصل"],
+  shipCost:["ship_cost","shipcost","shipping_cost","تكلفة الشحن"],
+  status:["status","order_status","الحالة","حالة الطلب"],
+  received:["received","payout_received","payout","التحويل المستلم","المستلم","تحويل مستلم"],
+  returnStatus:["return_status","returnstatus","حالة المرتجع"],
+  exceptionReason:["exception_reason","exceptionreason","سبب الاستثناء","سبب استثناء التحويل"],
+  note:["note","notes","ملاحظة","ملاحظات"]
+};
+function headerIndexMap(row){
+  var norm=(row||[]).map(function(x){
+    return arToEnDigits(x).trim().toLowerCase().replace(/\s+/g," "); });
+  var idx={};
+  Object.keys(HEADER_ALIASES).forEach(function(k){
+    for (var i=0;i<norm.length;i++)
+      if (HEADER_ALIASES[k].map(function(a){ return a.toLowerCase(); }).indexOf(norm[i])>=0){
+        idx[k]=i; break; } });
+  return idx;
+}
+function findHeader(rows,required){
+  rows=(rows||[]).filter(function(r){
+    return r && r.some(function(c){ return String(c==null?"":c).trim()!==""; }); });
+  for (var i=0;i<Math.min(rows.length,8);i++){
+    var idx=headerIndexMap(rows[i]);
+    if (required.every(function(k){ return idx[k]!=null; }))
+      return { rows:rows, headAt:i, idx:idx };
+  }
+  return null;
+}
+function channelFromText(v,channels){
+  var s=String(v||"").trim().toLowerCase();
+  if (!s) return "";
+  var hit=(channels||CHANNELS).filter(function(c){
+    return c.id.toLowerCase()===s || c.name.toLowerCase()===s
+      || c.name.replace(" SAMPLE","").toLowerCase()===s; })[0];
+  if (hit) return hit.id;
+  if (/own|متجر/.test(s)) return "own";
+  if (/market|منصة/.test(s)) return "market";
+  if (/social|اجتماعية/.test(s)) return "social";
+  return "";
+}
+function statusFromText(v){
+  var s=String(v||"").trim().toLowerCase();
+  if (!s) return "delivered";
+  if (STATUS_LABELS[s]) return s;
+  if (/مرتجع|returned/.test(s)) return "returned";
+  if (/مسترد|refund/.test(s)) return "refunded";
+  if (/شحن|shipped|shipping/.test(s)) return "shipped";
+  if (/تسليم|delivered/.test(s)) return "delivered";
+  return "";
+}
+function returnStatusFromText(v){
+  var s=String(v||"").trim().toLowerCase();
+  if (!s) return "";
+  if (RETURN_STATUSES[s]) return s;
+  var hit=Object.keys(RETURN_STATUSES).filter(function(k){
+    return RETURN_STATUSES[k]===String(v).trim(); })[0];
+  return hit||"__bad__";
+}
+function reasonFromText(v){
+  var s=String(v||"").trim().toLowerCase();
+  if (!s) return "";
+  if (EXCEPTION_REASONS[s]) return s==="unexplained"?"":s;
+  var hit=Object.keys(EXCEPTION_REASONS).filter(function(k){
+    return EXCEPTION_REASONS[k]===String(v).trim(); })[0];
+  return hit ? (hit==="unexplained"?"":hit) : "__bad__";
+}
+function rowsToOrders(rows,channels,lockedMonths){
+  channels = channels || CHANNELS;
+  var found=findHeader(rows,["sku","unitPrice"]);
+  if (!found) return null;
+  var out=[], errors=[], warnings=[];
+  for (var r=found.headAt+1;r<found.rows.length;r++){
+    var row=found.rows[r], line=r+1;
+    var get=function(k){ return found.idx[k]!=null
+      ? String(row[found.idx[k]]==null?"":row[found.idx[k]]).trim() : ""; };
+    var sku=arToEnDigits(get("sku")), known=skuById(sku);
+    var recRaw=get("received");
+    var o={
+      id:arToEnDigits(get("id"))||("IMP-"+line),
+      date:parseDateLoose(get("date")),
+      channel:channelFromText(get("channel"),channels)||"own",
+      sku:sku, product:get("product")||(known?known.name:sku),
+      category:get("category")||(known?known.category:""),
+      qty:parseNumberLoose(get("qty")), unitPrice:parseNumberLoose(get("unitPrice")),
+      unitCost:get("unitCost")===""?(known?known.cost:0):parseNumberLoose(get("unitCost")),
+      refund:get("refund")===""?0:parseNumberLoose(get("refund")),
+      shipCharged:get("shipCharged")===""?0:parseNumberLoose(get("shipCharged")),
+      shipCost:get("shipCost")===""?0:parseNumberLoose(get("shipCost")),
+      status:statusFromText(get("status")),
+      received:recRaw===""?null:parseNumberLoose(recRaw),
+      returnStatus:returnStatusFromText(get("returnStatus")),
+      exceptionReason:reasonFromText(get("exceptionReason")),
+      note:get("note")
+    };
+    if (get("qty")==="") o.qty=1;
+    var errs=[];
+    if (get("channel") && !channelFromText(get("channel"),channels))
+      errs.push("قناة غير معروفة: "+get("channel"));
+    if (get("date") && !o.date) errs.push("التاريخ غير صالح");
+    if (!get("date")) errs.push("التاريخ مطلوب");
+    if (get("status") && !o.status) errs.push("حالة طلب غير معروفة: "+get("status"));
+    if (o.returnStatus==="__bad__") errs.push("حالة مرتجع غير معروفة: "+get("returnStatus"));
+    if (o.exceptionReason==="__bad__") errs.push("سبب استثناء غير معروف: "+get("exceptionReason"));
+    var v=validateOrder(o,out,null,channels,lockedMonths);
+    errs=errs.concat(v.errors);
+    if (errs.length) errors.push("طلبات صف "+line+": "+errs.join("؛ "));
+    else { out.push(o);
+      v.warnings.forEach(function(w){ warnings.push("طلبات صف "+line+": "+w); }); }
+  }
+  return { orders:out, errors:errors, warnings:warnings };
+}
+function importSheets(sheetsRows,channels,lockedMonths){
+  var orders=null, errors=[], warnings=[];
+  (sheetsRows||[]).forEach(function(rows){
+    if (orders) return;
+    var res=rowsToOrders(rows,channels,lockedMonths);
+    if (res){ orders=res.orders; errors=errors.concat(res.errors);
+      warnings=warnings.concat(res.warnings); }
+  });
+  if (!orders) errors.push("لم يتم العثور على عناوين طلبات صالحة (SKU وسعر الوحدة على الأقل — عربي أو إنجليزي).");
+  return { orders:orders, errors:errors, warnings:warnings };
+}
+function parseCsvRows(text){
+  var rows=[], row=[], cell="", quoted=false;
+  var s=String(text).replace(/^\uFEFF/,"");
+  for (var i=0;i<s.length;i++){ var ch=s[i];
+    if (quoted){ if (ch==='"'){ if (s[i+1]==='"'){ cell+='"'; i++; } else quoted=false; }
+      else cell+=ch; }
+    else if (ch==='"') quoted=true;
+    else if (ch===","){ row.push(cell); cell=""; }
+    else if (ch==="\n" || ch==="\r"){ if (ch==="\r" && s[i+1]==="\n") i++;
+      row.push(cell); cell="";
+      if (row.some(function(v){ return v.trim()!==""; })) rows.push(row); row=[]; }
+    else cell+=ch; }
+  row.push(cell);
+  if (row.some(function(v){ return v.trim()!==""; })) rows.push(row);
+  return rows;
+}
+function csvCell(v){
+  var s=String(v===null||v===undefined?"":v);
+  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+var CSV_HEAD=["id","date","channel","sku","product","category","qty","unitPrice",
+  "unitCost","refund","shipCharged","shipCost","status","received",
+  "returnStatus","exceptionReason","note"];
+function ordersToCsv(orders){
+  return [CSV_HEAD.join(",")].concat((orders||[]).map(function(o){
+    return CSV_HEAD.map(function(h){ return csvCell(o[h]); }).join(",");
+  })).join("\n");
+}
+function makeBackup(state){
+  return { app:"ecommerce-seller-finance", version:2,
+    exportedAt:new Date().toISOString(), mode:state.mode||"real",
+    channels:state.channels||[], orders:state.orders||[],
+    lockedMonths:state.lockedMonths||[] };
+}
+function validateBackup(data){
+  if (!data || typeof data!=="object")
+    return { ok:false, errors:["ملف النسخة الاحتياطية غير صالح."] };
+  if (data.app!=="ecommerce-seller-finance")
+    return { ok:false, errors:["هذا الملف ليس نسخة احتياطية من SellerLedger."] };
+  if (!Array.isArray(data.channels) || !Array.isArray(data.orders))
+    return { ok:false, errors:["النسخة لا تحتوي القنوات والطلبات."] };
+  var errors=[], channels=[], orders=[];
+  data.channels.forEach(function(raw,i){
+    var c={ id:String(raw.id||"").trim(), name:String(raw.name||raw.id||"").trim(),
+      commissionPct:Number(raw.commissionPct), gatewayPct:Number(raw.gatewayPct) };
+    if (!c.id) errors.push("قناة "+(i+1)+": المعرف مطلوب");
+    else if (channels.some(function(x){ return x.id===c.id; }))
+      errors.push("قناة "+(i+1)+": معرف مكرر "+c.id);
+    else if (!isFinite(c.commissionPct) || c.commissionPct<0 || c.commissionPct>1
+        || !isFinite(c.gatewayPct) || c.gatewayPct<0 || c.gatewayPct>1)
+      errors.push("قناة "+(i+1)+": النسب يجب أن تكون بين 0 و1");
+    else channels.push(c);
+  });
+  if (!channels.length && !errors.length) errors.push("لا قنوات في النسخة.");
+  data.orders.forEach(function(raw,i){
+    var o={ id:String(raw.id||"").trim(), date:parseDateLoose(raw.date),
+      channel:String(raw.channel||""), sku:String(raw.sku||"").trim(),
+      product:String(raw.product||raw.sku||""), category:String(raw.category||""),
+      qty:Number(raw.qty), unitPrice:Number(raw.unitPrice),
+      unitCost:Number(raw.unitCost), refund:Number(raw.refund)||0,
+      shipCharged:Number(raw.shipCharged)||0, shipCost:Number(raw.shipCost)||0,
+      status:raw.status,
+      received:(raw.received===null||raw.received===undefined||raw.received==="")
+        ? null : Number(raw.received),
+      returnStatus:raw.returnStatus||"", exceptionReason:raw.exceptionReason||"",
+      note:String(raw.note||"") };
+    var v=validateOrder(o,orders,null,channels,[]);
+    if (v.errors.length) errors.push("طلب "+(i+1)+": "+v.errors.join("؛ "));
+    else orders.push(o);
+  });
+  var locked=[];
+  (Array.isArray(data.lockedMonths)?data.lockedMonths:[]).forEach(function(k){
+    if (/^[^|]+\|\d{4}-\d{2}$/.test(String(k))) locked.push(String(k));
+    else errors.push("قفل شهر غير صالح: "+k);
+  });
+  return { ok:errors.length===0, errors:errors, channels:channels, orders:orders,
+    lockedMonths:locked, mode:data.mode==="sample"?"sample":"real" };
+}
+function xmlEsc(v){ return String(v==null?"":v).replace(/&/g,"&amp;")
+  .replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function buildExcelXml(state,asOfISO){
+  var enriched=(state.orders||[]).map(function(o){ return enrichOrder(o,state.channels); });
+  var st=computeState(enriched), t=st.total;
+  var exc=exceptionSummary(enriched), aging=channelAging(enriched,asOfISO);
+  var rets=returnsList(enriched);
+  var sheets=[
+    { name:"ملخص", headers:["المؤشر","القيمة"], rows:[
+      ["حتى تاريخ",asOfISO],["عدد الطلبات",t.orders],
+      ["إجمالي المبيعات",t.gross],["المسترد / المرتجع",t.refund],
+      ["صافي المبيعات",t.net],["شحن محصل",t.shipCharged],
+      ["تكلفة الشحن",t.shipCost],["عمولات القنوات",t.commission],
+      ["رسوم بوابات الدفع",t.gateway],["التحويل المتوقع",t.expected],
+      ["التحويل المستلم",t.received],["فرق التحويل",t.variance],
+      ["بانتظار التحويل",t.pendingExpected],["تكلفة البضاعة COGS",t.cogs],
+      ["هامش المساهمة",t.contribution],["هامش %",r2(t.marginPct)],
+      ["استثناءات تحويل",exc.count],["استثناءات غير مصنفة",exc.unexplained],
+      ["شهور مقفلة",(state.lockedMonths||[]).join("، ")]] },
+    { name:"الطلبات", headers:["رقم الطلب","التاريخ","القناة","SKU","المنتج","التصنيف",
+      "الكمية","سعر الوحدة","تكلفة الوحدة","إجمالي","مسترد","صافي","عمولة","بوابة",
+      "شحن محصل","تكلفة شحن","متوقع","مستلم","الفرق","حالة الطلب","حالة التحويل",
+      "حالة المرتجع","سبب الاستثناء","ملاحظة"],
+      rows:enriched.map(function(o){ return [o.id,o.date,o.channelName,o.sku,o.product,
+        o.category,o.qty,o.unitPrice,o.unitCost,o.gross,o.refund,o.net,o.commission,
+        o.gateway,o.shipCharged,o.shipCost,o.expected,
+        o.received===null?"":o.received,o.variance===null?"":o.variance,
+        STATUS_LABELS[o.status]||o.status,o.payoutState,
+        RETURN_STATUSES[returnStatusOf(o)],
+        o.variance!==null && Math.abs(o.variance)>0.01
+          ? EXCEPTION_REASONS[reasonOf(o)] : "", o.note||""]; }) },
+    { name:"مطابقة القنوات", headers:["القناة","طلبات","صافي مبيعات","عمولات وبوابات",
+      "متوقع كلي","مستلم","فرق التحويل","بانتظار التحويل"],
+      rows:Object.keys(st.byChannel).map(function(k){ var c=st.byChannel[k];
+        return [c.name,c.orders,c.net,c.fees,c.expected,c.received,c.variance,
+          c.pendingExpected]; }) },
+    { name:"استثناءات التحويل", headers:["رقم الطلب","التاريخ","القناة","SKU","متوقع",
+      "مستلم","الفرق","سبب الاستثناء","ملاحظة"],
+      rows:exc.list.map(function(o){ return [o.id,o.date,o.channelName,o.sku,
+        o.expected,o.received,o.variance,o.reasonLabel,o.note||""]; }) },
+    { name:"أعمار مستحقات القنوات",
+      headers:["القناة"].concat(AGING_BUCKETS).concat(["الإجمالي","طلبات بانتظار التحويل"]),
+      rows:aging.rows.map(function(r){ return [r.name]
+        .concat(AGING_BUCKETS.map(function(b){ return r.buckets[b]; }))
+        .concat([r.total,r.count]); })
+        .concat([["الإجمالي"].concat(AGING_BUCKETS.map(function(b){
+          return aging.totals[b]; })).concat([aging.grand,aging.count])]) },
+    { name:"المرتجعات", headers:["رقم الطلب","التاريخ","القناة","SKU","إجمالي","مسترد",
+      "حالة الطلب","حالة المرتجع","ملاحظة"],
+      rows:rets.map(function(o){ return [o.id,o.date,o.channelName,o.sku,o.gross,
+        o.refund,STATUS_LABELS[o.status]||o.status,o.returnStatusLabel,o.note||""]; }) },
+    { name:"هامش SKU", headers:["SKU","المنتج","التصنيف","طلبات","صافي","COGS","رسوم",
+      "صافي شحن","هامش مساهمة","هامش %","معدل مرتجع %"],
+      rows:Object.keys(st.bySku).sort().map(function(k){ var s=st.bySku[k];
+        return [s.sku,s.product,s.category,s.orders,s.net,s.cogs,s.fees,
+          s.netShipping,s.contribution,r2(s.marginPct),r2(s.refundRatePct)]; }) }
+  ];
+  var out='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n'
+    +'<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" '
+    +'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
+  out+='<Styles>'
+    +'<Style ss:ID="title"><Font ss:Bold="1" ss:Size="14" ss:Color="#FFFFFF"/>'
+    +'<Interior ss:Color="#3B3173" ss:Pattern="Solid"/>'
+    +'<Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>'
+    +'<Style ss:ID="head"><Font ss:Bold="1" ss:Color="#FFFFFF"/>'
+    +'<Interior ss:Color="#FF7A59" ss:Pattern="Solid"/>'
+    +'<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/></Style>'
+    +'<Style ss:ID="num"><NumberFormat ss:Format="#,##0.00"/></Style>'
+    +'<Style ss:ID="band"><Interior ss:Color="#F3EFFF" ss:Pattern="Solid"/></Style>'
+    +'</Styles>';
+  sheets.forEach(function(sh){
+    out+='<Worksheet ss:Name="'+xmlEsc(sh.name)+'"><Table>';
+    sh.headers.forEach(function(hd,ci){
+      var w=Math.max(String(hd).length,13);
+      sh.rows.forEach(function(r){
+        w=Math.max(w,Math.min(String(r[ci]==null?"":r[ci]).length,40)); });
+      out+='<Column ss:Width="'+(w*7.5)+'"/>'; });
+    out+='<Row ss:Height="26"><Cell ss:MergeAcross="'+(sh.headers.length-1)
+      +'" ss:StyleID="title"><Data ss:Type="String">'
+      +xmlEsc("SellerLedger — "+sh.name+" — حتى "+asOfISO)+'</Data></Cell></Row>';
+    out+='<Row>'+sh.headers.map(function(hd){
+      return '<Cell ss:StyleID="head"><Data ss:Type="String">'+xmlEsc(hd)
+        +'</Data></Cell>'; }).join("")+'</Row>';
+    sh.rows.forEach(function(r,ri){ out+='<Row>'+r.map(function(v){
+      return typeof v==="number"
+        ? '<Cell ss:StyleID="num"><Data ss:Type="Number">'+v+'</Data></Cell>'
+        : '<Cell'+(ri%2?' ss:StyleID="band"':"")
+          +'><Data ss:Type="String">'+xmlEsc(v)+'</Data></Cell>';
+    }).join("")+'</Row>'; });
+    out+='</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">'
+      +'<PageSetup><Layout ss:Orientation="Landscape" ss:FitToPage="1"/></PageSetup>'
+      +'<Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print>'
+      +'<FreezePanes/><FrozenNoSplit/><SplitHorizontal>2</SplitHorizontal>'
+      +'<TopRowBottomPane>2</TopRowBottomPane><ActivePane>2</ActivePane>'
+      +'</WorksheetOptions></Worksheet>';
+  });
+  return out+'</Workbook>';
 }
 /*PURE_END*/
 </script>
@@ -475,19 +1068,33 @@ function $(id){ return document.getElementById(id); }
 var state;
 try {
   var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
-  state = (saved && Array.isArray(saved.orders) && Array.isArray(saved.channels)) ? saved : seedData(todayStr());
-} catch(e){ state = seedData(todayStr()); }
+  if (saved && Array.isArray(saved.orders) && Array.isArray(saved.channels)) {
+    state = saved;  /* migrate existing users: keep their data untouched */
+    if (!Array.isArray(state.lockedMonths)) state.lockedMonths = [];
+    if (!state.mode) state.mode = state.orders.length ? "existing" : "empty";
+  } else state = null;
+} catch(e){ state = null; }
+if (!state) state = { channels: JSON.parse(JSON.stringify(CHANNELS)), orders: [],
+  lockedMonths: [], mode: "empty" };
 var editingId = null;
 
-function persist(){ try{ localStorage.setItem(LS_KEY, JSON.stringify({channels:state.channels, orders:state.orders})); }catch(e){} }
+function persist(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(
+  {channels:state.channels, orders:state.orders,
+   lockedMonths:state.lockedMonths, mode:state.mode})); }catch(e){} }
+function markReal(){ if (state.mode!=="sample") state.mode="real"; }
 function filters(){
   return { search:$("fSearch").value, channel:$("fChannel").value, category:$("fCategory").value,
-           sku:$("fSku").value, status:$("fStatus").value, payout:$("fPayout").value };
+           sku:$("fSku").value, status:$("fStatus").value, payout:$("fPayout").value,
+           returnStatus:$("fReturn").value, exception:$("fException").value,
+           asOf:$("fAsOf").value || todayStr() };
 }
 function fillSelects(){
+  var keep={}; ["fChannel","fCategory","fSku","oChannel","lockChannel"].forEach(function(id){
+    var el=$(id); if (el) keep[id]=el.value; });
   var chOpts = state.channels.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+"</option>";}).join("");
   $("fChannel").innerHTML = '<option value="">كل القنوات</option>' + chOpts;
   $("oChannel").innerHTML = chOpts;
+  $("lockChannel").innerHTML = chOpts;
   var cats = [], skus = [];
   state.orders.forEach(function(o){
     if (cats.indexOf(o.category)<0) cats.push(o.category);
@@ -496,7 +1103,13 @@ function fillSelects(){
   SKUS.forEach(function(s){ if (cats.indexOf(s.category)<0) cats.push(s.category); if (skus.indexOf(s.sku)<0) skus.push(s.sku); });
   $("fCategory").innerHTML = '<option value="">كل التصنيفات</option>' + cats.map(function(c){return '<option>'+esc(c)+"</option>";}).join("");
   $("fSku").innerHTML = '<option value="">كل الأصناف</option>' + skus.map(function(s){return '<option>'+esc(s)+"</option>";}).join("");
-  $("oSku").innerHTML = SKUS.map(function(s){return '<option value="'+esc(s.sku)+'">'+esc(s.sku+" — "+s.name)+"</option>";}).join("");
+  $("oSku").innerHTML = SKUS.map(function(s){return '<option value="'+esc(s.sku)+'">'+esc(s.sku+" — "+s.name)+"</option>";}).join("")
+    + skus.filter(function(s){ return !skuById(s); })
+        .map(function(s){ return '<option value="'+esc(s)+'">'+esc(s)+"</option>"; }).join("");
+  Object.keys(keep).forEach(function(id){
+    var el=$(id);
+    if (el && keep[id] && Array.prototype.some.call(el.options,function(op){
+      return op.value===keep[id]; })) el.value=keep[id]; });
   $("rateForm").innerHTML = state.channels.map(function(c,i){
     return '<label class="field">'+esc(c.name)+' — عمولة %'+
       '<input type="number" min="0" step="0.1" data-rate="'+i+'" data-kind="commissionPct" value="'+(c.commissionPct*100)+'"></label>'+
@@ -505,7 +1118,9 @@ function fillSelects(){
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll("[data-rate]"), function(inp){
     inp.addEventListener("change", function(){
-      var v = parseFloat(inp.value); if (isNaN(v) || v < 0) v = 0;
+      var v = parseFloat(inp.value);
+      if (isNaN(v) || v < 0 || v > 100){ ioMsg("النسبة يجب أن تكون بين 0 و100%.",true);
+        inp.value = state.channels[Number(inp.dataset.rate)][inp.dataset.kind]*100; return; }
       state.channels[Number(inp.dataset.rate)][inp.dataset.kind] = v/100;
       persist(); render();
     });
@@ -535,20 +1150,45 @@ function payoutPill(o){
 function render(){
   var f = filters();
   var enriched = filterOrders(state.orders, f, state.channels);
+  $("modeBar").textContent = state.mode==="sample"
+    ? "وضع التجربة: بيانات SAMPLE معلنة — امسحها قبل إدخال بياناتك الفعلية"
+    : (state.orders.length
+      ? "بياناتك محفوظة في هذا المتصفح فقط — نزل نسخة JSON بانتظام"
+      : "بداية فارغة: أدخل طلبك الأول أو استورد Excel/CSV أو جرب SAMPLE");
   var st = computeState(enriched), t = st.total;
-  $("filterInfo").textContent = "يعرض " + enriched.length + " من " + state.orders.length + " طلب (SAMPLE).";
+  $("filterInfo").textContent = "يعرض " + enriched.length + " من " + state.orders.length + " طلب.";
   $("kpis").innerHTML =
     kpi("إجمالي المبيعات Gross", fmt(t.gross)+" ج", t.orders+" طلب") +
     kpi("المسترد / المرتجع", fmt(t.refund)+" ج", "المعدل "+pct(t.refundRatePct), t.refundRatePct>15?"warn":"") +
     kpi("صافي المبيعات Net", fmt(t.net)+" ج", "إجمالي − مسترد") +
-    kpi("شحن محصّل / تكلفة شحن", fmt(t.shipCharged)+" / "+fmt(t.shipCost), "صافي الشحن "+fmt(t.netShipping)+" ج") +
+    kpi("شحن محصل / تكلفة شحن", fmt(t.shipCharged)+" / "+fmt(t.shipCost), "صافي الشحن "+fmt(t.netShipping)+" ج") +
     kpi("عمولات + بوابات دفع", fmt(t.fees)+" ج", "عمولة "+fmt(t.commission)+" · بوابة "+fmt(t.gateway)) +
     kpi("التحويل المتوقع Payout", fmt(t.expected)+" ج", "بانتظار التحويل "+fmt(t.pendingExpected)+" ج") +
     kpi("التحويل المستلم", fmt(t.received)+" ج", "من متوقع مستلم "+fmt(t.expectedReceived)+" ج") +
     kpi("فرق التحويل Variance", fmt(t.variance)+" ج", t.variance<-0.01?"عجز يحتاج مراجعة":"مستلم − متوقع", t.variance<-0.01?"neg":(t.variance>0.01?"warn":"good")) +
     kpi("تكلفة البضاعة COGS", fmt(t.cogs)+" ج", "المرتجع لا تكلفة له (عاد للمخزون)") +
-    kpi("هامش المساهمة", fmt(t.contribution)+" ج", pct(t.marginPct)+" من صافي المبيعات", t.contribution<0?"neg":"good");
+    kpi("هامش المساهمة", fmt(t.contribution)+" ج", pct(t.marginPct)+" من صافي المبيعات", t.contribution<0?"neg":"good") +
+    (function(){ var ex=exceptionSummary(enriched);
+      return kpi("استثناءات تحويل", String(ex.count),
+        ex.unexplained+" غير مصنف يحتاج مراجعة", ex.unexplained?"warn":"good"); })() +
+    (function(){ var ag=channelAging(enriched, f.asOf);
+      var old=r2((ag.totals[AGING_BUCKETS[3]]||0)+(ag.totals[AGING_BUCKETS[4]]||0));
+      return kpi("مستحقات قنوات +31 يوم", fmt(old)+" ج",
+        "من بانتظار تحويل "+fmt(ag.grand)+" ج حتى "+f.asOf, old>0?"warn":"good"); })();
 
+  (function(){
+    var ex=exceptionSummary(enriched);
+    if (ex.unexplained) st.alerts.push({level:"amber",
+      text:ex.unexplained+" استثناء تحويل غير مصنف — صنف سببه من قائمة الاستثناءات."});
+    var ag=channelAging(enriched, f.asOf);
+    var old=r2((ag.totals[AGING_BUCKETS[3]]||0)+(ag.totals[AGING_BUCKETS[4]]||0));
+    if (old>0) st.alerts.push({level:"amber",
+      text:"مستحقات قنوات أقدم من 30 يوم بقيمة "+fmt(old)+" ج — تابعها مع القناة."});
+    var openRets=returnsList(enriched).filter(function(o){
+      return o.returnStatus==="pending"||o.returnStatus==="refund_pending"; });
+    if (openRets.length) st.alerts.push({level:"amber",
+      text:openRets.length+" مرتجع/استرداد ما زال مفتوحًا بانتظار الاستلام أو التنفيذ."});
+  })();
   $("alerts").innerHTML = st.alerts.length
     ? st.alerts.map(function(a){ return '<div class="alert '+(a.level==="amber"?"amber":"")+'">'+esc(a.text)+"</div>"; }).join("")
     : '<div class="alert ok">لا تنبيهات ضمن الفلاتر الحالية: لا هامش سالب، لا عجز تحويل، ومعدلات المرتجع ضمن الحد.</div>';
@@ -599,31 +1239,135 @@ function render(){
   }).join("");
   $("skuTable").innerHTML = sHead + (sRows || '<tr><td colspan="11">لا بيانات.</td></tr>');
 
+  var exc = exceptionSummary(enriched);
+  var eHead = "<tr><th>الطلب</th><th>التاريخ</th><th>القناة</th><th>SKU</th>"+
+    "<th class='num'>متوقع</th><th class='num'>مستلم</th><th class='num'>الفرق</th>"+
+    "<th>سبب الاستثناء</th><th>ملاحظة</th></tr>";
+  var eRows = exc.list.map(function(o){
+    var locked = isMonthLocked(state.lockedMonths,o.channel,o.date);
+    var opts = Object.keys(EXCEPTION_REASONS).map(function(k){
+      var val = k==="unexplained" ? "" : k;
+      return '<option value="'+val+'"'+(o.reason===k?" selected":"")+">"
+        +esc(EXCEPTION_REASONS[k])+"</option>"; }).join("");
+    return "<tr><td>"+esc(o.id)+"</td><td>"+esc(o.date)+"</td><td>"+esc(o.channelName)+
+      "</td><td>"+esc(o.sku)+"</td><td class='num'>"+fmt(o.expected)+
+      "</td><td class='num'>"+fmt(o.received)+
+      "</td><td class='num "+(o.variance<0?"neg":"warn")+"'>"+fmt(o.variance)+
+      "</td><td><select data-reason='"+esc(o.id)+"'"+(locked?" disabled":"")
+      +" aria-label='سبب استثناء "+esc(o.id)+"'>"+opts+"</select>"
+      +(locked?' <span class="pill wait">شهر مقفل</span>':"")
+      +"</td><td>"+esc(o.note||"")+"</td></tr>";
+  }).join("");
+  $("exceptionsTable").innerHTML = eHead
+    + (eRows || '<tr><td colspan="9">لا استثناءات ضمن الفلاتر — كل التحويلات المستلمة مطابقة للمتوقع.</td></tr>');
+  $("exceptionInfo").textContent = exc.count
+    ? exc.count+" استثناء بمجموع فروق "+fmt(exc.total)+" ج · غير مصنف: "+exc.unexplained
+      +" · التصنيف حسب السبب: "+exc.byReason.map(function(r){
+          return r.label+" ("+r.count+": "+fmt(r.total)+" ج)"; }).join("، ")
+    : "لا فروق تحويل تحتاج تصنيفًا ضمن الفلاتر الحالية.";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-reason]"), function(sel){
+    sel.addEventListener("change", function(){
+      var o=state.orders.filter(function(x){ return x.id===sel.dataset.reason; })[0];
+      if (!o) return;
+      if (isMonthLocked(state.lockedMonths,o.channel,o.date)){
+        ioMsg("شهر "+monthKey(o.date)+" مقفل لهذه القناة — فك القفل أولًا.",true);
+        render(); return; }
+      o.exceptionReason=sel.value; markReal(); persist(); render();
+      ioMsg("تم تصنيف استثناء "+o.id+": "
+        +(sel.value?EXCEPTION_REASONS[sel.value]:"غير مصنف")+" ✓");
+    });
+  });
+
+  var aging = channelAging(enriched, f.asOf);
+  var aHead = "<tr><th>القناة</th>"
+    + AGING_BUCKETS.map(function(b){ return "<th class='num'>"+esc(b)+"</th>"; }).join("")
+    + "<th class='num'>الإجمالي</th><th class='num'>طلبات</th></tr>";
+  var aRows = aging.rows.map(function(r){
+    return "<tr><td>"+esc(r.name)+"</td>"
+      + AGING_BUCKETS.map(function(b){
+          return "<td class='num'>"+fmt(r.buckets[b])
+            +(r.counts[b]?" ("+r.counts[b]+")":"")+"</td>"; }).join("")
+      + "<td class='num'>"+fmt(r.total)+"</td><td class='num'>"+r.count+"</td></tr>";
+  }).join("");
+  $("agingTable").innerHTML = aHead
+    + (aRows || '<tr><td colspan="8">لا مستحقات بانتظار التحويل ضمن الفلاتر.</td></tr>')
+    + "<tr><th>الإجمالي</th>"
+    + AGING_BUCKETS.map(function(b){
+        return "<th class='num'>"+fmt(aging.totals[b])+"</th>"; }).join("")
+    + "<th class='num'>"+fmt(aging.grand)+"</th><th class='num'>"+aging.count+"</th></tr>";
+  $("agingInfo").textContent = "حتى "+f.asOf+" · القيمة هي التحويل المتوقع للطلبات التي لم يصل تحويلها بعد، والعمر من تاريخ الطلب.";
+
+  var rets = returnsList(enriched);
+  var rHead = "<tr><th>الطلب</th><th>التاريخ</th><th>القناة</th><th>SKU</th>"+
+    "<th class='num'>إجمالي</th><th class='num'>مسترد</th><th>حالة الطلب</th>"+
+    "<th>حالة المرتجع / الاسترداد</th><th>ملاحظة</th></tr>";
+  var rRows = rets.map(function(o){
+    var locked = isMonthLocked(state.lockedMonths,o.channel,o.date);
+    var opts = Object.keys(RETURN_STATUSES).map(function(k){
+      return '<option value="'+k+'"'+(o.returnStatus===k?" selected":"")+">"
+        +esc(RETURN_STATUSES[k])+"</option>"; }).join("");
+    return "<tr><td>"+esc(o.id)+"</td><td>"+esc(o.date)+"</td><td>"+esc(o.channelName)+
+      "</td><td>"+esc(o.sku)+"</td><td class='num'>"+fmt(o.gross)+
+      "</td><td class='num'>"+fmt(o.refund)+"</td><td>"+esc(STATUS_LABELS[o.status]||o.status)+
+      "</td><td><select data-return='"+esc(o.id)+"'"+(locked?" disabled":"")
+      +" aria-label='حالة مرتجع "+esc(o.id)+"'>"+opts+"</select>"
+      +(locked?' <span class="pill wait">شهر مقفل</span>':"")
+      +"</td><td>"+esc(o.note||"")+"</td></tr>";
+  }).join("");
+  $("returnsTable").innerHTML = rHead
+    + (rRows || '<tr><td colspan="9">لا مرتجعات أو استرداد ضمن الفلاتر.</td></tr>');
+  Array.prototype.forEach.call(document.querySelectorAll("[data-return]"), function(sel){
+    sel.addEventListener("change", function(){
+      var o=state.orders.filter(function(x){ return x.id===sel.dataset.return; })[0];
+      if (!o) return;
+      if (isMonthLocked(state.lockedMonths,o.channel,o.date)){
+        ioMsg("شهر "+monthKey(o.date)+" مقفل لهذه القناة — فك القفل أولًا.",true);
+        render(); return; }
+      o.returnStatus=sel.value; markReal(); persist(); render();
+      ioMsg("تم تحديث حالة مرتجع "+o.id+": "+RETURN_STATUSES[sel.value]+" ✓");
+    });
+  });
+
+  $("lockInfo").textContent = state.lockedMonths.length
+    ? "شهور مقفلة حاليًا: "+state.lockedMonths.map(function(k){
+        var p=k.split("|");
+        return channelById(state.channels,p[0]).name+" — "+p[1]; }).join("، ")
+    : "لا شهور مقفلة حاليًا.";
+
   var oHead = "<tr><th>الطلب</th><th>التاريخ</th><th>القناة</th><th>SKU</th><th class='num'>كمية</th>"+
     "<th class='num'>إجمالي</th><th class='num'>مسترد</th><th class='num'>صافي</th><th class='num'>رسوم</th>"+
-    "<th class='num'>متوقع</th><th class='num'>مستلم</th><th>حالة الطلب</th><th>التحويل</th><th class='no-print'>إجراءات</th></tr>";
+    "<th class='num'>متوقع</th><th class='num'>مستلم</th><th>حالة الطلب</th><th>التحويل</th>"+
+    "<th>حالة المرتجع</th><th>سبب الاستثناء</th><th class='no-print'>إجراءات</th></tr>";
   var oRows = enriched.slice().sort(function(a,b){ return a.date<b.date?1:-1; }).map(function(o){
     return "<tr><td>"+esc(o.id)+"</td><td>"+esc(o.date)+"</td><td>"+esc(o.channelName)+"</td><td>"+esc(o.sku)+
       "</td><td class='num'>"+o.qty+"</td><td class='num'>"+fmt(o.gross)+"</td><td class='num'>"+fmt(o.refund)+
       "</td><td class='num'>"+fmt(o.net)+"</td><td class='num'>"+fmt(o.fees)+"</td><td class='num'>"+fmt(o.expected)+
       "</td><td class='num'>"+(o.received===null?"—":fmt(o.received))+"</td><td>"+esc(STATUS_LABELS[o.status]||o.status)+
-      "</td><td>"+payoutPill(o)+"</td><td class='no-print'><span class='row-actions'>"+
+      "</td><td>"+payoutPill(o)+"</td><td>"+esc(RETURN_STATUSES[returnStatusOf(o)])+
+      "</td><td>"+(o.variance!==null && Math.abs(o.variance)>0.01
+        ? esc(EXCEPTION_REASONS[reasonOf(o)]) : "—")+
+      "</td><td class='no-print'><span class='row-actions'>"+
       '<button class="btn" type="button" data-edit="'+esc(o.id)+'">تعديل</button>'+
       '<button class="btn danger" type="button" data-del="'+esc(o.id)+'">حذف</button></span></td></tr>';
   }).join("");
-  $("ordersTable").innerHTML = oHead + (oRows || '<tr><td colspan="14">لا طلبات ضمن الفلاتر.</td></tr>');
+  $("ordersTable").innerHTML = oHead + (oRows || '<tr><td colspan="16">لا طلبات ضمن الفلاتر.</td></tr>');
   Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"), function(b){
     b.addEventListener("click", function(){ startEdit(b.dataset.edit); });
   });
   Array.prototype.forEach.call(document.querySelectorAll("[data-del]"), function(b){
     b.addEventListener("click", function(){
+      var target=state.orders.filter(function(o){ return o.id===b.dataset.del; })[0];
+      if (target && isMonthLocked(state.lockedMonths,target.channel,target.date)){
+        ioMsg("شهر "+monthKey(target.date)+" مقفل لهذه القناة — فك القفل أولًا قبل الحذف.",true);
+        return; }
       if (!confirm("حذف الطلب "+b.dataset.del+"؟")) return;
       state.orders = state.orders.filter(function(o){ return o.id !== b.dataset.del; });
       persist(); render();
     });
   });
 
-  $("checks").innerHTML = zeroChecks(enriched).map(function(c,i){
+  var allEnriched = state.orders.map(function(o){ return enrichOrder(o,state.channels); });
+  $("checks").innerHTML = zeroChecks(allEnriched, f.asOf).map(function(c,i){
     var bad = Math.abs(c.value) > 0.005;
     return '<div class="check"><div class="small">فحص '+(i+1)+": "+esc(c.label)+'</div>'+
       '<div class="v '+(bad?"bad":"")+'">'+fmt(c.value)+"</div></div>";
@@ -645,6 +1389,9 @@ function startEdit(id){
   $("oCost").value=o.unitCost; $("oRefund").value=o.refund||0;
   $("oShipCharged").value=o.shipCharged||0; $("oShipCost").value=o.shipCost||0;
   $("oStatus").value=o.status; $("oReceived").value=(o.received===null||o.received===undefined)?"":o.received;
+  $("oReturnStatus").value=returnStatusOf(o);
+  $("oExceptionReason").value=o.exceptionReason||"";
+  $("oNote").value=o.note||""; $("formMsg").textContent="";
   $("orderForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function resetForm(){
@@ -654,6 +1401,8 @@ function resetForm(){
   $("orderForm").reset();
   $("oDate").value = todayStr(); $("oQty").value = 1;
   $("oRefund").value = 0; $("oShipCharged").value = 0; $("oShipCost").value = 0;
+  $("oReturnStatus").value = "none"; $("oExceptionReason").value = "";
+  $("oNote").value = ""; $("formMsg").textContent = "";
   syncSkuDefaults();
 }
 $("orderForm").addEventListener("submit", function(ev){
@@ -666,302 +1415,336 @@ $("orderForm").addEventListener("submit", function(ev){
     channel: $("oChannel").value, sku: $("oSku").value,
     product: s ? s.name : $("oSku").value,
     category: $("oCategory").value.trim() || (s ? s.category : ""),
-    qty: Math.max(1, parseInt($("oQty").value,10)||1),
-    unitPrice: parseFloat($("oPrice").value)||0,
-    unitCost: parseFloat($("oCost").value)||0,
-    refund: parseFloat($("oRefund").value)||0,
-    shipCharged: parseFloat($("oShipCharged").value)||0,
-    shipCost: parseFloat($("oShipCost").value)||0,
+    qty: parseFloat($("oQty").value),
+    unitPrice: parseFloat($("oPrice").value),
+    unitCost: parseFloat($("oCost").value),
+    refund: $("oRefund").value.trim()==="" ? 0 : parseFloat($("oRefund").value),
+    shipCharged: $("oShipCharged").value.trim()==="" ? 0 : parseFloat($("oShipCharged").value),
+    shipCost: $("oShipCost").value.trim()==="" ? 0 : parseFloat($("oShipCost").value),
     status: $("oStatus").value,
-    received: recRaw === "" ? null : parseFloat(recRaw)
+    received: recRaw === "" ? null : parseFloat(recRaw),
+    returnStatus: $("oReturnStatus").value,
+    exceptionReason: $("oExceptionReason").value,
+    note: $("oNote").value.trim()
   };
+  var original = editingId
+    ? state.orders.filter(function(x){ return x.id===editingId; })[0] : null;
+  if (original && isMonthLocked(state.lockedMonths,original.channel,original.date)){
+    $("formMsg").textContent = "شهر "+monthKey(original.date)
+      +" مقفل لهذه القناة — فك القفل أولًا إن كان التعديل مقصودًا.";
+    $("formMsg").className = "small msg err"; return; }
+  var v = validateOrder(o, state.orders, editingId, state.channels, state.lockedMonths);
+  if (v.errors.length){
+    $("formMsg").textContent = "لا يمكن الحفظ: " + v.errors.join("؛ ");
+    $("formMsg").className = "small msg err"; return; }
+  if (v.warnings.length && !confirm("تحذيرات:\n- " + v.warnings.join("\n- ")
+      + "\n\nحفظ رغم ذلك؟")) return;
   if (editingId) {
     state.orders = state.orders.map(function(x){ return x.id===editingId ? o : x; });
   } else state.orders.push(o);
-  persist(); fillSelects(); resetForm(); render();
+  markReal(); persist(); fillSelects(); resetForm(); render();
+  ioMsg("تم حفظ الطلب "+o.id+" ✓");
 });
 $("btnCancelEdit").addEventListener("click", resetForm);
 $("oSku").addEventListener("change", syncSkuDefaults);
-["fSearch","fChannel","fCategory","fSku","fStatus","fPayout"].forEach(function(id){
+["fSearch","fChannel","fCategory","fSku","fStatus","fPayout","fReturn","fException","fAsOf"].forEach(function(id){
   $(id).addEventListener("input", render);
   $(id).addEventListener("change", render);
 });
+function ioMsg(text,isErr){
+  var el=$("ioMsg"); if (!el) return;
+  el.textContent=text||""; el.className="small msg"+(isErr?" err":"");
+}
+function downloadBlob(blob,name){
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },800);
+}
 $("btnPrint").addEventListener("click", function(){ window.print(); });
+$("btnExportExcel").addEventListener("click", function(){
+  var asOf=$("fAsOf").value||todayStr();
+  downloadBlob(new Blob(["\ufeff"+buildExcelXml(state,asOf)],
+    {type:"application/vnd.ms-excel;charset=utf-8"}),
+    "sellerledger-report-"+asOf+".xls");
+  ioMsg("تم تصدير تقرير Excel منسق (ملخص/طلبات/مطابقة قنوات/استثناءات/أعمار/مرتجعات/هامش SKU) ✓");
+});
+$("btnExport").addEventListener("click", function(){
+  downloadBlob(new Blob(["\ufeff"+ordersToCsv(state.orders)],
+    {type:"text/csv;charset=utf-8"}), "sellerledger-orders.csv");
+  ioMsg("تم تصدير "+state.orders.length+" طلب CSV ✓");
+});
+$("btnBackup").addEventListener("click", function(){
+  downloadBlob(new Blob([JSON.stringify(makeBackup(state),null,2)],
+    {type:"application/json;charset=utf-8"}),
+    "sellerledger-backup-"+todayStr()+".json");
+  ioMsg("تم تنزيل نسخة JSON الاحتياطية ✓");
+});
+$("btnRestore").addEventListener("click", function(){ $("fileRestore").click(); });
+$("fileRestore").addEventListener("change", function(e){
+  var file=e.target.files[0]; e.target.value=""; if (!file) return;
+  file.text().then(function(text){
+    var data; try { data=JSON.parse(text); }
+    catch(err){ ioMsg("ملف JSON غير صالح.",true); return; }
+    var res=validateBackup(data);
+    if (!res.ok){ ioMsg("رفض الاستعادة: "+res.errors.join(" · "),true); return; }
+    if (!confirm("استعادة "+res.orders.length+" طلب و"+res.channels.length
+        +" قناة واستبدال الحالية؟")) return;
+    state={channels:res.channels,orders:res.orders,
+      lockedMonths:res.lockedMonths,mode:res.mode};
+    persist(); fillSelects(); resetForm(); render();
+    ioMsg("تمت استعادة النسخة الاحتياطية ✓");
+  });
+});
+$("btnGuide").addEventListener("click", function(){
+  var panel=$("guidePanel"), open=panel.hidden;
+  panel.hidden=!open; $("btnGuide").setAttribute("aria-expanded",String(open));
+  if (open) panel.scrollIntoView({behavior:"smooth"});
+});
 $("btnReset").addEventListener("click", function(){
-  if (!confirm("إعادة بيانات SAMPLE وحذف تعديلاتك؟")) return;
-  state = seedData(todayStr()); persist(); fillSelects(); resetForm(); render();
+  if (!confirm("تحميل بيانات SAMPLE التجريبية المعلنة واستبدال البيانات الحالية؟ نزل نسخة JSON أولًا إن احتجتها.")) return;
+  state=seedData(todayStr()); persist(); fillSelects(); resetForm(); render();
+  ioMsg("تم تحميل بيانات SAMPLE التجريبية. امسحها قبل إدخال بياناتك الفعلية.");
 });
 $("btnClear").addEventListener("click", function(){
-  if (!confirm("مسح كل الطلبات؟")) return;
-  state.orders = []; persist(); fillSelects(); resetForm(); render();
+  if (!confirm("مسح كل البيانات نهائيًا من هذا المتصفح؟ نزل نسخة JSON أولًا إن احتجتها.")) return;
+  var typed=prompt("للتأكيد النهائي اكتب: مسح");
+  if (typed===null || typed.trim()!=="مسح"){
+    ioMsg("تم إلغاء المسح — لم يحذف شيء."); return; }
+  state={channels:JSON.parse(JSON.stringify(CHANNELS)),orders:[],
+    lockedMonths:[],mode:"empty"};
+  persist(); fillSelects(); resetForm(); render();
+  ioMsg("تم مسح كل البيانات. التطبيق فارغ وجاهز لبياناتك.");
 });
-var CSV_HEAD = ["id","date","channel","sku","product","category","qty","unitPrice","unitCost",
-  "refund","shipCharged","shipCost","status","received"];
-function csvCell(v){
-  var s = String(v===null||v===undefined?"":v);
-  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
-}
-$("btnExport").addEventListener("click", function(){
-  var lines = [CSV_HEAD.join(",")].concat(state.orders.map(function(o){
-    return CSV_HEAD.map(function(h){ return csvCell(o[h]); }).join(",");
-  }));
-  var blob = new Blob(["\ufeff"+lines.join("\n")], {type:"text/csv;charset=utf-8"});
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "sellerledger-orders-SAMPLE.csv";
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 500);
+$("btnBulkClassify").addEventListener("click", function(){
+  var reason=$("bulkReason").value, n=0, blocked=0;
+  var enriched=state.orders.map(function(o){ return enrichOrder(o,state.channels); });
+  payoutExceptions(enriched).forEach(function(ex){
+    if (ex.reason!=="unexplained") return;
+    if (isMonthLocked(state.lockedMonths,ex.channel,ex.date)){ blocked++; return; }
+    state.orders.forEach(function(o){ if (o.id===ex.id) o.exceptionReason=reason; });
+    n++;
+  });
+  if (n){ state.mode=state.mode==="sample"?"sample":"real"; persist(); render(); }
+  ioMsg(n ? "تم تصنيف "+n+" استثناء جماعيًا: "+EXCEPTION_REASONS[reason]
+      +(blocked?" · تخطي "+blocked+" داخل شهر مقفل":"")
+    : "لا استثناءات غير مصنفة قابلة للتصنيف"+(blocked?" ("+blocked+" داخل شهر مقفل)":"")+".",
+    !n);
 });
-function parseCsv(text){
-  var rows=[], row=[], cell="", inQ=false;
-  text = text.replace(/^\ufeff/,"");
-  for (var i=0;i<text.length;i++){
-    var c=text[i];
-    if (inQ){
-      if (c==='"'){ if (text[i+1]==='"'){ cell+='"'; i++; } else inQ=false; }
-      else cell+=c;
-    } else if (c==='"') inQ=true;
-    else if (c===","){ row.push(cell); cell=""; }
-    else if (c==="\n" || c==="\r"){
-      if (c==="\r" && text[i+1]==="\n") i++;
-      row.push(cell); cell="";
-      if (row.length>1 || row[0]!=="") rows.push(row);
-      row=[];
-    } else cell+=c;
+function lockAction(lock){
+  var ch=$("lockChannel").value, month=$("lockMonth").value;
+  if (!ch || !/^\d{4}-\d{2}$/.test(month||"")){
+    ioMsg("اختر القناة والشهر أولًا.",true); return; }
+  var key=ch+"|"+month, name=channelById(state.channels,ch).name;
+  if (lock){
+    if (state.lockedMonths.indexOf(key)>=0){
+      ioMsg("شهر "+month+" مقفل أصلًا لقناة "+name+"."); return; }
+    if (!confirm("قفل شهر "+month+" لقناة "+name+"؟ لن يمكن تعديل طلباته حتى فك القفل.")) return;
+    state.lockedMonths.push(key);
+    ioMsg("تم قفل شهر "+month+" لقناة "+name+" ✓");
+  } else {
+    if (state.lockedMonths.indexOf(key)<0){
+      ioMsg("شهر "+month+" غير مقفل لقناة "+name+"."); return; }
+    if (!confirm("فك قفل شهر "+month+" لقناة "+name+"؟")) return;
+    state.lockedMonths=state.lockedMonths.filter(function(k){ return k!==key; });
+    ioMsg("تم فك قفل شهر "+month+" لقناة "+name+" ✓");
   }
-  row.push(cell);
-  if (row.length>1 || row[0]!=="") rows.push(row);
-  return rows;
+  persist(); render();
 }
-$("fileImport").addEventListener("change", function(){
-  var file = $("fileImport").files[0];
-  if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function(){
-    try {
-      var rows = parseCsv(String(reader.result));
-      var head = rows[0].map(function(h){ return h.trim(); });
-      var idx = {}; head.forEach(function(h,i){ idx[h]=i; });
-      var orders = rows.slice(1).filter(function(r){ return r[idx.id]; }).map(function(r){
-        function g(h){ return idx[h]===undefined ? "" : r[idx[h]]; }
-        var rec = g("received").trim();
-        return { id:g("id"), date:g("date")||todayStr(), channel:g("channel")||"own",
-          sku:g("sku"), product:g("product"), category:g("category"),
-          qty:parseFloat(g("qty"))||1, unitPrice:parseFloat(g("unitPrice"))||0,
-          unitCost:parseFloat(g("unitCost"))||0, refund:parseFloat(g("refund"))||0,
-          shipCharged:parseFloat(g("shipCharged"))||0, shipCost:parseFloat(g("shipCost"))||0,
-          status:g("status")||"delivered", received: rec===""?null:parseFloat(rec) };
+$("btnLock").addEventListener("click", function(){ lockAction(true); });
+$("btnUnlock").addEventListener("click", function(){ lockAction(false); });
+
+/* --- import Excel/CSV with preview + numbered errors --- */
+var pendingImport=null;
+function rowsFromSpreadsheetML(text){
+  var doc=new DOMParser().parseFromString(text,"text/xml"), rows=[];
+  doc.querySelectorAll("Row").forEach(function(r){
+    var cells=[];
+    r.querySelectorAll("Cell").forEach(function(c){
+      var idx=c.getAttribute("ss:Index")||c.getAttribute("Index");
+      if (idx) while (cells.length<Number(idx)-1) cells.push("");
+      var d=c.querySelector("Data"); cells.push(d?d.textContent:"");
+    });
+    if (cells.some(function(c){ return String(c).trim()!==""; })) rows.push(cells);
+  });
+  return [rows];
+}
+function unzipEntries(buf){
+  var dv=new DataView(buf), u8=new Uint8Array(buf), entries={};
+  var eocd=-1;
+  for (var i=u8.length-22;i>=Math.max(0,u8.length-66000);i--)
+    if (dv.getUint32(i,true)===0x06054b50){ eocd=i; break; }
+  if (eocd<0) throw new Error("ملف xlsx غير صالح.");
+  var count=dv.getUint16(eocd+10,true), off=dv.getUint32(eocd+16,true);
+  for (var n=0;n<count;n++){
+    if (dv.getUint32(off,true)!==0x02014b50) break;
+    var method=dv.getUint16(off+10,true), compSize=dv.getUint32(off+20,true);
+    var nameLen=dv.getUint16(off+28,true), extraLen=dv.getUint16(off+30,true),
+      commentLen=dv.getUint16(off+32,true), localOff=dv.getUint32(off+42,true);
+    var name=new TextDecoder().decode(u8.slice(off+46,off+46+nameLen));
+    var start=localOff+30+dv.getUint16(localOff+26,true)+dv.getUint16(localOff+28,true);
+    entries[name]={method:method,data:u8.slice(start,start+compSize)};
+    off+=46+nameLen+extraLen+commentLen;
+  }
+  return entries;
+}
+function inflateEntry(entry){
+  if (entry.method===0) return Promise.resolve(entry.data);
+  if (entry.method!==8 || typeof DecompressionStream==="undefined")
+    return Promise.reject(new Error("المتصفح لا يدعم فك ضغط xlsx — احفظ الملف CSV أو .xls."));
+  return new Response(new Blob([entry.data]).stream()
+    .pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()
+    .then(function(b){ return new Uint8Array(b); });
+}
+function sheetsFromXlsx(buf){
+  var entries=unzipEntries(buf);
+  var names=Object.keys(entries)
+    .filter(function(k){ return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); }).sort();
+  if (!names.length) throw new Error("ملف xlsx لا يحتوي ورقة عمل.");
+  var sharedP=entries["xl/sharedStrings.xml"]
+    ? inflateEntry(entries["xl/sharedStrings.xml"]).then(function(b){
+        var doc=new DOMParser().parseFromString(new TextDecoder().decode(b),"text/xml");
+        return Array.prototype.map.call(doc.querySelectorAll("si"),function(si){
+          return Array.prototype.map.call(si.querySelectorAll("t"),
+            function(t){ return t.textContent; }).join(""); }); })
+    : Promise.resolve([]);
+  return sharedP.then(function(shared){ return Promise.all(names.map(function(name){
+    return inflateEntry(entries[name]).then(function(b){
+      var doc=new DOMParser().parseFromString(new TextDecoder().decode(b),"text/xml");
+      var rows=[];
+      doc.querySelectorAll("row").forEach(function(r){
+        var cells=[];
+        r.querySelectorAll("c").forEach(function(c){
+          var m=(c.getAttribute("r")||"").match(/^[A-Z]+/), col=0;
+          if (m){ for (var i=0;i<m[0].length;i++)
+            col=col*26+(m[0].charCodeAt(i)-64); col--; }
+          while (cells.length<col) cells.push("");
+          var t=c.getAttribute("t"), v=c.querySelector("v"),
+            is=c.querySelector("is t"), val="";
+          if (t==="s" && v) val=shared[Number(v.textContent)]||"";
+          else if (is) val=is.textContent;
+          else if (v) val=v.textContent;
+          cells[col]=val;
+        });
+        if (cells.some(function(c){ return String(c).trim()!==""; })) rows.push(cells);
       });
-      if (!orders.length) { alert("لم يتم العثور على طلبات صالحة في الملف."); return; }
-      state.orders = orders; persist(); fillSelects(); resetForm(); render();
-      alert("تم استيراد "+orders.length+" طلب.");
-    } catch(e){ alert("تعذّر قراءة ملف CSV."); }
-    $("fileImport").value = "";
+      return rows;
+    }); })); });
+}
+function showImportPreview(result,fileName){
+  pendingImport=result;
+  var errs=result.errors||[], warns=result.warnings||[];
+  var list=result.orders||[], first=list.slice(0,10);
+  $("importPreview").innerHTML='<section class="card"><h2>معاينة الاستيراد — '
+    +esc(fileName)+'</h2>'
+    +'<p>طلبات صالحة: <strong>'+list.length+'</strong> · أخطاء: <strong>'
+    +errs.length+'</strong> · تحذيرات: <strong>'+warns.length+'</strong></p>'
+    +(errs.length?'<p><strong>الأخطاء المرقمة (هذه الصفوف ستتخطى):</strong></p><ol>'
+      +errs.map(function(e){ return "<li>"+esc(e)+"</li>"; }).join("")+"</ol>":"")
+    +(warns.length?'<p><strong>تحذيرات:</strong></p><ol>'
+      +warns.map(function(e){ return "<li>"+esc(e)+"</li>"; }).join("")+"</ol>":"")
+    +(first.length?'<div class="table-wrap"><table><tr><th>الطلب</th><th>التاريخ</th>'
+      +'<th>القناة</th><th>SKU</th><th class="num">كمية</th>'
+      +'<th class="num">سعر الوحدة</th></tr>'
+      +first.map(function(o){ return "<tr><td>"+esc(o.id)+"</td><td>"+esc(o.date)
+        +"</td><td>"+esc(channelById(state.channels,o.channel).name)+"</td><td>"
+        +esc(o.sku)+'</td><td class="num">'+o.qty+'</td><td class="num">'
+        +fmt(o.unitPrice)+"</td></tr>"; }).join("")
+      +"</table></div>":"")
+    +'<p class="small">التطبيق يستبدل الطلبات الحالية كلها بطلبات الملف الصالحة، ويبقي القنوات ونسبها وأقفال الشهور كما هي. نزل نسخة JSON أولًا إن احتجت الرجوع.</p>'
+    +'<div class="toolbar"><button type="button" class="btn primary" id="importApply"'
+    +(list.length?"":" disabled")+'>تطبيق الاستيراد</button>'
+    +'<button type="button" class="btn" id="importCancel">إلغاء</button></div></section>';
+  $("importPreview").scrollIntoView({behavior:"smooth"});
+  $("importCancel").onclick=function(){
+    pendingImport=null; $("importPreview").innerHTML=""; };
+  var apply=$("importApply");
+  if (apply) apply.onclick=function(){
+    if (!pendingImport || !pendingImport.orders) return;
+    state.orders=pendingImport.orders; state.mode="real";
+    pendingImport=null; $("importPreview").innerHTML="";
+    persist(); fillSelects(); resetForm(); render();
+    ioMsg("تم الاستيراد: "+state.orders.length+" طلب ✓");
   };
-  reader.readAsText(file);
+}
+$("btnImport").addEventListener("click", function(){ $("fileImport").click(); });
+$("fileImport").addEventListener("change", function(e){
+  var file=e.target.files[0]; e.target.value=""; if (!file) return;
+  var name=file.name.toLowerCase();
+  function fail(err){ ioMsg("فشل قراءة الملف: "+err.message,true); }
+  if (name.slice(-5)===".xlsx"){
+    file.arrayBuffer().then(sheetsFromXlsx)
+      .then(function(sheets){
+        showImportPreview(importSheets(sheets,state.channels,state.lockedMonths),
+          file.name); })
+      .catch(fail);
+  } else {
+    file.text().then(function(text){
+      var sheets=/<Workbook|urn:schemas-microsoft-com:office:spreadsheet/.test(text)
+        ? rowsFromSpreadsheetML(text) : [parseCsvRows(text)];
+      showImportPreview(importSheets(sheets,state.channels,state.lockedMonths),
+        file.name);
+    }).catch(fail);
+  }
 });
+
+/* --- print reports --- */
+function printReport(html){
+  $("printArea").innerHTML=html;
+  document.body.classList.add("printing-report");
+  window.print();
+  setTimeout(function(){ document.body.classList.remove("printing-report"); },600);
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-report]"),function(btn){
+  btn.addEventListener("click",function(){
+    var kind=btn.getAttribute("data-report"), asOf=$("fAsOf").value||todayStr();
+    var enriched=state.orders.map(function(o){ return enrichOrder(o,state.channels); });
+    var html="";
+    if (kind==="aging"){
+      var aging=channelAging(enriched,asOf);
+      html="<h2>أعمار مستحقات القنوات — حتى "+esc(asOf)+"</h2>"
+        +'<div class="table-wrap"><table><tr><th>القناة</th>'
+        +AGING_BUCKETS.map(function(b){ return '<th class="num">'+esc(b)+"</th>"; }).join("")
+        +'<th class="num">الإجمالي</th></tr>'
+        +aging.rows.map(function(r){ return "<tr><td>"+esc(r.name)+"</td>"
+          +AGING_BUCKETS.map(function(b){
+            return '<td class="num">'+fmt(r.buckets[b])+"</td>"; }).join("")
+          +'<td class="num">'+fmt(r.total)+"</td></tr>"; }).join("")
+        +"</table></div><p><strong>إجمالي بانتظار التحويل: "+fmt(aging.grand)
+        +" ج ("+aging.count+" طلب)</strong></p>";
+    } else if (kind==="returns"){
+      var rets=returnsList(enriched);
+      html="<h2>المرتجعات والاسترداد — حتى "+esc(asOf)+"</h2>"
+        +'<div class="table-wrap"><table><tr><th>الطلب</th><th>التاريخ</th>'
+        +'<th>القناة</th><th>SKU</th><th class="num">مسترد</th>'
+        +'<th>حالة المرتجع</th><th>ملاحظة</th></tr>'
+        +(rets.length?rets.map(function(o){ return "<tr><td>"+esc(o.id)+"</td><td>"
+          +esc(o.date)+"</td><td>"+esc(o.channelName)+"</td><td>"+esc(o.sku)
+          +'</td><td class="num">'+fmt(o.refund)+"</td><td>"
+          +esc(o.returnStatusLabel)+"</td><td>"+esc(o.note||"")+"</td></tr>"; }).join("")
+          :'<tr><td colspan="7">لا مرتجعات.</td></tr>')
+        +"</table></div>";
+    } else {
+      var exc=exceptionSummary(enriched);
+      html="<h2>استثناءات التحويل — حتى "+esc(asOf)+"</h2>"
+        +'<div class="table-wrap"><table><tr><th>الطلب</th><th>التاريخ</th>'
+        +'<th>القناة</th><th class="num">متوقع</th><th class="num">مستلم</th>'
+        +'<th class="num">الفرق</th><th>السبب</th></tr>'
+        +(exc.list.length?exc.list.map(function(o){ return "<tr><td>"+esc(o.id)
+          +"</td><td>"+esc(o.date)+"</td><td>"+esc(o.channelName)
+          +'</td><td class="num">'+fmt(o.expected)+'</td><td class="num">'
+          +fmt(o.received)+'</td><td class="num">'+fmt(o.variance)+"</td><td>"
+          +esc(o.reasonLabel)+"</td></tr>"; }).join("")
+          :'<tr><td colspan="7">لا استثناءات — كل التحويلات مطابقة.</td></tr>')
+        +"</table></div><p><strong>مجموع الفروق: "+fmt(exc.total)+" ج · غير مصنف: "
+        +exc.unexplained+"</strong></p>";
+    }
+    printReport(html);
+  });
+});
+$("fAsOf").value=todayStr();
+$("lockMonth").value=todayStr().slice(0,7);
 fillSelects(); resetForm(); render();
 })();
 </script>
-
-
-
-<!-- AHMED-EXCEL-EXPORT:START -->
-<script>
-(function(){
-"use strict";
-var APP_NAME="SellerLedger — مالية بائع التجارة الإلكترونية", COLOR="#0F766E";
-function arDigits(s){return String(s).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d)}).replace(/٫/g,".").replace(/٬/g,",");}
-function parseNum(raw){
-  if(raw==null) return null;
-  var s=arDigits(String(raw)).trim();
-  if(!s||s==="—"||s==="-"||s==="–") return null;
-  var pct=/[%٪]\s*$/.test(s); s=s.replace(/[%٪]\s*$/,"");
-  var neg=/^\(.*\)$/.test(s); s=s.replace(/^\(|\)$/g,"");
-  s=s.replace(/(EGP|ج\.?م\.?|جنيه|ر\.?س\.?|\$|€)/gi,"").replace(/,/g,"").trim();
-  if(!/^[+-]?\d+(\.\d+)?$/.test(s)) return null;
-  var n=parseFloat(s); if(neg)n=-Math.abs(n);
-  return {v:pct?n/100:n,pct:pct};
-}
-function txt(el){return el?el.textContent.replace(/\s+/g," ").trim():"";}
-function sheetName(name,used){
-  var n=(name||"تقرير").replace(/[\\\/\?\*\[\]:]/g," ").replace(/\s+/g," ").trim().slice(0,28)||"تقرير";
-  var base=n,i=2; while(used[n]){n=base.slice(0,25)+" "+(i++);} used[n]=1; return n;
-}
-function tableTitle(t,idx){
-  var cap=t.querySelector("caption"); if(cap&&txt(cap))return txt(cap);
-  var el=t;
-  for(var k=0;k<6&&el;k++){ el=el.parentElement; if(!el)break;
-    var h=el.querySelector(":scope > h1,:scope > h2,:scope > h3,:scope > h4");
-    if(h&&txt(h))return txt(h);
-    var prev=el.previousElementSibling;
-    if(prev&&/^H[1-4]$/.test(prev.tagName)&&txt(prev))return txt(prev);
-  }
-  return "جدول "+(idx+1);
-}
-function collectSheets(){
-  var sheets=[],used={};
-  var kpis=[];
-  document.querySelectorAll(".kpi,.kpi-card,[class*='kpi-'],.stat,.stat-card").forEach(function(k){
-    var lab=k.querySelector(".kpi-label,.label,small,h3,h4,p"),val=k.querySelector(".kpi-value,.value,strong,b,h2");
-    var l=txt(lab),v=txt(val);
-    if(l&&v&&l!==v&&kpis.length<40&&!kpis.some(function(x){return x[0]===l&&x[1]===v}))kpis.push([l,v]);
-  });
-  if(kpis.length)sheets.push({name:sheetName("ملخص Summary",used),headers:["المؤشر Indicator","القيمة Value"],rows:kpis,totalRow:-1});
-  document.querySelectorAll("table").forEach(function(t,idx){
-    var headCells=t.querySelectorAll("thead th");
-    var headers=[].map.call(headCells,txt);
-    var rows=[];
-    t.querySelectorAll("tbody tr").forEach(function(tr){
-      var cells=[].map.call(tr.querySelectorAll("td,th"),function(td){
-        var inp=td.querySelector("input,select,textarea");
-        return inp?String(inp.value).trim():txt(td);
-      });
-      if(cells.some(function(c){return c!==""}))rows.push(cells);
-    });
-    var foot=t.querySelectorAll("tfoot tr"),totalRow=-1;
-    foot.forEach(function(tr){
-      var cells=[].map.call(tr.querySelectorAll("td,th"),txt);
-      if(cells.some(function(c){return c!==""})){rows.push(cells);totalRow=rows.length-1;}
-    });
-    if(totalRow<0&&rows.length){
-      var last=rows[rows.length-1].join(" ");
-      if(/إجمالي|المجموع|total/i.test(last))totalRow=rows.length-1;
-    }
-    if(!headers.length&&rows.length){headers=rows[0].map(function(_,i){return "عمود "+(i+1)});}
-    if(rows.length&&headers.length)
-      sheets.push({name:sheetName(tableTitle(t,idx),used),headers:headers,rows:rows,totalRow:totalRow});
-  });
-  return sheets;
-}
-function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function buildXml(sheets,dateStr){
-  var c=COLOR.replace("#","");
-  var out='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
-  out+='<Styles>'
-    +'<Style ss:ID="title"><Font ss:Bold="1" ss:Size="14" ss:Color="#FFFFFF"/><Interior ss:Color="#'+c+'" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>'
-    +'<Style ss:ID="sub"><Font ss:Italic="1" ss:Size="10" ss:Color="#555555"/><Alignment ss:Horizontal="Center"/></Style>'
-    +'<Style ss:ID="head"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#'+c+'" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>'
-    +'<Style ss:ID="band"><Interior ss:Color="#EEF4F2" ss:Pattern="Solid"/></Style>'
-    +'<Style ss:ID="tot"><Font ss:Bold="1"/><Interior ss:Color="#FDE9C8" ss:Pattern="Solid"/></Style>'
-    +'<Style ss:ID="num"><NumberFormat ss:Format="#,##0.00"/></Style>'
-    +'<Style ss:ID="numb"><NumberFormat ss:Format="#,##0.00"/><Interior ss:Color="#EEF4F2" ss:Pattern="Solid"/></Style>'
-    +'<Style ss:ID="pct"><NumberFormat ss:Format="0.0%"/></Style>'
-    +'<Style ss:ID="pctb"><NumberFormat ss:Format="0.0%"/><Interior ss:Color="#EEF4F2" ss:Pattern="Solid"/></Style>'
-    +'</Styles>';
-  sheets.forEach(function(sh){
-    var cols=sh.headers.length;
-    out+='<Worksheet ss:Name="'+esc(sh.name)+'"><Table>';
-    for(var i=0;i<cols;i++){
-      var w=Math.max(sh.headers[i].length,12);
-      sh.rows.forEach(function(r){w=Math.max(w,Math.min(String(r[i]||"").length,42));});
-      out+='<Column ss:Width="'+(w*7.5)+'"/>';
-    }
-    out+='<Row ss:Height="26"><Cell ss:MergeAcross="'+(cols-1)+'" ss:StyleID="title"><Data ss:Type="String">'+esc(APP_NAME+" — "+sh.name)+'</Data></Cell></Row>';
-    out+='<Row><Cell ss:MergeAcross="'+(cols-1)+'" ss:StyleID="sub"><Data ss:Type="String">'+esc(dateStr+" | بيانات تجريبية SAMPLE — Ahmed Ezzat Ahmed")+'</Data></Cell></Row>';
-    out+='<Row ss:Height="30">'+sh.headers.map(function(h){return '<Cell ss:StyleID="head"><Data ss:Type="String">'+esc(h)+'</Data></Cell>'}).join("")+'</Row>';
-    sh.rows.forEach(function(r,ri){
-      var isTot=ri===sh.totalRow,band=ri%2===1;
-      out+='<Row>'+sh.headers.map(function(_,ci){
-        var v=r[ci]==null?"":r[ci],p=parseNum(v);
-        if(p)return '<Cell ss:StyleID="'+(isTot?"tot":(p.pct?(band?"pctb":"pct"):(band?"numb":"num")))+'"><Data ss:Type="Number">'+p.v+'</Data></Cell>';
-        return '<Cell'+(isTot?' ss:StyleID="tot"':(band?' ss:StyleID="band"':""))+'><Data ss:Type="String">'+esc(v)+'</Data></Cell>';
-      }).join("")+'</Row>';
-    });
-    out+='</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><PageSetup><Layout ss:Orientation="Landscape" ss:FitToPage="1"/><PageMargins ss:Top="0.4" ss:Bottom="0.4" ss:Left="0.3" ss:Right="0.3"/></PageSetup><Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print><FreezePanes/><FrozenNoSplit/><SplitHorizontal>3</SplitHorizontal><TopRowBottomPane>3</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>';
-  });
-  return out+'</Workbook>';
-}
-function download(blob,name){
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
-  document.body.appendChild(a);a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
-}
-function fileBase(){return APP_NAME.replace(/[\\\/:*?"<>|]/g,"").slice(0,40).trim().replace(/\s+/g,"-")+"-"+new Date().toISOString().slice(0,10);}
-function exportXml(sheets){
-  var xml=buildXml(sheets,new Date().toLocaleDateString("ar-EG"));
-  download(new Blob(["\ufeff"+xml],{type:"application/vnd.ms-excel;charset=utf-8"}),fileBase()+".xls");
-}
-function loadExcelJS(){
-  return new Promise(function(res,rej){
-    if(window.ExcelJS)return res(window.ExcelJS);
-    var s=document.createElement("script");
-    s.src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
-    s.onload=function(){window.ExcelJS?res(window.ExcelJS):rej(new Error("no ExcelJS"));};
-    s.onerror=rej;document.head.appendChild(s);
-  });
-}
-function exportXlsx(sheets){
-  return loadExcelJS().then(function(ExcelJS){
-    var wb=new ExcelJS.Workbook();wb.creator="Ahmed Ezzat Ahmed";wb.created=new Date();
-    var argb="FF"+COLOR.replace("#","");
-    sheets.forEach(function(sh){
-      var ws=wb.addWorksheet(sh.name,{views:[{rightToLeft:true,state:"frozen",ySplit:3}]});
-      var cols=sh.headers.length;
-      ws.mergeCells(1,1,1,cols);
-      var t=ws.getCell(1,1);t.value=APP_NAME+" — "+sh.name;
-      t.font={bold:true,size:14,color:{argb:"FFFFFFFF"}};t.fill={type:"pattern",pattern:"solid",fgColor:{argb:argb}};
-      t.alignment={horizontal:"center",vertical:"center"};ws.getRow(1).height=28;
-      ws.mergeCells(2,1,2,cols);
-      var s=ws.getCell(2,1);s.value=new Date().toLocaleDateString("ar-EG")+" | بيانات تجريبية SAMPLE — Ahmed Ezzat Ahmed";
-      s.font={italic:true,size:10,color:{argb:"FF555555"}};s.alignment={horizontal:"center"};
-      sh.headers.forEach(function(h,i){
-        var c=ws.getCell(3,i+1);c.value=h;
-        c.font={bold:true,color:{argb:"FFFFFFFF"}};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:argb}};
-        c.alignment={horizontal:"center",vertical:"center",wrapText:true};
-        c.border={bottom:{style:"medium"}};
-      });
-      ws.getRow(3).height=32;
-      sh.rows.forEach(function(r,ri){
-        var isTot=ri===sh.totalRow,band=ri%2===1;
-        sh.headers.forEach(function(_,ci){
-          var c=ws.getCell(ri+4,ci+1),v=r[ci]==null?"":r[ci],p=parseNum(v);
-          if(p){c.value=p.v;c.numFmt=p.pct?"0.0%":"#,##0.00";}
-          else c.value=v;
-          c.border={top:{style:"thin",color:{argb:"FFD9E2DE"}},bottom:{style:"thin",color:{argb:"FFD9E2DE"}},left:{style:"thin",color:{argb:"FFD9E2DE"}},right:{style:"thin",color:{argb:"FFD9E2DE"}}};
-          if(isTot){c.font={bold:true};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFDE9C8"}};}
-          else if(band)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFEEF4F2"}};
-        });
-      });
-      ws.columns=sh.headers.map(function(h,i){
-        var w=Math.max(h.length,12);
-        sh.rows.forEach(function(r){w=Math.max(w,Math.min(String(r[i]||"").length,42));});
-        return {width:w+2};
-      });
-      ws.autoFilter={from:{row:3,column:1},to:{row:3+sh.rows.length,column:cols}};
-      ws.pageSetup={orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9};
-      ws.printTitleRows="1:3";
-    });
-    return wb.xlsx.writeBuffer();
-  }).then(function(buf){
-    download(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),fileBase()+".xlsx");
-  });
-}
-function doExport(btn){
-  var sheets=collectSheets();
-  if(!sheets.length){alert("لا توجد جداول للتصدير حاليًا | No tables to export");return;}
-  var old=btn.textContent;btn.disabled=true;btn.textContent="⏳ جارٍ إنشاء Excel…";
-  exportXlsx(sheets).catch(function(){exportXml(sheets);}).finally(function(){btn.disabled=false;btn.textContent=old;});
-}
-function init(){
-  if(document.getElementById("ahmedExcelExportBtn"))return;
-  var btn=document.createElement("button");
-  btn.id="ahmedExcelExportBtn";btn.type="button";
-  btn.textContent="📊 تصدير تقرير Excel";
-  btn.title="Export formatted Excel report";
-  btn.style.cssText="background:"+COLOR+";color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;box-shadow:0 2px 8px rgba(0,0,0,.18)";
-  btn.addEventListener("click",function(){doExport(btn);});
-  var anchor=document.querySelector("#exportBtn,#btn-export,#btn-export-data,#btn-export-payroll,#printBtn,#btn-print");
-  if(anchor&&anchor.parentElement){anchor.parentElement.insertBefore(btn,anchor);}
-  else{
-    btn.style.cssText+=";position:fixed;bottom:16px;inset-inline-end:16px;z-index:9999";
-    document.body.appendChild(btn);
-  }
-}
-window.__ahmedExcelExport={parseNum:parseNum,collectSheets:collectSheets,buildXml:buildXml,doExport:doExport};
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-})();
-</script>
-<!-- AHMED-EXCEL-EXPORT:END -->
-
 </body>
 </html>

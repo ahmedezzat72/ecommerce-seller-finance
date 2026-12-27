@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Tests for SellerLedger SAMPLE suite.
+"""Tests for SellerLedger v2 (real-use) suite.
 
 - Extracts the pure JS logic from index.html and runs assertions under node
-  (seed totals, zero checks, filters, live entry, variance logic).
+  (seed totals, zero checks, filters, live entry, variance logic, payout
+  exceptions, channel aging, returns, month lock, validation, AR/EN import,
+  backup round-trip, Excel XML export, CSV round-trip).
 - Checks responsive/CSS markers (viewport, breakpoints, touch targets,
   16px inputs, safe-area, overflow handling).
 - Checks workbook structure/formulas with openpyxl.
@@ -51,15 +53,31 @@ check("script blocks present (pure + UI)", len(scripts) >= 2)
 head = html.split("<script>")[0]
 allowed = head.replace("https://ahmedezzat72.github.io/", "").replace(
     "https://github.com/ahmedezzat72", "")
-check("no external CDN/deps", "http" not in allowed and "cdn" not in html.lower()
-      and "<link" not in html.lower() and "src=" not in head)
+check("no external deps / no CDN", "http" not in allowed
+      and "jsdelivr" not in html.lower() and "cdn" not in html.lower()
+      and "<link" not in html.lower() and "src=" not in head
+      and not re.findall(r'src\s*=\s*"https?://', html))
 check("SAMPLE marked in app", html.count("SAMPLE") >= 8)
 check("RTL Arabic app", 'lang="ar" dir="rtl"' in html)
 check("localStorage persistence", "localStorage" in html)
-check("CSV export/import present", "btnExport" in html and "fileImport" in html and "parseCsv" in html)
+check("CSV export/import present", "btnExport" in html and "fileImport" in html and "parseCsvRows" in html)
+check("v2 real-use markers",
+      all(x in html for x in ["v2 — 2026-12-27", "modeBar", "btnExportExcel",
+          "btnBackup", "btnRestore", "guidePanel", "importPreview",
+          "exceptionsTable", "agingTable", "returnsTable", "btnLock",
+          "btnBulkClassify", "data-report", "validateOrder", "importSheets",
+          "validateBackup", "buildExcelXml", "channelAging",
+          "exceptionSummary", "isMonthLocked", "إعادة تهيئة / مسح كل البيانات",
+          'prompt("للتأكيد النهائي اكتب: مسح")']))
+check("empty start + migration (no seed on first open)",
+      'mode: "empty"' in html and "migrate existing users" in html)
+check("no shadda in app text", "ّ" not in html)
 check("print styles present", "@media print" in html)
 check("CRUD present", "orderForm" in html and "data-edit" in html and "data-del" in html)
 check("reset SAMPLE + clear present", "btnReset" in html and "btnClear" in html)
+check("xlsx/xls import parsing present (local, no CDN)",
+      "sheetsFromXlsx" in html and "rowsFromSpreadsheetML" in html
+      and "DecompressionStream" in html)
 
 # ---------- Responsive markers ----------
 check("viewport meta with viewport-fit", 'name="viewport"' in html
@@ -145,6 +163,69 @@ const ret = enrichOrder({id:"R",date:"2026-12-26",channel:"market",sku:"SKU-B",p
   category:"إكسسوارات",qty:1,unitPrice:850,unitCost:460,refund:850,shipCharged:0,
   shipCost:65,status:"returned",received:-65}, seed.channels);
 out.retCogs = ret.cogs; out.retNet = ret.net; out.retExpected = ret.expected;
+
+// ---- v2: exceptions / aging / returns ----
+const exc = exceptionSummary(enr);
+out.excCount = exc.count; out.excUnexplained = exc.unexplained; out.excTotal = exc.total;
+out.excOrder = exc.list.map(o=>o.id);
+out.excByReason = {}; exc.byReason.forEach(r=>out.excByReason[r.reason]=[r.count,r.total]);
+const aging = channelAging(enr, "2026-12-26");
+out.agingGrand = aging.grand; out.agingCount = aging.count;
+out.agingBuckets = aging.totals;
+out.agingRows = {}; aging.rows.forEach(r=>out.agingRows[r.channel]=r.total);
+out.bucketBounds = [0,7,8,14,15,30,31,60,61].map(agingBucketFor);
+out.rets = returnsList(enr).map(o=>[o.id,o.returnStatus]);
+out.fException = filterOrders(seed.orders,{exception:"unexplained"},seed.channels).map(o=>o.id);
+out.fReturn = filterOrders(seed.orders,{returnStatus:"pending"},seed.channels).map(o=>o.id);
+// ---- v2: validation + month lock ----
+const base = {id:"T-1",date:"2026-12-20",channel:"market",sku:"SKU-A",product:"x",
+  category:"c",qty:1,unitPrice:100,unitCost:50,refund:0,shipCharged:0,shipCost:0,
+  status:"delivered",received:null,returnStatus:"none",exceptionReason:"",note:""};
+out.valOk = validateOrder(base, [], null, seed.channels, []).errors.length;
+out.valRefund = validateOrder(Object.assign({},base,{refund:101}), [], null, seed.channels, []).errors.length;
+out.valDup = validateOrder(base, [base], null, seed.channels, []).errors.length;
+out.valQty = validateOrder(Object.assign({},base,{qty:1.5}), [], null, seed.channels, []).errors.length;
+out.valLocked = validateOrder(base, [], null, seed.channels, ["market|2026-12"]).errors;
+out.lockedOtherChannel = isMonthLocked(["market|2026-12"], "own", "2026-12-20");
+out.valBadChannel = validateOrder(Object.assign({},base,{channel:"nope"}), [], null, seed.channels, []).errors.length;
+// ---- v2: import EN + AR headers, numbered errors, lock ----
+const enRows = [["id","date","channel","sku","qty","unitPrice","unitCost","refund",
+    "shipCharged","shipCost","status","received","returnStatus","exceptionReason"],
+  ["IMP-1","2026-12-20","market","SKU-A","2","1200","720","0","0","80","delivered","1952","",""],
+  ["IMP-2","2026-12-21","own","SKU-E","1","420","210","9999","0","60","delivered","","",""],
+  ["IMP-3","bad-date","social","SKU-B","1","850","460","0","50","65","delivered","","",""]];
+const impEn = importSheets([enRows], seed.channels, []);
+out.impEnCount = impEn.orders.length; out.impEnErrors = impEn.errors;
+const arRows = [["رقم الطلب","التاريخ","قناة البيع","SKU","الكمية","سعر الوحدة","تكلفة الوحدة",
+    "المسترد","الشحن المحصل","تكلفة الشحن","الحالة","التحويل المستلم","حالة المرتجع","سبب الاستثناء"],
+  ["AR-1","20/12/2026","منصة بيع","SKU-D","1","1600","980","0","0","90","تم التسليم","1273","لا مرتجع","فرق عمولة قناة"],
+  ["AR-2","2026-12-22","متجر خاص","SKU-C","2","640","350","0","60","70","قيد الشحن","","",""]];
+const impAr = importSheets([arRows], seed.channels, []);
+out.impArCount = impAr.orders.length; out.impArErrors = impAr.errors;
+out.impArFirst = impAr.orders[0] && [impAr.orders[0].channel, impAr.orders[0].date,
+  impAr.orders[0].exceptionReason, impAr.orders[0].received];
+out.impArPending = impAr.orders[1] && impAr.orders[1].received;
+const impLocked = importSheets([enRows], seed.channels, ["market|2026-12"]);
+out.impLockedCount = impLocked.orders.length; out.impLockedErrors = impLocked.errors;
+out.impNoHeader = importSheets([[["a","b"],["1","2"]]], seed.channels, []).orders;
+// ---- v2: backup round-trip + tamper ----
+const bk = makeBackup({channels:seed.channels, orders:seed.orders,
+  lockedMonths:["market|2026-11"], mode:"sample"});
+const rt = validateBackup(JSON.parse(JSON.stringify(bk)));
+out.backupOk = rt.ok; out.backupOrders = rt.orders.length;
+out.backupLocked = rt.lockedMonths; out.backupMode = rt.mode;
+out.backupWrongApp = validateBackup({app:"other",channels:[],orders:[]}).ok;
+const tampered = JSON.parse(JSON.stringify(bk)); tampered.orders[0].refund = 999999;
+out.backupTampered = validateBackup(tampered).ok;
+// ---- v2: Excel XML + CSV round-trip ----
+const xml = buildExcelXml({channels:seed.channels, orders:seed.orders,
+  lockedMonths:[]}, "2026-12-26");
+out.xmlSheets = ["ملخص","الطلبات","مطابقة القنوات","استثناءات التحويل",
+  "أعمار مستحقات القنوات","المرتجعات","هامش SKU"]
+  .every(n=>xml.indexOf('ss:Name="'+n+'"')>=0);
+out.xmlHasException = xml.indexOf("ORD-1016")>=0 && xml.indexOf("غير مصنف")>=0;
+const csvRt = importSheets([parseCsvRows(ordersToCsv(seed.orders))], seed.channels, []);
+out.csvRtCount = csvRt.orders.length; out.csvRtErrors = csvRt.errors;
 console.log(JSON.stringify(out));
 """
     with tempfile.TemporaryDirectory() as td:
@@ -162,7 +243,7 @@ console.log(JSON.stringify(out));
                 check(f"seed total {k} = {v}", approx(d["total"][k], v), str(d["total"].get(k)))
             check("seed margin % ~27.76", approx(d["total"]["marginPct"], 27.76, 0.05))
             check("seed refund rate % ~9.34", approx(d["total"]["refundRatePct"], 9.34, 0.05))
-            check("6 zero checks = 0", len(d["checks"]) == 6 and all(abs(v) < 0.005 for v in d["checks"]),
+            check("8 zero checks = 0", len(d["checks"]) == 8 and all(abs(v) < 0.005 for v in d["checks"]),
                   str(d["checks"]))
             check("channel net own/market/social",
                   approx(d["byChannelNet"]["own"], 8090) and approx(d["byChannelNet"]["market"], 10290)
@@ -192,6 +273,68 @@ console.log(JSON.stringify(out));
             check("variance value = received - expected", approx(d["varValue"], -107.75))
             check("returned order COGS 0 / net 0 / expected -65",
                   d["retCogs"] == 0 and d["retNet"] == 0 and approx(d["retExpected"], -65))
+            # ---- v2 assertions ----
+            check("exceptions: 3 total, 1 unexplained, total -145, sorted desc",
+                  d["excCount"] == 3 and d["excUnexplained"] == 1
+                  and approx(d["excTotal"], -145)
+                  and d["excOrder"] == ["ORD-1016", "ORD-1002", "ORD-1009"],
+                  json.dumps(d["excOrder"]))
+            check("exceptions by reason commission/shipping/unexplained",
+                  d["excByReason"].get("commission") == [1, -45]
+                  and d["excByReason"].get("shipping") == [1, -20]
+                  and d["excByReason"].get("unexplained") == [1, -80],
+                  json.dumps(d["excByReason"], ensure_ascii=False))
+            check("channel aging grand = pending 2427.50, 2 orders",
+                  approx(d["agingGrand"], 2427.50) and d["agingCount"] == 2
+                  and approx(d["agingRows"]["own"], 1236.50)
+                  and approx(d["agingRows"]["market"], 1191))
+            check("aging buckets seed + boundary mapping",
+                  approx(d["agingBuckets"]["0-7 أيام"], 1236.50)
+                  and approx(d["agingBuckets"]["8-14 يوم"], 1191)
+                  and d["bucketBounds"] == ["0-7 أيام", "0-7 أيام", "8-14 يوم",
+                      "8-14 يوم", "15-30 يوم", "15-30 يوم", "31-60 يوم",
+                      "31-60 يوم", "أكثر من 60 يوم"],
+                  json.dumps(d["bucketBounds"], ensure_ascii=False))
+            check("returns list with statuses",
+                  d["rets"] == [["ORD-1008", "received"],
+                                ["ORD-1010", "refund_pending"],
+                                ["ORD-1015", "pending"]],
+                  json.dumps(d["rets"]))
+            check("filters exception/returnStatus",
+                  d["fException"] == ["ORD-1016"] and d["fReturn"] == ["ORD-1015"])
+            check("validation ok/refund> gross/dup/fractional qty/bad channel",
+                  d["valOk"] == 0 and d["valRefund"] >= 1 and d["valDup"] >= 1
+                  and d["valQty"] >= 1 and d["valBadChannel"] >= 1)
+            check("month lock blocks same channel-month only",
+                  any("مقفل" in e for e in d["valLocked"])
+                  and d["lockedOtherChannel"] is False,
+                  json.dumps(d["valLocked"], ensure_ascii=False))
+            check("import EN headers: 1 ok, numbered row errors",
+                  d["impEnCount"] == 1 and len(d["impEnErrors"]) == 2
+                  and "صف 3" in d["impEnErrors"][0] and "صف 4" in d["impEnErrors"][1],
+                  json.dumps(d["impEnErrors"], ensure_ascii=False))
+            check("import AR headers + Arabic channel/status/reason + d/m/Y date",
+                  d["impArCount"] == 2 and not d["impArErrors"]
+                  and d["impArFirst"] == ["market", "2026-12-20", "commission", 1273]
+                  and d["impArPending"] is None,
+                  json.dumps(d["impArErrors"], ensure_ascii=False))
+            check("import into locked month rejected per row",
+                  d["impLockedCount"] == 0
+                  and any("مقفل" in e for e in d["impLockedErrors"]),
+                  json.dumps(d["impLockedErrors"], ensure_ascii=False))
+            check("import without valid headers -> null orders",
+                  d["impNoHeader"] is None)
+            check("backup round-trip ok (orders/locks/mode)",
+                  d["backupOk"] and d["backupOrders"] == 18
+                  and d["backupLocked"] == ["market|2026-11"]
+                  and d["backupMode"] == "sample")
+            check("backup wrong app + tampered refund rejected",
+                  d["backupWrongApp"] is False and d["backupTampered"] is False)
+            check("Excel XML export: 7 sheets + exception row",
+                  d["xmlSheets"] and d["xmlHasException"])
+            check("CSV export->import round-trip 18 orders no errors",
+                  d["csvRtCount"] == 18 and not d["csvRtErrors"],
+                  json.dumps(d["csvRtErrors"], ensure_ascii=False))
 
 # ---------- sample-data.csv matches seed ----------
 csv_path = ROOT / "sample-data.csv"
@@ -214,9 +357,11 @@ check("preview.svg is illustration with SAMPLE values",
       "SAMPLE" in svg and "21,850" in svg and "not a screenshot" in svg
       and 'viewBox="0 0 1200 630"' in svg)
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
-check("README demo placeholder marked not yet published",
+check("README live URL + v2 features",
       "https://ahmedezzat72.github.io/ecommerce-seller-finance/" in readme
-      and "not yet published" in readme)
+      and "v2 — 2026-12-27" in readme and "استثناءات التحويل" in readme
+      and "أعمار مستحقات القنوات" in readme and "قفل شهر قناة" in readme)
+check("no shadda in README", "ّ" not in readme)
 check("README portfolio + GitHub links",
       "https://ahmedezzat72.github.io/" in readme
       and "https://github.com/ahmedezzat72" in readme)
@@ -230,10 +375,15 @@ from openpyxl import load_workbook  # noqa: E402
 xlsx = ROOT / "ecommerce-seller-finance.xlsx"
 check("workbook exists", xlsx.exists())
 wb = load_workbook(xlsx)
-check("7 sheets in order", wb.sheetnames == ["شرح", "طلبات", "قنوات وعمولات",
-      "مطابقة Payout", "هامش SKU", "لوحة", "فحوصات"], str(wb.sheetnames))
+check("9 sheets in order", wb.sheetnames == ["شرح", "طلبات", "قنوات وعمولات",
+      "مطابقة Payout", "استثناءات التحويل", "أعمار مستحقات القنوات",
+      "هامش SKU", "لوحة", "فحوصات"], str(wb.sheetnames))
+check("orders v2 columns X/Y/Z + seed values",
+      wb["طلبات"]["X1"].value == "حالة المرتجع" and wb["طلبات"]["Y1"].value == "سبب الاستثناء"
+      and wb["طلبات"]["Z1"].value == "ملاحظة" and wb["طلبات"]["Y3"].value == "فرق عمولة قناة"
+      and wb["طلبات"]["X9"].value == "تم استلام المرتجع")
 check("all sheets RTL", all(wb[s].sheet_view.rightToLeft for s in wb.sheetnames))
-check("no external links", not getattr(wb, "_external_links", []))
+check("workbook no external links", not getattr(wb, "_external_links", []))
 ws = wb["طلبات"]
 check("orders freeze + filter", ws.freeze_panes == "A2" and bool(ws.auto_filter.ref))
 check("orders print A4 landscape fit", ws.page_setup.orientation == "landscape"
@@ -247,15 +397,16 @@ check("orders formulas INDEX/MATCH commission+gateway",
 check("yellow input / blue formula fills",
       ws["A2"].fill.fgColor.rgb.endswith("FFF2B8")
       and ws["J2"].fill.fgColor.rgb.endswith("DCE9F7"))
-check("data validations present (channel/sku/status)",
-      len(ws.data_validations.dataValidation) >= 3)
-for sheet in ("قنوات وعمولات", "مطابقة Payout", "هامش SKU"):
+check("data validations present (channel/sku/status/return/reason)",
+      len(ws.data_validations.dataValidation) >= 5)
+for sheet in ("قنوات وعمولات", "مطابقة Payout", "هامش SKU",
+              "استثناءات التحويل", "أعمار مستحقات القنوات"):
     formulas = " ".join(str(c.value) for row in wb[sheet].iter_rows() for c in row
                         if isinstance(c.value, str) and c.value.startswith("="))
     check(f"{sheet} live SUMIFS/COUNTIFS", "SUMIFS" in formulas and "COUNTIFS" in formulas)
 check("dashboard formulas live", str(wb["لوحة"]["B12"].value).startswith("=SUM"))
-check("7 workbook checks formulas", all(str(wb["فحوصات"].cell(row=r, column=2).value).startswith("=")
-                                       for r in range(2, 9)))
+check("9 workbook checks formulas", all(str(wb["فحوصات"].cell(row=r, column=2).value).startswith("=")
+                                       for r in range(2, 11)))
 check("build_workbook.py standalone present",
       (ROOT / "build_workbook.py").exists()
       and "openpyxl" in (ROOT / "build_workbook.py").read_text(encoding="utf-8"))
@@ -273,8 +424,8 @@ if soffice:
               (r.stdout + r.stderr)[:400])
         if out.exists():
             wb2 = load_workbook(out, data_only=True)
-            vals = [wb2["فحوصات"].cell(row=r, column=2).value for r in range(2, 9)]
-            check("recalculated 7 checks = 0.00",
+            vals = [wb2["فحوصات"].cell(row=r, column=2).value for r in range(2, 11)]
+            check("recalculated 9 checks = 0.00",
                   all(v is not None and abs(float(v)) < 0.005 for v in vals), str(vals))
             dash = wb2["لوحة"]
             check("recalculated dashboard gross/net/expected/variance/contribution",
@@ -284,6 +435,17 @@ if soffice:
                   and approx(dash["B14"].value, EXPECTED["variance"])
                   and approx(dash["B17"].value, EXPECTED["contribution"]),
                   str([dash[c].value for c in ("B3", "B6", "B12", "B14", "B17")]))
+            check("recalculated dashboard v2: 1 unexplained, 2 open returns",
+                  dash["B21"].value == 1 and dash["B22"].value == 2,
+                  str([dash["B21"].value, dash["B22"].value]))
+            exc_ws = wb2["استثناءات التحويل"]
+            check("recalculated exceptions total count 3 / sum -145",
+                  exc_ws["B9"].value == 3 and approx(exc_ws["C9"].value, -145),
+                  str([exc_ws["B9"].value, exc_ws["C9"].value]))
+            age_ws = wb2["أعمار مستحقات القنوات"]
+            check("recalculated aging total = pending 2427.50",
+                  approx(age_ws["G6"].value, 2427.50) and age_ws["H6"].value == 2,
+                  str([age_ws["G6"].value, age_ws["H6"].value]))
             errors = []
             for s in wb2.sheetnames:
                 for row in wb2[s].iter_rows():
@@ -311,3 +473,4 @@ print(f"\n{PASS} passed, {FAIL} failed")
 if FAILURES:
     print("Failures:", ", ".join(FAILURES))
 sys.exit(1 if FAIL else 0)
+
