@@ -162,7 +162,7 @@ def build(out_path):
         ("• فرق التحويل = المستلم فعليًا − المتوقع، ويظهر فقط بعد وصول التحويل (اترك المستلم فارغًا = بانتظار التحويل).", NORMAL, None),
         ("• تكلفة البضاعة COGS = صفر للطلب المرتجع (الصنف عاد للمخزون)، وإلا الكمية × تكلفة الوحدة.", NORMAL, None),
         ("• هامش المساهمة = الصافي − COGS − العمولة − البوابة − (تكلفة الشحن − الشحن المحصل).", NORMAL, None),
-        ("الشيتات: طلبات (60 صفًا بصفوف احتياطية) · قنوات وعمولات · مطابقة Payout · استثناءات التحويل · أعمار مستحقات القنوات · هامش SKU · لوحة · فحوصات صفرية.", NORMAL, None),
+        ("الشيتات: طلبات (60 صفًا بصفوف احتياطية) · قنوات وعمولات · مطابقة Payout · استثناءات التحويل · أعمار مستحقات القنوات · هامش SKU · درجة واعلان · لوحة · فحوصات صفرية.", NORMAL, None),
         ("v2 — 2026-12-27: أعمدة حالة المرتجع وسبب الاستثناء والملاحظة في شيت طلبات (إدخال أصفر بقوائم تحقق).", BOLD, None),
         ("• استثناءات التحويل: كل فرق غير صفري يصنف سببه في عمود سبب الاستثناء؛ الفارغ = غير مصنف ويظهر في شيت الاستثناءات.", NORMAL, None),
         ("• أعمار مستحقات القنوات: قيمة متوقعة بانتظار التحويل في فئات عمر من تاريخ الطلب حتى خلية «حتى تاريخ» (غيرها ليتحدث التوزيع).", NORMAL, None),
@@ -401,6 +401,41 @@ def build(out_path):
         put(ws, tr, col, f"=SUM({letter}2:{letter}{SKU_LAST})", fill=BLUE,
             fmt=None if col == 4 else MONEY, font=BOLD)
 
+
+    # ---------- درجة هامش واعلان v3 ----------
+    ws = wb.create_sheet("درجة واعلان")
+    headers = ["SKU","درجة","هامش %","مرتجع %","انفاق اعلان","هامش قبل اعلان","هامش بعد اعلان",
+               "تعادل ROAS","هدف ROAS","امان ROAS","فعلي ROAS","اقصى CPA طلب","حكم الاعلان","اجراء",
+               "صافي مبيعات","طلبات"]
+    setup_sheet(ws,[11,9,11,11,14,15,15,12,12,12,12,13,24,34,14,10])
+    for c,h in enumerate(headers,1): ws.cell(row=1,column=c,value=h)
+    style_header(ws,1,len(headers)); ws.auto_filter.ref=f"A1:P{SKU_LAST}"
+    put(ws,1,18,"ربح مستهدف %",font=BOLD); put(ws,2,18,0.10,fill=YELLOW,fmt=PCT)
+    put(ws,3,18,"هامش امان %",font=BOLD); put(ws,4,18,0.25,fill=YELLOW,fmt=PCT)
+    seed_ad={"SKU-A":450,"SKU-D":900,"SKU-G":300}
+    for r in range(2,SKU_LAST+1):
+        sk=SKUS[r-2][0] if r-2<len(SKUS) else None
+        put(ws,r,1,f'=IF(\'هامش SKU\'!A{r}="","",\'هامش SKU\'!A{r})',fill=BLUE)
+        put(ws,r,2,f'=IF($A{r}="","",IF(OR($O{r}<=0,$F{r}<=-0.01),"F",IF(AND($C{r}>=0.35,$D{r}<=0.15),"A",IF(AND($C{r}>=0.25,$D{r}<=0.25),"B",IF($C{r}>=0.10,"C","D")))))',fill=BLUE)
+        put(ws,r,3,f'=IF($A{r}="","",\'هامش SKU\'!L{r})',fill=BLUE,fmt=PCT)
+        put(ws,r,4,f'=IF($A{r}="","",\'هامش SKU\'!M{r})',fill=BLUE,fmt=PCT)
+        put(ws,r,5,seed_ad.get(sk,0) if sk else None,fill=YELLOW,fmt=MONEY)
+        put(ws,r,6,f'=IF($A{r}="","",\'هامش SKU\'!K{r})',fill=BLUE,fmt=MONEY)
+        put(ws,r,7,f'=IF($A{r}="","",$F{r}-$E{r})',fill=BLUE,fmt=MONEY)
+        put(ws,r,8,f'=IF($A{r}="","",IF($F{r}<=0.01,"لا هامش",$O{r}/$F{r}))',fill=BLUE,fmt='0.00')
+        put(ws,r,9,f'=IF($A{r}="","",IF($F{r}-$R$2*$O{r}<=0.01,"غير ممكن",$O{r}/($F{r}-$R$2*$O{r})))',fill=BLUE,fmt='0.00')
+        put(ws,r,10,f'=IF(OR($A{r}="",NOT(ISNUMBER($H{r}))),"",$H{r}*(1+$R$4))',fill=BLUE,fmt='0.00')
+        put(ws,r,11,f'=IF($A{r}="","",IF($E{r}<=0.01,"لم يدخل",$O{r}/$E{r}))',fill=BLUE,fmt='0.00')
+        put(ws,r,12,f'=IF($A{r}="","",IF($P{r}=0,"",$F{r}/$P{r}))',fill=BLUE,fmt=MONEY)
+        put(ws,r,13,f'=IF($A{r}="","",IF(NOT(ISNUMBER($H{r})),"لا هامش للاعلان",IF(NOT(ISNUMBER($K{r})),"لم يدخل انفاق",IF($K{r}<$H{r},"تحت التعادل",IF(AND(ISNUMBER($I{r}),$K{r}<$I{r}),"فوق التعادل وتحت الهدف","فوق الهدف")))))',fill=BLUE)
+        put(ws,r,14,f'=IF($A{r}="","",IF($B{r}="A","احم المخزون واختبر التوسع",IF($B{r}="B","اعلن داخل الحد",IF($B{r}="C","حسن السعر او التكلفة",IF($B{r}="D","لا توسع الاعلان","اوقف الاعلان وراجع الهامش")))))',fill=BLUE)
+        put(ws,r,15,f'=IF($A{r}="","",\'هامش SKU\'!G{r})',fill=BLUE,fmt=MONEY)
+        put(ws,r,16,f'=IF($A{r}="","",\'هامش SKU\'!D{r})',fill=BLUE)
+    tr=SKU_LAST+2; put(ws,tr,1,"الإجمالي",font=BOLD)
+    for col in (5,6,7,15):
+        letter=get_column_letter(col)
+        put(ws,tr,col,f"=SUM({letter}2:{letter}{SKU_LAST})",fill=BLUE,fmt=MONEY,font=BOLD)
+
     # ---------- لوحة ----------
     ws = wb.create_sheet("لوحة")
     setup_sheet(ws, [42, 20, 52], freeze=None, landscape=False)
@@ -464,6 +499,8 @@ def build(out_path):
          f"='أعمار مستحقات القنوات'!G{aging_total}-لوحة!B15"),
         ("مجموع استثناءات التحويل حسب السبب − فرق التحويل الكلي",
          f"='استثناءات التحويل'!C{exc_total}-لوحة!B14"),
+        ("مجموع هامش بعد الاعلان − (هامش المساهمة − انفاق الاعلان)",
+         f"='درجة واعلان'!G{sku_total}-(لوحة!B17-'درجة واعلان'!E{sku_total})"),
     ]
     for i, (label, formula) in enumerate(checks, 2):
         put(ws, i, 1, label)

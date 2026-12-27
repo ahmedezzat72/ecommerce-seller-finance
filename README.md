@@ -4,7 +4,7 @@
 
 > الصورة أعلاه **رسم توضيحي (illustration) مولد من قيم SAMPLE، وليست لقطة شاشة** من التطبيق.
 
-**الإصدار v2 — 2026-12-27 (استخدام فعلي):** يفتح التطبيق **فارغًا لبياناتك الفعلية**، وبيانات SAMPLE اختيارية للتجربة فقط بزر واحد، وبياناتك المحفوظة سابقًا في المتصفح تبقى كما هي وتهاجر دون مساس. بائع تجارة إلكترونية يرى في شاشة واحدة: مبيعاته الإجمالية والصافية بعد المرتجعات، عمولات كل قناة بيع ورسوم بوابة الدفع، التحويل المتوقع مقابل المستلم فعليًا مع **قائمة استثناءات مصنفة السبب**، **أعمار مستحقات القنوات** بانتظار التحويل، **متابعة حالة المرتجعات**، **قفل شهر قناة** بعد مراجعته، وهامش مساهمة كل صنف SKU — وكل رقم يتحرك مع الفلاتر، وفحوصات صفرية تثبت أن الفرق **0.00**.
+**الإصدار v3 — 2026-12-27 (استخدام فعلي):** يفتح التطبيق **فارغًا لبياناتك الفعلية**، وبيانات SAMPLE اختيارية للتجربة فقط بزر واحد، وبياناتك المحفوظة سابقًا في المتصفح تبقى كما هي وتهاجر دون مساس. بائع تجارة إلكترونية يرى في شاشة واحدة: مبيعاته الإجمالية والصافية بعد المرتجعات، عمولات كل قناة بيع ورسوم بوابة الدفع، التحويل المتوقع مقابل المستلم فعليًا مع **قائمة استثناءات مصنفة السبب**، **أعمار مستحقات القنوات** بانتظار التحويل، **متابعة حالة المرتجعات**، **قفل شهر قناة** بعد مراجعته، وهامش مساهمة كل صنف SKU مع درجته A الى F ونقطة تعادل الاعلان ROAS وهدفها واقصى CPA — وكل رقم يتحرك مع الفلاتر، وفحوصات صفرية تثبت أن الفرق **0.00**.
 
 > ⚠️ بيانات SAMPLE التجريبية خيالية وموسومة SAMPLE — أسماء القنوات عامة (متجر خاص / منصة بيع / قناة اجتماعية SAMPLE) والمنتجات عامة، وليست بيانات أي متجر أو علامة حقيقية. بياناتك الفعلية تبقى في متصفحك فقط ولا ترسل لأي مكان.
 
@@ -34,11 +34,12 @@
 | 🔒 قفل شهر قناة | بعد مراجعة شهر قناة اقفله؛ أي إضافة/تعديل/حذف/تصنيف داخله يمنع برسالة واضحة حتى فك القفل |
 | 📦 هامش SKU | صافي وCOGS ورسوم وصافي شحن وهامش مساهمة ومعدل مرتجع لكل صنف |
 | 🚨 التنبيهات | صنف بهامش سالب، عجز تحويل، معدل مرتجع مرتفع (>15%)، استثناءات غير مصنفة، مستحقات أقدم من 30 يوم، مرتجعات مفتوحة |
-| ✅ الفحوصات الصفرية | 8 فحوصات مطابقة على كل البيانات يجب أن تظهر 0.00 دائمًا (منها مجموع الأعمار ومجموع الاستثناءات) |
+| 🎯 درجة واعلان v3 | درجة من هامش المساهمة والمرتجع، انفاق اعلان لكل SKU، تعادل وهدف وامان ROAS، فعلي وحكم واقصى CPA، والتعادل متغير فقط قبل الثابت |
+| ✅ الفحوصات الصفرية | 9 فحوصات مطابقة على كل البيانات يجب أن تظهر 0.00 دائمًا (منها مجموع الأعمار ومجموع الاستثناءات) |
 
 **فلاتر موحدة:** بحث، قناة بيع، تصنيف، SKU، حالة طلب، حالة تحويل (مطابق/عجز/زيادة/بانتظار)، حالة مرتجع، سبب استثناء، وتاريخ «كما في» — تحدث المؤشرات والرسوم (CSS/SVG نقية) والجداول معًا.
 
-**البيانات:** بداية فارغة أو SAMPLE اختيارية · حفظ محلي (localStorage) · استيراد Excel ‏(.xlsx/.xls) وCSV بعناوين **عربية أو إنجليزية** مع معاينة وأخطاء مرقمة بالصف قبل التطبيق · تصدير تقرير Excel منسق (.xls يبنى محليًا: ملخص/طلبات/مطابقة قنوات/استثناءات/أعمار/مرتجعات/هامش SKU) · تصدير CSV · نسخة احتياطية JSON واستعادة بتحقق كامل · طباعة الصفحة وتقارير الاستثناءات والأعمار والمرتجعات · دليل استخدام عربي داخل التطبيق · «إعادة تهيئة / مسح كل البيانات» بتأكيد مزدوج وكتابة «مسح».
+**البيانات:** بداية فارغة أو SAMPLE اختيارية · حفظ محلي (localStorage) · استيراد Excel ‏(.xlsx/.xls) وCSV بعناوين **عربية أو إنجليزية** مع معاينة وأخطاء مرقمة بالصف قبل التطبيق · تصدير تقرير Excel منسق (.xls يبنى محليًا: ملخص/طلبات/مطابقة قنوات/استثناءات/أعمار/مرتجعات/درجة هامش واعلان/هامش SKU) · تصدير CSV · نسخة احتياطية JSON واستعادة بتحقق كامل · طباعة الصفحة وتقارير الاستثناءات والأعمار والمرتجعات · دليل استخدام عربي داخل التطبيق · «إعادة تهيئة / مسح كل البيانات» بتأكيد مزدوج وكتابة «مسح».
 
 البيانات التجريبية: **18 طلبًا** عبر 3 قنوات و7 أصناف، فيها مرتجعان كاملان واسترداد جزئي وطلبان بانتظار التحويل وثلاثة عجوزات تحويل (اثنان مصنفا السبب وواحد غير مصنف للتجربة) وصنف واحد بهامش سالب. تواريخ البذرة نسبية ليوم الفتح حتى تبقى حديثة دائمًا.
 
@@ -78,7 +79,7 @@ python3 tests/run_tests.py
 - **هامش المساهمة** = الصافي − COGS − العمولة − البوابة − (تكلفة الشحن − الشحن المحصل)، وهو يساوي التحويل المتوقع − COGS.
 - كل طلب مرتبط بصنف واحد وقناة واحدة (تبسيط مقصود)، ولا ضرائب في الحسابات. حالة المرتجع وسبب الاستثناء والملاحظة متابعة فقط ولا تغير الحسابات.
 
-## شيتات المصنف (Excel) — 9 شيتات
+## شيتات المصنف (Excel) — 10 شيتات
 
 | الشيت | المحتوى |
 |---|---|
@@ -88,13 +89,14 @@ python3 tests/run_tests.py
 | مطابقة Payout | متوقع/مستلم/فرق/بانتظار/عجوزات لكل قناة مع أعلام حالة |
 | استثناءات التحويل | عدد ومجموع الفروق حسب سبب الاستثناء + غير المصنف بـ COUNTIFS/SUMIFS |
 | أعمار مستحقات القنوات | بانتظار التحويل في فئات عمر لكل قناة حتى خلية «حتى تاريخ» |
+| درجة واعلان | درجة وانفاق اعلان وتعادل وهدف وامان وفعلي ROAS واقصى CPA وحكم واجراء |
 | هامش SKU | هامش ومعدل مرتجع وتنبيهات لكل صنف بـ SUMIFS |
 | لوحة | مؤشرات حية + استثناءات غير مصنفة ومرتجعات مفتوحة |
-| فحوصات | 9 فروق صفرية يجب أن تكون 0.00 |
+| فحوصات | 10 فروق صفرية يجب أن تكون 0.00 |
 
 شيتات عربية RTL، قوائم تحقق (قناة/SKU/حالة/مرتجع/سبب استثناء)، إعدادات طباعة A4 أفقي، تجميد صفوف العناوين، وفلاتر على الجداول.
 
-## الفحوصات الصفرية (تطبيق الويب — 8)
+## الفحوصات الصفرية (تطبيق الويب — 9)
 
 1. إجمالي المبيعات − المسترد − صافي المبيعات = **0.00**
 2. التحويل المتوقع − (الصافي + شحن محصل − عمولات − بوابات − تكلفة شحن) = **0.00**
@@ -119,8 +121,8 @@ python3 tests/run_tests.py
 
 | الملف | الوصف |
 |---|---|
-| `index.html` | تطبيق الويب v2 (ملف واحد، عربي RTL، بلا اعتماديات، متجاوب بالكامل) |
-| `ecommerce-seller-finance.xlsx` | مصنف Excel عربي RTL (9 شيتات) بمعادلات حية |
+| `index.html` | تطبيق الويب v3 (ملف واحد، عربي RTL، بلا اعتماديات، متجاوب بالكامل) |
+| `ecommerce-seller-finance.xlsx` | مصنف Excel عربي RTL (10 شيتات) بمعادلات حية |
 | `build_workbook.py` | مولد المصنف (openpyxl) |
 | `sample-data.csv` | طلبات SAMPLE مطابقة للبذرة شاملة حالة المرتجع وسبب الاستثناء |
 | `preview.svg` | رسم توضيحي من قيم SAMPLE (ليس لقطة شاشة) |
@@ -128,7 +130,7 @@ python3 tests/run_tests.py
 
 ## English summary
 
-**SellerLedger v2 (2026-12-27)** is a real-use Arabic RTL suite for e-commerce seller finance: it opens empty for your own data (existing browser data is preserved), with optional clearly labelled SAMPLE data (18 seed orders, 3 generic channels, 7 SKUs). Gross-to-net sales, refunds/returns with follow-up status, marketplace commissions (on net sales), payment-gateway fees (on net + shipping charged), expected-vs-received payout reconciliation with a classified exception list and bulk classification, channel receivable aging buckets, channel month lock, SKU contribution margin, alerts, unified filters, Excel (.xlsx/.xls)/CSV import with Arabic/English headers, preview and numbered row errors, locally generated formatted Excel export, CSV export, JSON backup/restore with validation, print reports, in-app Arabic guide, double-confirmation wipe, localStorage, and eight zero-difference checks. Single-file web app (zero dependencies, fully responsive 320–1440) plus a 9-sheet Arabic RTL Excel workbook with live SUMIFS/COUNTIFS formulas. SAMPLE data is invented; the web app was built with AI assistance and is not a claim of programming expertise.
+**SellerLedger v3 (2026-12-27)** is a real-use Arabic RTL suite for e-commerce seller finance: it opens empty for your own data (existing browser data is preserved), with optional clearly labelled SAMPLE data (18 seed orders, 3 generic channels, 7 SKUs). Gross-to-net sales, refunds/returns with follow-up status, marketplace commissions (on net sales), payment-gateway fees (on net + shipping charged), expected-vs-received payout reconciliation with a classified exception list and bulk classification, channel receivable aging buckets, channel month lock, SKU contribution margin with A-F margin grade, per-SKU ad spend, break-even/target/safety ROAS and max CPA, alerts, unified filters, Excel (.xlsx/.xls)/CSV import with Arabic/English headers, preview and numbered row errors, locally generated formatted Excel export, CSV export, JSON backup/restore with validation, print reports, in-app Arabic guide, double-confirmation wipe, localStorage, and nine zero-difference checks. Single-file web app (zero dependencies, fully responsive 320–1440) plus a 10-sheet Arabic RTL Excel workbook with live SUMIFS/COUNTIFS formulas. SAMPLE data is invented; the web app was built with AI assistance and is not a claim of programming expertise.
 
 ## الترخيص
 

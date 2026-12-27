@@ -61,8 +61,8 @@ check("SAMPLE marked in app", html.count("SAMPLE") >= 8)
 check("RTL Arabic app", 'lang="ar" dir="rtl"' in html)
 check("localStorage persistence", "localStorage" in html)
 check("CSV export/import present", "btnExport" in html and "fileImport" in html and "parseCsvRows" in html)
-check("v2 real-use markers",
-      all(x in html for x in ["v2 — 2026-12-27", "modeBar", "btnExportExcel",
+check("v3 margin grade ad markers",
+      all(x in html for x in ["v3 — 2026-12-27", "adTable", "marginGrade", "adBreakEven", "skuAdReport", "modeBar", "btnExportExcel",
           "btnBackup", "btnRestore", "guidePanel", "importPreview",
           "exceptionsTable", "agingTable", "returnsTable", "btnLock",
           "btnBulkClassify", "data-report", "validateOrder", "importSheets",
@@ -226,6 +226,14 @@ out.xmlSheets = ["ملخص","الطلبات","مطابقة القنوات","اس
 out.xmlHasException = xml.indexOf("ORD-1016")>=0 && xml.indexOf("غير مصنف")>=0;
 const csvRt = importSheets([parseCsvRows(ordersToCsv(seed.orders))], seed.channels, []);
 out.csvRtCount = csvRt.orders.length; out.csvRtErrors = csvRt.errors;
+const fake={sku:"X",product:"X",net:1000,contribution:250,marginPct:25,refundRatePct:5,orders:5};
+const be=adBreakEven(fake,600,{targetProfitPct:10,safetyPct:25});
+out.be=[be.grade,be.breakEvenRoas,be.targetRoas,be.safetyRoas,be.actualRoas,be.maxCpa,be.verdict,be.contributionAfterAds];
+out.gradeF=marginGrade({net:100,contribution:-1,marginPct:-1,refundRatePct:0}).grade;
+const bk3=makeBackup({channels:seed.channels,orders:seed.orders,lockedMonths:[],mode:"sample",adSpend:{"SKU-A":450},adSettings:{targetProfitPct:12,safetyPct:30}});
+const rt3=validateBackup(bk3); out.bk3=[bk3.version,rt3.ok,rt3.adSpend["SKU-A"],rt3.adSettings.targetProfitPct];
+const rt2=validateBackup({app:"ecommerce-seller-finance",version:2,channels:seed.channels,orders:seed.orders,lockedMonths:[],mode:"real"});
+out.bk2=[rt2.ok,Object.keys(rt2.adSpend).length,rt2.adSettings.safetyPct];
 console.log(JSON.stringify(out));
 """
     with tempfile.TemporaryDirectory() as td:
@@ -243,7 +251,7 @@ console.log(JSON.stringify(out));
                 check(f"seed total {k} = {v}", approx(d["total"][k], v), str(d["total"].get(k)))
             check("seed margin % ~27.76", approx(d["total"]["marginPct"], 27.76, 0.05))
             check("seed refund rate % ~9.34", approx(d["total"]["refundRatePct"], 9.34, 0.05))
-            check("8 zero checks = 0", len(d["checks"]) == 8 and all(abs(v) < 0.005 for v in d["checks"]),
+            check("9 zero checks = 0", len(d["checks"]) == 9 and all(abs(v) < 0.005 for v in d["checks"]),
                   str(d["checks"]))
             check("channel net own/market/social",
                   approx(d["byChannelNet"]["own"], 8090) and approx(d["byChannelNet"]["market"], 10290)
@@ -330,8 +338,15 @@ console.log(JSON.stringify(out));
                   and d["backupMode"] == "sample")
             check("backup wrong app + tampered refund rejected",
                   d["backupWrongApp"] is False and d["backupTampered"] is False)
-            check("Excel XML export: 7 sheets + exception row",
+            check("Excel XML export: 8 sheets + exception row",
                   d["xmlSheets"] and d["xmlHasException"])
+            check("v3 grade B + break-even/target/safety/actual/CPA/below",
+                  d["be"] == ["B", 4, 6.67, 5, 1.67, 50, "below", -350], str(d["be"]))
+            check("v3 grade F negative margin", d["gradeF"] == "F")
+            check("v3 backup ad spend/settings round-trip",
+                  d["bk3"] == [3, True, 450, 12], str(d["bk3"]))
+            check("v2 backup accepted with ad defaults",
+                  d["bk2"] == [True, 0, 25], str(d["bk2"]))
             check("CSV export->import round-trip 18 orders no errors",
                   d["csvRtCount"] == 18 and not d["csvRtErrors"],
                   json.dumps(d["csvRtErrors"], ensure_ascii=False))
@@ -357,9 +372,9 @@ check("preview.svg is illustration with SAMPLE values",
       "SAMPLE" in svg and "21,850" in svg and "not a screenshot" in svg
       and 'viewBox="0 0 1200 630"' in svg)
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
-check("README live URL + v2 features",
+check("README live URL + v3 features",
       "https://ahmedezzat72.github.io/ecommerce-seller-finance/" in readme
-      and "v2 — 2026-12-27" in readme and "استثناءات التحويل" in readme
+      and "v3 — 2026-12-27" in readme and "درجة" in readme and "استثناءات التحويل" in readme
       and "أعمار مستحقات القنوات" in readme and "قفل شهر قناة" in readme)
 check("no shadda in README", "ّ" not in readme)
 check("README portfolio + GitHub links",
@@ -375,9 +390,9 @@ from openpyxl import load_workbook  # noqa: E402
 xlsx = ROOT / "ecommerce-seller-finance.xlsx"
 check("workbook exists", xlsx.exists())
 wb = load_workbook(xlsx)
-check("9 sheets in order", wb.sheetnames == ["شرح", "طلبات", "قنوات وعمولات",
+check("10 sheets in order", wb.sheetnames == ["شرح", "طلبات", "قنوات وعمولات",
       "مطابقة Payout", "استثناءات التحويل", "أعمار مستحقات القنوات",
-      "هامش SKU", "لوحة", "فحوصات"], str(wb.sheetnames))
+      "هامش SKU", "درجة واعلان", "لوحة", "فحوصات"], str(wb.sheetnames))
 check("orders v2 columns X/Y/Z + seed values",
       wb["طلبات"]["X1"].value == "حالة المرتجع" and wb["طلبات"]["Y1"].value == "سبب الاستثناء"
       and wb["طلبات"]["Z1"].value == "ملاحظة" and wb["طلبات"]["Y3"].value == "فرق عمولة قناة"
@@ -405,8 +420,8 @@ for sheet in ("قنوات وعمولات", "مطابقة Payout", "هامش SKU"
                         if isinstance(c.value, str) and c.value.startswith("="))
     check(f"{sheet} live SUMIFS/COUNTIFS", "SUMIFS" in formulas and "COUNTIFS" in formulas)
 check("dashboard formulas live", str(wb["لوحة"]["B12"].value).startswith("=SUM"))
-check("9 workbook checks formulas", all(str(wb["فحوصات"].cell(row=r, column=2).value).startswith("=")
-                                       for r in range(2, 11)))
+check("10 workbook checks formulas", all(str(wb["فحوصات"].cell(row=r, column=2).value).startswith("=")
+                                       for r in range(2, 12)))
 check("build_workbook.py standalone present",
       (ROOT / "build_workbook.py").exists()
       and "openpyxl" in (ROOT / "build_workbook.py").read_text(encoding="utf-8"))
@@ -424,8 +439,8 @@ if soffice:
               (r.stdout + r.stderr)[:400])
         if out.exists():
             wb2 = load_workbook(out, data_only=True)
-            vals = [wb2["فحوصات"].cell(row=r, column=2).value for r in range(2, 11)]
-            check("recalculated 9 checks = 0.00",
+            vals = [wb2["فحوصات"].cell(row=r, column=2).value for r in range(2, 12)]
+            check("recalculated 10 checks = 0.00",
                   all(v is not None and abs(float(v)) < 0.005 for v in vals), str(vals))
             dash = wb2["لوحة"]
             check("recalculated dashboard gross/net/expected/variance/contribution",

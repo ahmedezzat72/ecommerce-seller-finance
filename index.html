@@ -146,10 +146,10 @@ td select{min-width:170px}
 <div class="wrap">
 <header class="hero">
   <div>
-    <h1 class="brand">Seller<span class="accent">Ledger</span> <span class="badge">v2 — 2026-12-27</span></h1>
+    <h1 class="brand">Seller<span class="accent">Ledger</span> <span class="badge">v3 — 2026-12-27</span></h1>
     <p class="tagline">مالية بائع التجارة الإلكترونية لعملك الفعلي: طلبات وقنوات بيع، عمولات منصات وبوابات دفع،
     مطابقة التحويل المتوقع بالمستلم فعليًا (Payout Reconciliation) مع استثناءات مصنفة، أعمار مستحقات القنوات،
-    مرتجعات وقفل شهر قناة، وهامش مساهمة كل SKU. يفتح فارغًا لبياناتك، وبيانات SAMPLE اختيارية للتجربة فقط.</p>
+    مرتجعات وقفل شهر قناة، وهامش مساهمة كل SKU مع درجته ونقطة تعادل الاعلان ROAS واقصى تكلفة طلب. يفتح فارغًا لبياناتك، وبيانات SAMPLE اختيارية للتجربة فقط.</p>
     <p class="small" id="modeBar" role="status"></p>
   </div>
   <nav class="hero-links no-print">
@@ -236,6 +236,7 @@ td select{min-width:170px}
     <li><strong>الاستيراد:</strong> Excel أو CSV بعناوين عربية أو إنجليزية (رقم الطلب، التاريخ، القناة، SKU، الكمية، سعر الوحدة، تكلفة الوحدة، المسترد، الشحن المحصل، تكلفة الشحن، الحالة، التحويل المستلم…). تظهر معاينة وأخطاء مرقمة، والصفوف الخاطئة تتخطى، والتطبيق يستبدل الطلبات الحالية بعد تأكيدك.</li>
     <li><strong>التصدير والتقارير:</strong> تقرير Excel منسق (ملخص/طلبات/مطابقة قنوات/استثناءات/أعمار/مرتجعات/هامش SKU) يبنى محليًا بدون إنترنت، أو CSV للطلبات، أو طباعة الاستثناءات والأعمار والمرتجعات.</li>
     <li><strong>النسخ والمسح:</strong> نسخة JSON للاحتفاظ والاستعادة بتحقق كامل قبل الاستبدال. «إعادة تهيئة / مسح كل البيانات» يطلب تأكيدًا مزدوجًا وكتابة «مسح».</li>
+    <li><strong>درجة الهامش والاعلان v3:</strong> الدرجة من هامش المساهمة بعد التكلفة والرسوم وصافي الشحن والمرتجعات، لا من هامش المنتج وحده. نقطة تعادل ROAS = صافي المبيعات ÷ هامش المساهمة قبل الاعلان، واقصى CPA للطلب = هامش المساهمة ÷ عدد الطلبات. ادخل انفاق الاعلان لكل SKU في قسم الدرجة، واضبط ربحك المستهدف وهامش الامان؛ الحكم تحت التعادل او بين التعادل والهدف او فوق الهدف. التعادل يغطي المتغير فقط ولا يشمل الثابت.</li>
     <li><strong>النطاق الصادق:</strong> متابعة طلبات وتحويلات وهامش — طلب واحد = صنف واحد، لا ضرائب أو إقرارات، ولا إقفال شهري كامل، والبيانات محلية غير مضمونة فاحتفظ بنسخك.</li>
   </ol>
 </section>
@@ -311,6 +312,21 @@ td select{min-width:170px}
   <div class="table-wrap"><table id="skuTable"></table></div>
 </section>
 
+<section class="card" aria-label="درجة الهامش ونقطة تعادل الاعلان">
+  <h2>درجة هامش SKU ونقطة تعادل الاعلان <span class="sub">من هامش المساهمة قبل الاعلان، لا من سعر المنتج وحده</span></h2>
+  <div class="form-grid no-print">
+    <label class="field">SKU للانفاق الاعلاني<select id="adSku"></select></label>
+    <label class="field">انفاق اعلان الفترة لهذا SKU (ج)<input id="adSpend" type="number" min="0" step="0.01" value="0"></label>
+    <label class="field">ربح مستهدف بعد الاعلان % من الصافي<input id="adTarget" type="number" min="0" max="90" step="0.5" value="10"></label>
+    <label class="field">هامش امان فوق التعادل %<input id="adSafety" type="number" min="0" max="200" step="1" value="25"></label>
+  </div>
+  <div class="actions no-print"><button class="btn primary" type="button" id="btnAdSave">حفظ الانفاق والهدف</button>
+  <button class="btn" type="button" id="btnAdClear">تصفير انفاق SKU</button></div>
+  <p class="small msg" id="adMsg" role="status"></p>
+  <p class="small">الدرجة: A هامش 35% فاكثر ومرتجع حتى 15%، B هامش 25% فاكثر ومرتجع حتى 25%، C هامش 10% فاكثر، D هامش موجب اقل من 10%، F هامش سالب او صافي غير موجب. نقطة التعادل حد ادنى لا هدف، وتغطي التكاليف المتغيرة فقط قبل الثابت.</p>
+  <div class="table-wrap"><table id="adTable"></table></div>
+</section>
+
 <section class="card no-print" aria-label="نموذج الطلب">
   <h2 id="formTitle">إضافة طلب</h2>
   <form id="orderForm">
@@ -371,7 +387,7 @@ td select{min-width:170px}
 </section>
 
 <footer>
-  <p><strong>SellerLedger v2 — 2026-12-27</strong> صممه المحاسب أحمد عزت أحمد
+  <p><strong>SellerLedger v3 — 2026-12-27</strong> صممه المحاسب أحمد عزت أحمد
   (تقارير مالية، قوائم أرباح وخسائر ومطابقة إيرادات، وأنظمة Excel) — القاهرة وعن بعد (Cairo &amp; Remote).
   بيانات SAMPLE اختيارية للتجربة فقط وبياناتك تبقى في متصفحك. العرض على الويب بني بمساعدة الذكاء الاصطناعي، وليس ادعاء خبرة برمجية.</p>
   <p>المحفظة: <a href="https://ahmedezzat72.github.io/">ahmedezzat72.github.io</a> ·
@@ -498,7 +514,7 @@ function seedData(todayStr){
     if (o.id==="ORD-1015") o.returnStatus="pending";
   });
   return { channels: JSON.parse(JSON.stringify(CHANNELS)), skus: SKUS, orders: orders,
-    lockedMonths: [], mode: "sample" };
+    lockedMonths: [], mode: "sample", adSpend:{"SKU-A":450,"SKU-D":900,"SKU-G":300}, adSettings:{targetProfitPct:10,safetyPct:25} };
 }
 function filterOrders(orders, f, channels){
   f = f || {};
@@ -570,7 +586,50 @@ function computeState(enriched){
   });
   return { total:total, byChannel:byChannel, bySku:bySku, alerts:alerts, count:enriched.length };
 }
-function zeroChecks(enriched, asOfISO){
+
+/* ===== v3 margin grade + ad break-even (pure) ===== */
+var DEFAULT_AD_SETTINGS={targetProfitPct:10,safetyPct:25};
+function normalizeAdSettings(x){ x=x||{};
+  var t=Number(x.targetProfitPct), sf=Number(x.safetyPct);
+  return {targetProfitPct:isFinite(t)&&t>=0&&t<=90?t:10,
+          safetyPct:isFinite(sf)&&sf>=0&&sf<=200?sf:25}; }
+function marginGrade(s){
+  if(!s||s.net<=0||s.contribution<=-0.01) return {grade:"F",label:"خاسر",action:"اوقف الاعلان وراجع السعر والتكلفة والرسوم والمرتجع"};
+  if(s.marginPct>=35&&s.refundRatePct<=15) return {grade:"A",label:"قوي",action:"احم المخزون واختبر توسع الاعلان فوق الهدف"};
+  if(s.marginPct>=25&&s.refundRatePct<=25) return {grade:"B",label:"صحي",action:"اعلن داخل حد التعادل وحسن المرتجع"};
+  if(s.marginPct>=10) return {grade:"C",label:"ضيق",action:"حسن السعر او التكلفة قبل توسع الاعلان"};
+  return {grade:"D",label:"رقيق",action:"لا توسع الاعلان، اعد التسعير او اجمعه في كومبو"}; }
+function adBreakEven(s,adSpend,settings){
+  var set=normalizeAdSettings(settings), ad=Math.max(0,Number(adSpend)||0);
+  var g=marginGrade(s), net=s?s.net:0, cm=s?s.contribution:0, orders=s?s.orders:0;
+  var be=cm>0.01&&net>0?net/cm:null;
+  var targetDen=cm-(set.targetProfitPct/100)*net;
+  var target=targetDen>0.01&&net>0?net/targetDen:null;
+  var safety=be===null?null:be*(1+set.safetyPct/100);
+  var actual=ad>0.01&&net>0?net/ad:null;
+  var verdict, verdictLabel;
+  if(be===null){verdict="no_margin";verdictLabel="لا هامش للاعلان";}
+  else if(actual===null){verdict="no_spend";verdictLabel="لم يدخل انفاق";}
+  else if(actual<be){verdict="below";verdictLabel="تحت التعادل — خسارة متغيرة";}
+  else if(target!==null&&actual<target){verdict="between";verdictLabel="فوق التعادل وتحت الهدف";}
+  else {verdict="above";verdictLabel="فوق الهدف";}
+  return {sku:s?s.sku:"",product:s?s.product:"",grade:g.grade,gradeLabel:g.label,action:g.action,
+    net:r2(net),contribution:r2(cm),marginPct:s?r2(s.marginPct):0,refundRatePct:s?r2(s.refundRatePct):0,
+    orders:orders,adSpend:r2(ad),breakEvenRoas:be===null?null:r2(be),
+    targetRoas:target===null?null:r2(target),safetyRoas:safety===null?null:r2(safety),
+    actualRoas:actual===null?null:r2(actual),maxCpa:orders>0?r2(cm/orders):null,
+    breakEvenAcosPct:s?r2(s.marginPct):0,actualAcosPct:net>0?r2(ad/net*100):null,
+    contributionAfterAds:r2(cm-ad),verdict:verdict,verdictLabel:verdictLabel}; }
+function skuAdReport(enriched,adSpendBySku,settings){
+  var st=computeState(enriched), spend=adSpendBySku||{};
+  var rows=Object.keys(st.bySku).sort().map(function(k){
+    return adBreakEven(st.bySku[k],spend[k],settings); });
+  var totalAd=r2(rows.reduce(function(a,r){return a+r.adSpend;},0));
+  var after=r2(rows.reduce(function(a,r){return a+r.contributionAfterAds;},0));
+  return {rows:rows,totalAdSpend:totalAd,contributionAfterAds:after,
+    below:rows.filter(function(r){return r.verdict==="below";}).length,
+    settings:normalizeAdSettings(settings)}; }
+function zeroChecks(enriched, asOfISO, adSpendBySku, adSettings){
   var st = computeState(enriched), t = st.total;
   var chNet = 0, skuContrib = 0;
   Object.keys(st.byChannel).forEach(function(k){ chNet += st.byChannel[k].net; });
@@ -587,7 +646,10 @@ function zeroChecks(enriched, asOfISO){
       value:r2(channelAging(enriched, asOfISO || latestDate(enriched)).grand
         - t.pendingExpected) },
     { label:"مجموع استثناءات التحويل − فرق التحويل الكلي",
-      value:r2(exceptionSummary(enriched).total - t.variance) }
+      value:r2(exceptionSummary(enriched).total - t.variance) },
+    { label:"مجموع هامش بعد الاعلان − (هامش المساهمة − انفاق الاعلان)",
+      value:r2(skuAdReport(enriched,adSpendBySku,adSettings).contributionAfterAds
+        - (t.contribution - skuAdReport(enriched,adSpendBySku,adSettings).totalAdSpend)) }
   ];
 }
 function latestDate(enriched){
@@ -906,10 +968,10 @@ function ordersToCsv(orders){
   })).join("\n");
 }
 function makeBackup(state){
-  return { app:"ecommerce-seller-finance", version:2,
+  return { app:"ecommerce-seller-finance", version:3,
     exportedAt:new Date().toISOString(), mode:state.mode||"real",
     channels:state.channels||[], orders:state.orders||[],
-    lockedMonths:state.lockedMonths||[] };
+    lockedMonths:state.lockedMonths||[], adSpend:state.adSpend||{}, adSettings:normalizeAdSettings(state.adSettings) };
 }
 function validateBackup(data){
   if (!data || typeof data!=="object")
@@ -952,8 +1014,19 @@ function validateBackup(data){
     if (/^[^|]+\|\d{4}-\d{2}$/.test(String(k))) locked.push(String(k));
     else errors.push("قفل شهر غير صالح: "+k);
   });
+  var adSpend={};
+  if(data.adSpend&&typeof data.adSpend==="object"&&!Array.isArray(data.adSpend)){
+    Object.keys(data.adSpend).forEach(function(k){ var v=Number(data.adSpend[k]);
+      if(!String(k).trim()||!isFinite(v)||v<0) errors.push("انفاق اعلان غير صالح: "+k);
+      else adSpend[String(k).trim()]=r2(v); }); }
+  else if(data.adSpend!==undefined) errors.push("انفاق الاعلان في النسخة غير صالح.");
+  var adSettings=normalizeAdSettings(data.adSettings);
+  if(data.adSettings&&(Number(data.adSettings.targetProfitPct)<0||Number(data.adSettings.targetProfitPct)>90
+      ||Number(data.adSettings.safetyPct)<0||Number(data.adSettings.safetyPct)>200))
+    errors.push("هدف الاعلان او هامش الامان خارج الحد.");
   return { ok:errors.length===0, errors:errors, channels:channels, orders:orders,
-    lockedMonths:locked, mode:data.mode==="sample"?"sample":"real" };
+    lockedMonths:locked, adSpend:adSpend, adSettings:adSettings,
+    mode:data.mode==="sample"?"sample":"real" };
 }
 function xmlEsc(v){ return String(v==null?"":v).replace(/&/g,"&amp;")
   .replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -1006,6 +1079,15 @@ function buildExcelXml(state,asOfISO){
       "حالة الطلب","حالة المرتجع","ملاحظة"],
       rows:rets.map(function(o){ return [o.id,o.date,o.channelName,o.sku,o.gross,
         o.refund,STATUS_LABELS[o.status]||o.status,o.returnStatusLabel,o.note||""]; }) },
+    { name:"درجة هامش واعلان", headers:["SKU","المنتج","درجة","حكم الدرجة","هامش %","مرتجع %",
+      "انفاق اعلان","هامش قبل اعلان","هامش بعد اعلان","تعادل ROAS","هدف ROAS","امان ROAS",
+      "فعلي ROAS","اقصى CPA طلب","حكم الاعلان","اجراء"],
+      rows:skuAdReport(enriched,state.adSpend,state.adSettings).rows.map(function(r){
+        return [r.sku,r.product,r.grade,r.gradeLabel,r.marginPct,r.refundRatePct,r.adSpend,
+          r.contribution,r.contributionAfterAds,r.breakEvenRoas===null?"لا هامش":r.breakEvenRoas,
+          r.targetRoas===null?"غير ممكن بالهدف":r.targetRoas,
+          r.safetyRoas===null?"":r.safetyRoas,r.actualRoas===null?"لم يدخل":r.actualRoas,
+          r.maxCpa===null?"":r.maxCpa,r.verdictLabel,r.action]; }) },
     { name:"هامش SKU", headers:["SKU","المنتج","التصنيف","طلبات","صافي","COGS","رسوم",
       "صافي شحن","هامش مساهمة","هامش %","معدل مرتجع %"],
       rows:Object.keys(st.bySku).sort().map(function(k){ var s=st.bySku[k];
@@ -1072,15 +1154,17 @@ try {
     state = saved;  /* migrate existing users: keep their data untouched */
     if (!Array.isArray(state.lockedMonths)) state.lockedMonths = [];
     if (!state.mode) state.mode = state.orders.length ? "existing" : "empty";
+    if (!state.adSpend||typeof state.adSpend!=="object") state.adSpend={};
+    state.adSettings=normalizeAdSettings(state.adSettings);
   } else state = null;
 } catch(e){ state = null; }
 if (!state) state = { channels: JSON.parse(JSON.stringify(CHANNELS)), orders: [],
-  lockedMonths: [], mode: "empty" };
+  lockedMonths: [], mode: "empty", adSpend:{}, adSettings:{targetProfitPct:10,safetyPct:25} };
 var editingId = null;
 
 function persist(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(
   {channels:state.channels, orders:state.orders,
-   lockedMonths:state.lockedMonths, mode:state.mode})); }catch(e){} }
+   lockedMonths:state.lockedMonths, mode:state.mode, adSpend:state.adSpend||{}, adSettings:state.adSettings})); }catch(e){} }
 function markReal(){ if (state.mode!=="sample") state.mode="real"; }
 function filters(){
   return { search:$("fSearch").value, channel:$("fChannel").value, category:$("fCategory").value,
@@ -1089,7 +1173,7 @@ function filters(){
            asOf:$("fAsOf").value || todayStr() };
 }
 function fillSelects(){
-  var keep={}; ["fChannel","fCategory","fSku","oChannel","lockChannel"].forEach(function(id){
+  var keep={}; ["fChannel","fCategory","fSku","oChannel","lockChannel","adSku"].forEach(function(id){
     var el=$(id); if (el) keep[id]=el.value; });
   var chOpts = state.channels.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.name)+"</option>";}).join("");
   $("fChannel").innerHTML = '<option value="">كل القنوات</option>' + chOpts;
@@ -1103,6 +1187,8 @@ function fillSelects(){
   SKUS.forEach(function(s){ if (cats.indexOf(s.category)<0) cats.push(s.category); if (skus.indexOf(s.sku)<0) skus.push(s.sku); });
   $("fCategory").innerHTML = '<option value="">كل التصنيفات</option>' + cats.map(function(c){return '<option>'+esc(c)+"</option>";}).join("");
   $("fSku").innerHTML = '<option value="">كل الأصناف</option>' + skus.map(function(s){return '<option>'+esc(s)+"</option>";}).join("");
+  $("adSku").innerHTML = skus.map(function(s){return '<option value="'+esc(s)+'">'+esc(s)+"</option>";}).join("");
+  $("adTarget").value=state.adSettings.targetProfitPct; $("adSafety").value=state.adSettings.safetyPct;
   $("oSku").innerHTML = SKUS.map(function(s){return '<option value="'+esc(s.sku)+'">'+esc(s.sku+" — "+s.name)+"</option>";}).join("")
     + skus.filter(function(s){ return !skuById(s); })
         .map(function(s){ return '<option value="'+esc(s)+'">'+esc(s)+"</option>"; }).join("");
@@ -1184,6 +1270,9 @@ function render(){
     var old=r2((ag.totals[AGING_BUCKETS[3]]||0)+(ag.totals[AGING_BUCKETS[4]]||0));
     if (old>0) st.alerts.push({level:"amber",
       text:"مستحقات قنوات أقدم من 30 يوم بقيمة "+fmt(old)+" ج — تابعها مع القناة."});
+    skuAdReport(enriched,state.adSpend,state.adSettings).rows.forEach(function(r){
+      if(r.verdict==="below") st.alerts.push({level:"bad",
+        text:"اعلان "+r.sku+" تحت التعادل: فعلي "+r.actualRoas.toFixed(2)+"x وتعادل "+r.breakEvenRoas.toFixed(2)+"x — اوقف التوسع او حسن الهامش."}); });
     var openRets=returnsList(enriched).filter(function(o){
       return o.returnStatus==="pending"||o.returnStatus==="refund_pending"; });
     if (openRets.length) st.alerts.push({level:"amber",
@@ -1238,6 +1327,21 @@ function render(){
       "</td><td class='num'>"+pct(s.marginPct)+"</td><td class='num'>"+pct(s.refundRatePct)+"</td></tr>";
   }).join("");
   $("skuTable").innerHTML = sHead + (sRows || '<tr><td colspan="11">لا بيانات.</td></tr>');
+  var adRep=skuAdReport(enriched,state.adSpend,state.adSettings);
+  var adHead="<tr><th>SKU</th><th>درجة</th><th class='num'>هامش %</th><th class='num'>انفاق اعلان</th>"+
+    "<th class='num'>بعد الاعلان</th><th class='num'>تعادل ROAS</th><th class='num'>هدف ROAS</th>"+
+    "<th class='num'>امان ROAS</th><th class='num'>فعلي ROAS</th><th class='num'>اقصى CPA</th><th>الحكم</th><th>الاجراء</th></tr>";
+  var adRows=adRep.rows.map(function(r){
+    return "<tr><td>"+esc(r.sku)+"</td><td><strong>"+esc(r.grade)+"</strong> "+esc(r.gradeLabel)+
+      "</td><td class='num'>"+pct(r.marginPct)+"</td><td class='num'>"+fmt(r.adSpend)+
+      "</td><td class='num "+(r.contributionAfterAds<0?"neg":"good")+"'>"+fmt(r.contributionAfterAds)+
+      "</td><td class='num'>"+(r.breakEvenRoas===null?"لا هامش":r.breakEvenRoas.toFixed(2)+"x")+
+      "</td><td class='num'>"+(r.targetRoas===null?"غير ممكن":r.targetRoas.toFixed(2)+"x")+
+      "</td><td class='num'>"+(r.safetyRoas===null?"—":r.safetyRoas.toFixed(2)+"x")+
+      "</td><td class='num'>"+(r.actualRoas===null?"لم يدخل":r.actualRoas.toFixed(2)+"x")+
+      "</td><td class='num'>"+(r.maxCpa===null?"—":fmt(r.maxCpa))+
+      "</td><td>"+esc(r.verdictLabel)+"</td><td>"+esc(r.action)+"</td></tr>"; }).join("");
+  $("adTable").innerHTML=adHead+(adRows||'<tr><td colspan="12">لا بيانات.</td></tr>');
 
   var exc = exceptionSummary(enriched);
   var eHead = "<tr><th>الطلب</th><th>التاريخ</th><th>القناة</th><th>SKU</th>"+
@@ -1367,7 +1471,7 @@ function render(){
   });
 
   var allEnriched = state.orders.map(function(o){ return enrichOrder(o,state.channels); });
-  $("checks").innerHTML = zeroChecks(allEnriched, f.asOf).map(function(c,i){
+  $("checks").innerHTML = zeroChecks(allEnriched, f.asOf, state.adSpend, state.adSettings).map(function(c,i){
     var bad = Math.abs(c.value) > 0.005;
     return '<div class="check"><div class="small">فحص '+(i+1)+": "+esc(c.label)+'</div>'+
       '<div class="v '+(bad?"bad":"")+'">'+fmt(c.value)+"</div></div>";
@@ -1446,6 +1550,17 @@ $("orderForm").addEventListener("submit", function(ev){
   ioMsg("تم حفظ الطلب "+o.id+" ✓");
 });
 $("btnCancelEdit").addEventListener("click", resetForm);
+$("adSku").addEventListener("change",function(){ $("adSpend").value=state.adSpend[$("adSku").value]||0; });
+$("btnAdSave").addEventListener("click",function(){
+  var sku=$("adSku").value, spend=parseFloat($("adSpend").value),
+      target=parseFloat($("adTarget").value), safety=parseFloat($("adSafety").value);
+  if(!sku||!isFinite(spend)||spend<0||!isFinite(target)||target<0||target>90||!isFinite(safety)||safety<0||safety>200){
+    $("adMsg").textContent="ادخل انفاقا غير سالب وهدفا حتى 90% وامانا حتى 200%."; return; }
+  state.adSpend[sku]=r2(spend); state.adSettings={targetProfitPct:target,safetyPct:safety};
+  markReal(); persist(); render(); $("adMsg").textContent="تم حفظ انفاق "+sku+" وهدف الاعلان ✓"; });
+$("btnAdClear").addEventListener("click",function(){
+  delete state.adSpend[$("adSku").value]; $("adSpend").value=0;
+  markReal(); persist(); render(); $("adMsg").textContent="تم تصفير انفاق SKU ✓"; });
 $("oSku").addEventListener("change", syncSkuDefaults);
 ["fSearch","fChannel","fCategory","fSku","fStatus","fPayout","fReturn","fException","fAsOf"].forEach(function(id){
   $(id).addEventListener("input", render);
@@ -1490,7 +1605,7 @@ $("fileRestore").addEventListener("change", function(e){
     if (!confirm("استعادة "+res.orders.length+" طلب و"+res.channels.length
         +" قناة واستبدال الحالية؟")) return;
     state={channels:res.channels,orders:res.orders,
-      lockedMonths:res.lockedMonths,mode:res.mode};
+      lockedMonths:res.lockedMonths,mode:res.mode,adSpend:res.adSpend||{},adSettings:res.adSettings};
     persist(); fillSelects(); resetForm(); render();
     ioMsg("تمت استعادة النسخة الاحتياطية ✓");
   });
@@ -1511,7 +1626,7 @@ $("btnClear").addEventListener("click", function(){
   if (typed===null || typed.trim()!=="مسح"){
     ioMsg("تم إلغاء المسح — لم يحذف شيء."); return; }
   state={channels:JSON.parse(JSON.stringify(CHANNELS)),orders:[],
-    lockedMonths:[],mode:"empty"};
+    lockedMonths:[],mode:"empty",adSpend:{},adSettings:{targetProfitPct:10,safetyPct:25}};
   persist(); fillSelects(); resetForm(); render();
   ioMsg("تم مسح كل البيانات. التطبيق فارغ وجاهز لبياناتك.");
 });
