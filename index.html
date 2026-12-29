@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SellerLedger — مالية بائع التجارة الإلكترونية</title>
-<meta name="description" content="نظام عربي RTL لمالية بائع التجارة الإلكترونية لعملك الفعلي: بداية فارغة، طلبات وقنوات، عمولات وبوابات، مطابقة تحويل متوقع مقابل مستلم مع استثناءات مصنفة، أعمار مستحقات القنوات، مرتجعات، قفل شهر قناة، هامش SKU، استيراد وتصدير Excel ونسخ احتياطي. بيانات SAMPLE اختيارية للتجربة فقط.">
+<meta name="description" content="نظام عربي RTL لمالية بائع التجارة الإلكترونية لعملك الفعلي: بداية فارغة، طلبات وقنوات، عمولات وبوابات، مطابقة تحويل متوقع مقابل مستلم مع استثناءات مصنفة، أعمار مستحقات القنوات، مرتجعات، قفل شهر لقناة بيع، هامش SKU، استيراد وتصدير Excel ونسخ احتياطي. بيانات SAMPLE اختيارية للتجربة فقط.">
 <style>
 :root{
   --bg:#120e2b; --bg2:#1a1440; --card:#211a4d; --card2:#281f5c;
@@ -140,16 +140,33 @@ td select{min-width:170px}
   table{min-width:0;font-size:11px}
   section{margin-top:14px}
 }
+
+/* وضوح القراءة على الهاتف والتابلت وسطح المكتب */
+body{line-height:1.65}
+h1,h2,h3,label,.btn,.badge,.pill{overflow-wrap:break-word}
+.btn{white-space:normal;text-align:center;line-height:1.5}
+input,select,textarea{min-width:0;max-width:100%}
+th{white-space:normal;overflow-wrap:break-word;vertical-align:middle;line-height:1.45}
+td{overflow-wrap:break-word}
+td.num,th.num{white-space:nowrap}
+.small,.hint,.sub,.kpi .note{font-size:13.5px;line-height:1.6}
+.pill{font-size:13px;line-height:1.5}
+.alert,.guide li{line-height:1.7}
+.bar-label{overflow-wrap:anywhere}
+@media (max-width:560px){
+  .toolbar .btn{flex:1 1 46%}
+  .grid.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{padding:12px}
+}
+@media (max-width:380px){ .toolbar .btn{flex-basis:100%} }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header class="hero">
   <div>
-    <h1 class="brand">Seller<span class="accent">Ledger</span> <span class="badge">v3 — 2026-12-27</span></h1>
-    <p class="tagline">مالية بائع التجارة الإلكترونية لعملك الفعلي: طلبات وقنوات بيع، عمولات منصات وبوابات دفع،
-    مطابقة التحويل المتوقع بالمستلم فعليًا (Payout Reconciliation) مع استثناءات مصنفة، أعمار مستحقات القنوات،
-    مرتجعات وقفل شهر قناة، وهامش مساهمة كل SKU مع درجته ونقطة تعادل الاعلان ROAS واقصى تكلفة طلب. يفتح فارغًا لبياناتك، وبيانات SAMPLE اختيارية للتجربة فقط.</p>
+    <h1 class="brand">Seller<span class="accent">Ledger</span> <span class="badge">الإصدار 3 — 29/12/2026</span></h1>
+    <p class="tagline">تابع مبيعات متجرك الإلكتروني في شاشة واحدة: الطلبات وقنوات البيع وعمولات المنصات ورسوم بوابات الدفع، وقارن التحويل المتوقع من كل قناة بالمبلغ الذي استلمته فعلا، وتابع الفروق والمرتجعات والمبالغ التي لم تصل بعد. احسب هامش ربح كل صنف SKU ودرجته، ونقطة تعادل الإعلان ROAS، وأقصى تكلفة إعلان للطلب. يفتح التطبيق فارغا لتدخل بياناتك الحقيقية، وبيانات SAMPLE اختيارية للتجربة فقط.</p>
     <p class="small" id="modeBar" role="status"></p>
   </div>
   <nav class="hero-links no-print">
@@ -160,7 +177,7 @@ td select{min-width:170px}
 </header>
 
 <section class="card no-print" aria-label="الفلاتر">
-  <h2>الفلاتر الموحدة <span class="sub">— تحدث المؤشرات والرسوم والجداول والفحوصات معًا</span></h2>
+  <h2>عوامل التصفية <span class="sub">تغير المؤشرات والرسوم والجداول والفحوصات معا</span></h2>
   <div class="filters">
     <label class="field">بحث (طلب / SKU / منتج)
       <input id="fSearch" type="search" placeholder="مثال: SKU-A"></label>
@@ -178,7 +195,7 @@ td select{min-width:170px}
         <option value="refunded">مسترد جزئيًا</option>
         <option value="shipped">قيد الشحن</option>
       </select></label>
-    <label class="field">تاريخ «كما في» لأعمار المستحقات
+    <label class="field">حساب أعمار المستحقات حتى تاريخ
       <input id="fAsOf" type="date"></label>
     <label class="field">حالة المرتجع / الاسترداد
       <select id="fReturn"><option value="">كل الحالات</option>
@@ -191,7 +208,7 @@ td select{min-width:170px}
         <option value="commission">فرق عمولة قناة</option><option value="gateway">فرق رسوم بوابة دفع</option>
         <option value="shipping">فرق شحن</option><option value="refund_timing">مرتجع/استرداد لم يظهر بعد</option>
         <option value="adjustment">تسوية/خصم من القناة</option><option value="other">سبب آخر</option></select></label>
-    <label class="field">حالة التحويل (Payout)
+    <label class="field">حالة التحويل
       <select id="fPayout">
         <option value="">الكل</option>
         <option value="matched">مطابق</option>
@@ -202,47 +219,46 @@ td select{min-width:170px}
   </div>
   <p class="small" id="filterInfo"></p>
   <div class="toolbar" aria-label="أدوات البيانات">
-    <button class="btn primary" type="button" id="btnExportExcel">تصدير تقرير Excel منسق</button>
-    <button class="btn" type="button" id="btnExport">تصدير الطلبات CSV</button>
+    <button class="btn primary" type="button" id="btnExportExcel">تنزيل تقرير Excel منسق</button>
+    <button class="btn" type="button" id="btnExport">تنزيل الطلبات CSV</button>
     <button class="btn" type="button" id="btnImport">استيراد Excel / CSV</button>
     <input id="fileImport" type="file" class="hidden" accept=".csv,.xls,.xlsx,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="اختيار ملف Excel أو CSV للاستيراد">
-    <button class="btn" type="button" id="btnBackup">نسخة احتياطية JSON</button>
-    <button class="btn" type="button" id="btnRestore">استعادة JSON</button>
+    <button class="btn" type="button" id="btnBackup">تنزيل نسخة احتياطية JSON</button>
+    <button class="btn" type="button" id="btnRestore">استعادة نسخة احتياطية</button>
     <input id="fileRestore" type="file" class="hidden" accept=".json,application/json" aria-label="اختيار ملف نسخة JSON">
     <button class="btn" type="button" id="btnGuide" aria-expanded="false">دليل الاستخدام</button>
     <button class="btn" type="button" data-report="exceptions">طباعة استثناءات التحويل</button>
     <button class="btn" type="button" data-report="aging">طباعة أعمار مستحقات القنوات</button>
     <button class="btn" type="button" data-report="returns">طباعة المرتجعات</button>
-    <button class="btn" type="button" id="btnReset">تحميل بيانات SAMPLE التجريبية</button>
-    <button class="btn danger" type="button" id="btnClear">إعادة تهيئة / مسح كل البيانات</button>
+    <button class="btn" type="button" id="btnReset">تجربة بيانات SAMPLE</button>
+    <button class="btn danger" type="button" id="btnClear">مسح كل البيانات</button>
   </div>
   <p class="small msg" id="ioMsg" role="status"></p>
   <div id="importPreview" aria-live="polite"></div>
-  <p class="small">بياناتك محلية في متصفحك فقط (localStorage) وغير مضمونة الحفظ — نزل نسخة JSON بانتظام.
-  الاستيراد يقبل Excel (.xlsx/.xls) وCSV بعناوين عربية أو إنجليزية، مع معاينة وأخطاء مرقمة بالصف قبل التطبيق،
-  ولا يطبق شيء قبل تأكيدك. أسماء القنوات عامة وليست أي علامة حقيقية، ويمكنك تعديل نسبها.</p>
+  <p class="small">بياناتك محفوظة في هذا المتصفح فقط، وقد تضيع إذا مسحت بيانات المتصفح. نزل تنزيل نسخة احتياطية JSON بانتظام واحتفظ بها في مكان آمن.
+  الاستيراد يقبل ملفات Excel بصيغة .xlsx وملفات CSV، بعناوين أعمدة عربية أو إنجليزية، وتواريخ بصيغة يوم/شهر/سنة مثل 29/12/2026 أو سنة-شهر-يوم. سترى معاينة قبل الاعتماد، وأي خطأ سيظهر برقم الصف، ولن يتغير شيء قبل تأكيدك. أسماء القنوات عامة وليست أسماء منصات حقيقية، ويمكنك تعديل نسب العمولة والرسوم.</p>
 </section>
 
 <section class="card guide no-print" id="guidePanel" hidden aria-labelledby="guideTitle">
-  <h2 id="guideTitle">دليل الاستخدام — سير العمل الحقيقي خطوة بخطوة</h2>
+  <h2 id="guideTitle">دليل الاستخدام — خطوة بخطوة</h2>
   <ol>
-    <li><strong>ابدأ فارغًا:</strong> أدخل طلباتك الفعلية أو استوردها، أو جرب بيانات SAMPLE المعلنة أولًا ثم امسحها قبل الشغل الحقيقي. بياناتك المحفوظة سابقًا في هذا المتصفح لا تمس وتهاجر كما هي.</li>
-    <li><strong>القنوات والنسب:</strong> عدل نسبة عمولة كل قناة وبوابة دفعها من أسفل نموذج الطلب؛ يعاد حساب المتوقع والفروق والهامش فورًا. العمولة على صافي المبيعات، والبوابة على الصافي + الشحن المحصل.</li>
-    <li><strong>الطلب:</strong> التاريخ والقناة وSKU والكمية والسعر والتكلفة والمسترد والشحن المحصل وتكلفة الشحن وحالة الطلب، ثم التحويل المستلم فعليًا (فارغ = بانتظار التحويل). المسترد لا يتجاوز إجمالي الطلب، والتكرار في رقم الطلب يمنع الحفظ.</li>
-    <li><strong>مطابقة التحويل والاستثناءات:</strong> المتوقع = الصافي + الشحن المحصل − العمولة − البوابة − تكلفة الشحن. أي فرق غير صفري يظهر في قائمة الاستثناءات؛ صنف سببه (عمولة/بوابة/شحن/مرتجع لم يظهر/تسوية/آخر) من القائمة بجانبه، أو صنف كل غير المصنف دفعة واحدة بزر التصنيف الجماعي.</li>
-    <li><strong>أعمار مستحقات القنوات:</strong> الطلبات بانتظار التحويل تظهر بقيمتها المتوقعة موزعة على فئات عمر من تاريخ الطلب حتى تاريخ «كما في» — تابع القديم منها مع القناة أولًا.</li>
-    <li><strong>المرتجعات:</strong> لكل طلب مرتجع أو مسترد حالة متابعة (بانتظار الاستلام/تم الاستلام/استرداد بانتظار التنفيذ/تمت التسوية) وملاحظة اختيارية، وتغيرها من جدول المرتجعات.</li>
-    <li><strong>قفل شهر قناة:</strong> بعد مراجعة شهر قناة معينة اقفله من قسم القفل؛ أي إضافة أو تعديل أو حذف أو تصنيف داخل الشهر المقفل يمنع برسالة واضحة حتى تفك القفل بنفسك.</li>
-    <li><strong>الاستيراد:</strong> Excel أو CSV بعناوين عربية أو إنجليزية (رقم الطلب، التاريخ، القناة، SKU، الكمية، سعر الوحدة، تكلفة الوحدة، المسترد، الشحن المحصل، تكلفة الشحن، الحالة، التحويل المستلم…). تظهر معاينة وأخطاء مرقمة، والصفوف الخاطئة تتخطى، والتطبيق يستبدل الطلبات الحالية بعد تأكيدك.</li>
-    <li><strong>التصدير والتقارير:</strong> تقرير Excel منسق (ملخص/طلبات/مطابقة قنوات/استثناءات/أعمار/مرتجعات/هامش SKU) يبنى محليًا بدون إنترنت، أو CSV للطلبات، أو طباعة الاستثناءات والأعمار والمرتجعات.</li>
-    <li><strong>النسخ والمسح:</strong> نسخة JSON للاحتفاظ والاستعادة بتحقق كامل قبل الاستبدال. «إعادة تهيئة / مسح كل البيانات» يطلب تأكيدًا مزدوجًا وكتابة «مسح».</li>
-    <li><strong>درجة الهامش والاعلان v3:</strong> الدرجة من هامش المساهمة بعد التكلفة والرسوم وصافي الشحن والمرتجعات، لا من هامش المنتج وحده. نقطة تعادل ROAS = صافي المبيعات ÷ هامش المساهمة قبل الاعلان، واقصى CPA للطلب = هامش المساهمة ÷ عدد الطلبات. ادخل انفاق الاعلان لكل SKU في قسم الدرجة، واضبط ربحك المستهدف وهامش الامان؛ الحكم تحت التعادل او بين التعادل والهدف او فوق الهدف. التعادل يغطي المتغير فقط ولا يشمل الثابت.</li>
-    <li><strong>النطاق الصادق:</strong> متابعة طلبات وتحويلات وهامش — طلب واحد = صنف واحد، لا ضرائب أو إقرارات، ولا إقفال شهري كامل، والبيانات محلية غير مضمونة فاحتفظ بنسخك.</li>
+    <li><strong>البداية:</strong> أدخل طلباتك الحقيقية أو استوردها من ملف. يمكنك تجربة بيانات SAMPLE أولا، ثم مسحها قبل إدخال شغلك الحقيقي. بياناتك المحفوظة من قبل في هذا المتصفح تبقى كما هي ولا تتغير.</li>
+    <li><strong>قنوات البيع ونسب الرسوم:</strong> عدل نسبة عمولة كل قناة ورسوم بوابة الدفع من قسم «نسب عمولات القنوات ورسوم بوابات الدفع» أسفل نموذج الطلب، وسيعاد حساب التحويل المتوقع والفروق والهامش فورا. العمولة تحسب على صافي المبيعات، ورسوم البوابة على صافي المبيعات + الشحن المحصل من العميل.</li>
+    <li><strong>إضافة طلب:</strong> أدخل التاريخ وقناة البيع وSKU والكمية وسعر الوحدة وتكلفة الوحدة والمبلغ المسترد والشحن المحصل من العميل وتكلفة الشحن وحالة الطلب، ثم مبلغ التحويل الذي استلمته فعلا. اترك التحويل فارغا إذا لم يصل بعد. المبلغ المسترد لا يمكن أن يزيد على إجمالي الطلب، ولا يمكن تكرار رقم الطلب.</li>
+    <li><strong>مقارنة التحويل المتوقع بالمستلم:</strong> التحويل التحويل المتوقع = صافي المبيعات + الشحن المحصل من العميل − عمولة القناة − رسوم بوابة الدفع − تكلفة الشحن. أي طلب يختلف فيه المستلم عن المتوقع يظهر في قائمة الاستثناءات. اختر سبب الفرق من القائمة بجانبه، أو صنف كل الاستثناءات غير المصنفة مرة واحدة بزر «تطبيق التصنيف الجماعي».</li>
+    <li><strong>أعمار مستحقات القنوات:</strong> الطلبات التي لم يصل تحويلها تظهر بقيمتها المتوقعة، موزعة حسب مدة انتظارها من تاريخ الطلب حتى التاريخ المختار. تابع الطلبات الأقدم مع القناة أولا.</li>
+    <li><strong>المرتجعات:</strong> كل طلب مرتجع أو مسترد له حالة متابعة وملاحظة اختيارية. يمكنك تغيير الحالة من جدول المرتجعات.</li>
+    <li><strong>قفل شهر لقناة بيع:</strong> بعد مراجعة شهر معين لقناة بيع، اقفله من قسم «قفل شهر لقناة بيع». بعد القفل لن تستطيع إضافة طلب أو تعديله أو حذفه أو تصنيف فرقه داخل هذا الشهر حتى تفك القفل بنفسك.</li>
+    <li><strong>الاستيراد:</strong> استورد ملف Excel بصيغة .xlsx أو ملف CSV بعناوين أعمدة عربية أو إنجليزية: رقم الطلب، التاريخ، قناة البيع، SKU، الكمية، سعر الوحدة، تكلفة الوحدة، المبلغ المسترد، الشحن المحصل، تكلفة الشحن، حالة الطلب، التحويل المستلم. اكتب التواريخ يوم/شهر/سنة مثل 29/12/2026، وستقبل أيضا صيغة سنة-شهر-يوم وتواريخ Excel الحقيقية. ستظهر معاينة والأخطاء مرقمة برقم الصف، والصفوف الخاطئة لن تستورد. بعد تأكيدك ستستبدل الطلبات المستوردة طلباتك الحالية.</li>
+    <li><strong>تنزيل التقارير:</strong> نزل تقرير Excel منسقا فيه ملخص وطلبات ومطابقة قنوات واستثناءات وأعمار مستحقات ومرتجعات وهامش كل SKU. ينشأ التقرير على جهازك بدون إنترنت، والتواريخ فيه خلايا تاريخ حقيقية بصيغة يوم/شهر/سنة والأرقام أرقام حقيقية. يمكنك أيضا تنزيل الطلبات CSV أو طباعة الاستثناءات والأعمار والمرتجعات. ويمكنك إعادة استيراد تقرير Excel نفسه، وستبقى الإجماليات كما هي.</li>
+    <li><strong>النسخة الاحتياطية ومسح البيانات:</strong> نزل نسخة احتياطية JSON واحتفظ بها، واستعدها عند الحاجة. يتحقق التطبيق من النسخة كاملة قبل أن يستبدل بياناتك. زر «مسح كل البيانات» يطلب تأكيدين وكتابة كلمة «مسح».</li>
+    <li><strong>درجة الصنف والإعلان:</strong> درجة كل صنف تحسب من هامش مساهمته بعد تكلفة البضاعة والرسوم وصافي تكلفة الشحن والمرتجعات، لا من سعر المنتج وحده. نقطة تعادل الإعلان ROAS = صافي المبيعات ÷ هامش المساهمة قبل الإعلان، وأقصى تكلفة إعلان للطلب CPA = هامش المساهمة ÷ عدد الطلبات. أدخل إنفاق الإعلان لكل SKU في قسم الدرجة، وحدد الربح المستهدف وهامش الأمان. سيظهر الحكم: تحت التعادل، أو بين التعادل والهدف، أو فوق الهدف. التعادل هنا يغطي التكاليف المتغيرة فقط، ولا يشمل التكاليف الثابتة.</li>
+    <li><strong>ما لا يفعله التطبيق:</strong> التطبيق يتابع الطلبات والتحويلات والهامش فقط، وكل طلب فيه صنف واحد. لا يحسب ضرائب ولا يعد إقرارات ولا يقوم بإقفال شهري كامل. بياناتك محفوظة في هذا المتصفح فقط، فاحتفظ بنسخ احتياطية.</li>
   </ol>
 </section>
 
 <section aria-label="المؤشرات">
-  <h2>لوحة المؤشرات <span class="sub">(جنيه مصري)</span></h2>
+  <h2>المؤشرات الرئيسية <span class="sub">(جنيه مصري)</span></h2>
   <div class="grid kpis" id="kpis"></div>
 </section>
 
@@ -252,27 +268,27 @@ td select{min-width:170px}
 </section>
 
 <section aria-label="الرسوم">
-  <h2>الرسوم <span class="sub">CSS/SVG نقية — تتجاوب مع الفلاتر</span></h2>
+  <h2>الرسوم <span class="sub">تتغير مع عوامل التصفية</span></h2>
   <div class="grid charts">
-    <div class="card"><h2>صافي المبيعات حسب القناة</h2><div id="chartChannel"></div></div>
-    <div class="card"><h2>من الإجمالي إلى هامش المساهمة</h2><div id="chartWaterfall"></div></div>
-    <div class="card"><h2>هامش مساهمة SKU %</h2><div id="chartSku"></div></div>
-    <div class="card"><h2>فرق التحويل حسب القناة (مستلم − متوقع)</h2><div id="chartVariance"></div></div>
+    <div class="card"><h2>صافي المبيعات لكل قناة</h2><div id="chartChannel"></div></div>
+    <div class="card"><h2>من إجمالي المبيعات إلى هامش المساهمة</h2><div id="chartWaterfall"></div></div>
+    <div class="card"><h2>نسبة هامش مساهمة كل SKU</h2><div id="chartSku"></div></div>
+    <div class="card"><h2>فرق التحويل لكل قناة (المستلم − المتوقع)</h2><div id="chartVariance"></div></div>
   </div>
 </section>
 
 <section aria-label="مطابقة التحويلات">
-  <h2>مطابقة التحويلات Payout — متوقع مقابل مستلم</h2>
+  <h2>مطابقة التحويلات: المتوقع مقابل المستلم</h2>
   <div class="table-wrap"><table id="payoutTable"></table></div>
-  <p class="small">المتوقع = صافي المبيعات + الشحن المحصل من العميل − عمولة القناة − رسوم بوابة الدفع − تكلفة الشحن.
-  الفرق يُحتسب فقط للطلبات التي وصل تحويلها فعلًا.</p>
+  <p class="small">التحويل المتوقع = صافي المبيعات + الشحن المحصل من العميل − عمولة القناة − رسوم بوابة الدفع − تكلفة الشحن.
+  يحسب الفرق للطلبات التي وصل تحويلها فعلا فقط.</p>
 </section>
 
 <section aria-label="استثناءات التحويل">
-  <h2>استثناءات التحويل — متوقع مقابل مستلم <span class="sub">صنف سبب كل فرق حتى لا يبقى عجز بلا تفسير</span></h2>
+  <h2>استثناءات التحويل: طلبات اختلف فيها المستلم عن المتوقع <span class="sub">اختر سبب كل فرق حتى تعرف سبب كل عجز</span></h2>
   <div class="table-wrap"><table id="exceptionsTable"></table></div>
   <div class="toolbar no-print">
-    <label class="field" style="min-width:min(260px,100%)">تصنيف جماعي لكل الاستثناءات غير المصنفة
+    <label class="field" style="min-width:min(260px,100%)">تصنيف كل الاستثناءات غير المصنفة مرة واحدة
       <select id="bulkReason">
         <option value="commission">فرق عمولة قناة</option><option value="gateway">فرق رسوم بوابة دفع</option>
         <option value="shipping">فرق شحن</option><option value="refund_timing">مرتجع/استرداد لم يظهر بعد</option>
@@ -284,18 +300,18 @@ td select{min-width:170px}
 </section>
 
 <section aria-label="أعمار مستحقات القنوات">
-  <h2>أعمار مستحقات القنوات <span class="sub">قيمة متوقعة بانتظار التحويل حسب عمر الطلب</span></h2>
+  <h2>أعمار مستحقات القنوات <span class="sub">المبلغ المتوقع الذي لم يصل بعد، حسب مدة انتظار الطلب</span></h2>
   <div class="table-wrap"><table id="agingTable"></table></div>
   <p class="small" id="agingInfo"></p>
 </section>
 
 <section aria-label="المرتجعات والاسترداد">
-  <h2>المرتجعات والاسترداد — متابعة الحالة</h2>
+  <h2>متابعة المرتجعات والاسترداد</h2>
   <div class="table-wrap"><table id="returnsTable"></table></div>
 </section>
 
-<section class="card no-print" aria-label="قفل شهر قناة">
-  <h2>قفل شهر قناة <span class="sub">بعد مراجعة الشهر امنع أي تعديل داخله</span></h2>
+<section class="card no-print" aria-label="قفل شهر لقناة بيع">
+  <h2>قفل شهر لقناة بيع <span class="sub">بعد مراجعة الشهر، امنع أي تعديل على طلباته</span></h2>
   <div class="form-grid">
     <label class="field">القناة<select id="lockChannel"></select></label>
     <label class="field">الشهر<input id="lockMonth" type="month"></label>
@@ -308,22 +324,22 @@ td select{min-width:170px}
 </section>
 
 <section aria-label="هامش الأصناف">
-  <h2>هامش مساهمة SKU</h2>
+  <h2>هامش مساهمة كل SKU</h2>
   <div class="table-wrap"><table id="skuTable"></table></div>
 </section>
 
-<section class="card" aria-label="درجة الهامش ونقطة تعادل الاعلان">
-  <h2>درجة هامش SKU ونقطة تعادل الاعلان <span class="sub">من هامش المساهمة قبل الاعلان، لا من سعر المنتج وحده</span></h2>
+<section class="card" aria-label="درجة الصنف ونقطة تعادل الإعلان">
+  <h2>درجة كل SKU ونقطة تعادل الإعلان <span class="sub">تحسب من هامش المساهمة قبل الإعلان، لا من سعر المنتج وحده</span></h2>
   <div class="form-grid no-print">
-    <label class="field">SKU للانفاق الاعلاني<select id="adSku"></select></label>
-    <label class="field">انفاق اعلان الفترة لهذا SKU (ج)<input id="adSpend" type="number" min="0" step="0.01" value="0"></label>
-    <label class="field">ربح مستهدف بعد الاعلان % من الصافي<input id="adTarget" type="number" min="0" max="90" step="0.5" value="10"></label>
-    <label class="field">هامش امان فوق التعادل %<input id="adSafety" type="number" min="0" max="200" step="1" value="25"></label>
+    <label class="field">الصنف SKU لإنفاق الإعلان<select id="adSku"></select></label>
+    <label class="field">إنفاق إعلان الفترة لهذا الصنف (جنيه)<input id="adSpend" type="number" min="0" step="0.01" value="0"></label>
+    <label class="field">الربح المستهدف بعد الإعلان (% من صافي المبيعات)<input id="adTarget" type="number" min="0" max="90" step="0.5" value="10"></label>
+    <label class="field">هامش الأمان فوق التعادل (%)<input id="adSafety" type="number" min="0" max="200" step="1" value="25"></label>
   </div>
-  <div class="actions no-print"><button class="btn primary" type="button" id="btnAdSave">حفظ الانفاق والهدف</button>
-  <button class="btn" type="button" id="btnAdClear">تصفير انفاق SKU</button></div>
+  <div class="actions no-print"><button class="btn primary" type="button" id="btnAdSave">حفظ الإنفاق والهدف</button>
+  <button class="btn" type="button" id="btnAdClear">تصفير إنفاق هذا الصنف</button></div>
   <p class="small msg" id="adMsg" role="status"></p>
-  <p class="small">الدرجة: A هامش 35% فاكثر ومرتجع حتى 15%، B هامش 25% فاكثر ومرتجع حتى 25%، C هامش 10% فاكثر، D هامش موجب اقل من 10%، F هامش سالب او صافي غير موجب. نقطة التعادل حد ادنى لا هدف، وتغطي التكاليف المتغيرة فقط قبل الثابت.</p>
+  <p class="small">الدرجات: A هامش 35% فأكثر ومعدل مرتجعات حتى 15%. B هامش 25% فأكثر ومرتجعات حتى 25%. C هامش 10% فأكثر. D هامش موجب أقل من 10%. F هامش سالب أو صافي مبيعات غير موجب. نقطة التعادل حد أدنى يجب تجاوزه، وليست هدفا، وهي تغطي التكاليف المتغيرة فقط دون التكاليف الثابتة.</p>
   <div class="table-wrap"><table id="adTable"></table></div>
 </section>
 
@@ -338,8 +354,8 @@ td select{min-width:170px}
       <label class="field">الكمية<input id="oQty" type="number" min="1" step="1" value="1" required></label>
       <label class="field">سعر الوحدة<input id="oPrice" type="number" min="0" step="0.01" required></label>
       <label class="field">تكلفة الوحدة<input id="oCost" type="number" min="0" step="0.01" required></label>
-      <label class="field">المسترد / المرتجع (قيمة)<input id="oRefund" type="number" min="0" step="0.01" value="0"></label>
-      <label class="field">شحن محصل من العميل<input id="oShipCharged" type="number" min="0" step="0.01" value="0"></label>
+      <label class="field">المبلغ المسترد أو قيمة المرتجع<input id="oRefund" type="number" min="0" step="0.01" value="0"></label>
+      <label class="field">الشحن المحصل من العميل<input id="oShipCharged" type="number" min="0" step="0.01" value="0"></label>
       <label class="field">تكلفة الشحن<input id="oShipCost" type="number" min="0" step="0.01" value="0"></label>
       <label class="field">حالة الطلب
         <select id="oStatus">
@@ -348,7 +364,7 @@ td select{min-width:170px}
           <option value="refunded">مسترد جزئيًا</option>
           <option value="shipped">قيد الشحن</option>
         </select></label>
-      <label class="field">التحويل المستلم فعليًا (اتركه فارغًا = بانتظار التحويل)
+      <label class="field">مبلغ التحويل المستلم فعلا (اتركه فارغا إذا لم يصل بعد)
         <input id="oReceived" type="number" step="0.01" placeholder="فارغ = لم يصل بعد"></label>
       <label class="field">حالة المرتجع / الاسترداد
         <select id="oReturnStatus">
@@ -371,9 +387,9 @@ td select{min-width:170px}
       <button class="btn" type="button" id="btnCancelEdit" hidden>إلغاء التعديل</button>
     </div>
   </form>
-  <h2 style="margin-top:22px">نسب العمولات والبوابات <span class="sub">قابلة للتعديل — يعاد الحساب فورًا</span></h2>
+  <h2 style="margin-top:22px">نسب عمولات القنوات ورسوم بوابات الدفع <span class="sub">عدل النسب وسيعاد الحساب فورا</span></h2>
   <div class="form-grid" id="rateForm"></div>
-  <p class="small">تعديل نسبة قناة يعيد حساب كل طلباتها فورًا، بما فيها الشهور المقفلة حسابيًا — القفل يمنع تعديل الطلبات نفسها لا إعادة الحساب. نزل نسخة JSON قبل تغيير نسب شهر مقفل.</p>
+  <p class="small">تعديل نسبة أي قناة يعيد حساب كل طلباتها فورا، حتى طلبات الشهور المقفلة. القفل يمنع تعديل الطلبات نفسها، ولا يمنع إعادة الحساب. نزل نسخة احتياطية JSON قبل تغيير نسب شهر مقفل.</p>
 </section>
 
 <section aria-label="الطلبات">
@@ -382,14 +398,14 @@ td select{min-width:170px}
 </section>
 
 <section aria-label="الفحوصات الصفرية">
-  <h2>فحوصات المطابقة الصفرية <span class="sub">على كل البيانات — يجب أن تظهر كلها 0.00</span></h2>
+  <h2>فحوصات المطابقة <span class="sub">على كل البيانات، ويجب أن تكون كلها 0.00</span></h2>
   <div class="checks" id="checks"></div>
 </section>
 
 <footer>
-  <p><strong>SellerLedger v3 — 2026-12-27</strong> صممه المحاسب أحمد عزت أحمد
+  <p><strong>SellerLedger الإصدار 3 — 29/12/2026</strong> أعده المحاسب أحمد عزت أحمد
   (تقارير مالية، قوائم أرباح وخسائر ومطابقة إيرادات، وأنظمة Excel) — القاهرة وعن بعد (Cairo &amp; Remote).
-  بيانات SAMPLE اختيارية للتجربة فقط وبياناتك تبقى في متصفحك. العرض على الويب بني بمساعدة الذكاء الاصطناعي، وليس ادعاء خبرة برمجية.</p>
+  بيانات SAMPLE اختيارية للتجربة فقط وبياناتك تبقى في متصفحك. أنشئت نسخة الويب بمساعدة الذكاء الاصطناعي، وهذا ليس ادعاء خبرة في البرمجة.</p>
   <p>المحفظة: <a href="https://ahmedezzat72.github.io/">ahmedezzat72.github.io</a> ·
   GitHub: <a href="https://github.com/ahmedezzat72">github.com/ahmedezzat72</a></p>
 </footer>
@@ -594,11 +610,11 @@ function normalizeAdSettings(x){ x=x||{};
   return {targetProfitPct:isFinite(t)&&t>=0&&t<=90?t:10,
           safetyPct:isFinite(sf)&&sf>=0&&sf<=200?sf:25}; }
 function marginGrade(s){
-  if(!s||s.net<=0||s.contribution<=-0.01) return {grade:"F",label:"خاسر",action:"اوقف الاعلان وراجع السعر والتكلفة والرسوم والمرتجع"};
-  if(s.marginPct>=35&&s.refundRatePct<=15) return {grade:"A",label:"قوي",action:"احم المخزون واختبر توسع الاعلان فوق الهدف"};
-  if(s.marginPct>=25&&s.refundRatePct<=25) return {grade:"B",label:"صحي",action:"اعلن داخل حد التعادل وحسن المرتجع"};
-  if(s.marginPct>=10) return {grade:"C",label:"ضيق",action:"حسن السعر او التكلفة قبل توسع الاعلان"};
-  return {grade:"D",label:"رقيق",action:"لا توسع الاعلان، اعد التسعير او اجمعه في كومبو"}; }
+  if(!s||s.net<=0||s.contribution<=-0.01) return {grade:"F",label:"خاسر",action:"أوقف الإعلان وراجع السعر والتكلفة والرسوم والمرتجعات"};
+  if(s.marginPct>=35&&s.refundRatePct<=15) return {grade:"A",label:"قوي",action:"حافظ على توفر المخزون واختبر زيادة الإعلان فوق الهدف بحذر"};
+  if(s.marginPct>=25&&s.refundRatePct<=25) return {grade:"B",label:"صحي",action:"أعلن في حدود التعادل وحسن معدل المرتجعات"};
+  if(s.marginPct>=10) return {grade:"C",label:"هامش ضيق",action:"حسن السعر أو التكلفة قبل زيادة الإعلان"};
+  return {grade:"D",label:"هامش رقيق",action:"لا تزد الإعلان. أعد التسعير أو اجمع الصنف مع منتج آخر في عرض واحد"}; }
 function adBreakEven(s,adSpend,settings){
   var set=normalizeAdSettings(settings), ad=Math.max(0,Number(adSpend)||0);
   var g=marginGrade(s), net=s?s.net:0, cm=s?s.contribution:0, orders=s?s.orders:0;
@@ -608,8 +624,8 @@ function adBreakEven(s,adSpend,settings){
   var safety=be===null?null:be*(1+set.safetyPct/100);
   var actual=ad>0.01&&net>0?net/ad:null;
   var verdict, verdictLabel;
-  if(be===null){verdict="no_margin";verdictLabel="لا هامش للاعلان";}
-  else if(actual===null){verdict="no_spend";verdictLabel="لم يدخل انفاق";}
+  if(be===null){verdict="no_margin";verdictLabel="لا يوجد هامش للإعلان";}
+  else if(actual===null){verdict="no_spend";verdictLabel="لم يتم إدخال إنفاق إعلان";}
   else if(actual<be){verdict="below";verdictLabel="تحت التعادل — خسارة متغيرة";}
   else if(target!==null&&actual<target){verdict="between";verdictLabel="فوق التعادل وتحت الهدف";}
   else {verdict="above";verdictLabel="فوق الهدف";}
@@ -636,9 +652,9 @@ function zeroChecks(enriched, asOfISO, adSpendBySku, adSettings){
   Object.keys(st.bySku).forEach(function(k){ skuContrib += st.bySku[k].contribution; });
   return [
     { label:"إجمالي المبيعات − المسترد − صافي المبيعات", value:r2(t.gross - t.refund - t.net) },
-    { label:"التحويل المتوقع − (الصافي + شحن محصل − عمولات − بوابات − تكلفة شحن)",
+    { label:"التحويل المتوقع − (صافي المبيعات + الشحن المحصل − العمولات − رسوم البوابات − تكلفة الشحن)",
       value:r2(t.expected - (t.net + t.shipCharged - t.commission - t.gateway - t.shipCost)) },
-    { label:"فرق التحويل − (المستلم − متوقع الطلبات المستلمة)", value:r2(t.variance - (t.received - t.expectedReceived)) },
+    { label:"فرق التحويل − (المستلم − المتوقع للطلبات التي وصل تحويلها)", value:r2(t.variance - (t.received - t.expectedReceived)) },
     { label:"هامش المساهمة − (التحويل المتوقع − تكلفة البضاعة)", value:r2(t.contribution - (t.expected - t.cogs)) },
     { label:"مجموع صافي القنوات − صافي المبيعات", value:r2(chNet - t.net) },
     { label:"مجموع هامش الأصناف − هامش المساهمة", value:r2(skuContrib - t.contribution) },
@@ -647,7 +663,7 @@ function zeroChecks(enriched, asOfISO, adSpendBySku, adSettings){
         - t.pendingExpected) },
     { label:"مجموع استثناءات التحويل − فرق التحويل الكلي",
       value:r2(exceptionSummary(enriched).total - t.variance) },
-    { label:"مجموع هامش بعد الاعلان − (هامش المساهمة − انفاق الاعلان)",
+    { label:"مجموع الهامش بعد الإعلان − (هامش المساهمة − إنفاق الإعلان)",
       value:r2(skuAdReport(enriched,adSpendBySku,adSettings).contributionAfterAds
         - (t.contribution - skuAdReport(enriched,adSpendBySku,adSettings).totalAdSpend)) }
   ];
@@ -673,26 +689,49 @@ function arToEnDigits(v){ return String(v==null?"":v)
   .replace(/٫/g,".").replace(/٬/g,","); }
 function parseNumberLoose(v){
   if (typeof v === "number") return isFinite(v) ? v : NaN;
-  var s = arToEnDigits(v).trim().replace(/,/g,"").replace(/\s+/g,"");
-  if (s === "") return NaN;
-  var n = Number(s); return isFinite(n) ? n : NaN;
+  var t = arToEnDigits(v).trim().replace(/(EGP|جنيه|ج\.م\.?|ج)$/i,"")
+    .replace(/[%٪]\s*$/,"").trim();
+  var neg = /^\(.*\)$/.test(t); t = t.replace(/^\(|\)$/g,"").trim();
+  if (/^\d{1,3}(\.\d{3})+,\d+$/.test(t)) t = t.replace(/\./g,"").replace(",",".");
+  else t = t.replace(/,/g,"");
+  t = t.replace(/\s+/g,"");
+  if (t === "") return NaN;
+  var n = Number(t); if (!isFinite(n)) return NaN;
+  return neg ? -Math.abs(n) : n;
 }
 function validYmd(y,mo,d){
   var dt = new Date(Date.UTC(y,mo-1,d));
   if (dt.getUTCFullYear()!==y || dt.getUTCMonth()!==mo-1 || dt.getUTCDate()!==d) return "";
   return y+"-"+String(mo).padStart(2,"0")+"-"+String(d).padStart(2,"0");
 }
+var AR_MONTHS={"يناير":1,"فبراير":2,"مارس":3,"ابريل":4,"أبريل":4,"مايو":5,"يونيو":6,
+  "يوليو":7,"اغسطس":8,"أغسطس":8,"سبتمبر":9,"اكتوبر":10,"أكتوبر":10,"نوفمبر":11,"ديسمبر":12};
 function parseDateLoose(v){
   if (v==null || String(v).trim()==="") return "";
-  var s = arToEnDigits(v).trim();
-  if (/^\d+(\.\d+)?$/.test(s) && Number(s)>19000 && Number(s)<80000)
-    return new Date(Date.UTC(1899,11,30)+Math.round(Number(s))*86400000).toISOString().slice(0,10);
-  var m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (v instanceof Date && isFinite(v))
+    return validYmd(v.getFullYear(),v.getMonth()+1,v.getDate());
+  var t = arToEnDigits(v).trim();
+  if (/^\d+(\.\d+)?$/.test(t) && Number(t)>2e4 && Number(t)<8e4)
+    return new Date(Date.UTC(1899,11,30)+Math.round(Number(t))*86400000).toISOString().slice(0,10);
+  var m = t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
   if (m) return validYmd(+m[1],+m[2],+m[3]);
-  m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  m = t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
   if (m) return validYmd(+m[3],+m[2],+m[1]);
+  m = t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2})$/);
+  if (m) return validYmd(2000+(+m[3]),+m[2],+m[1]);
+  m = t.match(/^(\d{1,2})\s+(\S+)\s+(\d{4})$/);
+  if (m && AR_MONTHS[m[2]]) return validYmd(+m[3],AR_MONTHS[m[2]],+m[1]);
   return "";
 }
+function fmtDateDMY(v){
+  var iso=parseDateLoose(v); if(!iso) return v==null?"":String(v);
+  var q=iso.split("-"); return q[2]+"/"+q[1]+"/"+q[0];
+}
+function fmtMonthMY(v){
+  var m=String(v||"").match(/^(\d{4})-(\d{2})/); return m?m[2]+"/"+m[1]:String(v||"");
+}
+function excelDate(v){ var iso=parseDateLoose(v); return iso?{__excelDate:iso}:""; }
+var DATE_HINT="اكتب التاريخ يوم/شهر/سنة مثل 29/12/2026";
 function isValidDate(s){ return !!s && parseDateLoose(s)===String(s).trim(); }
 function daysBetween(fromISO,toISO){
   return Math.round((Date.parse(toISO+"T00:00:00Z")-Date.parse(fromISO+"T00:00:00Z"))/86400000);
@@ -794,7 +833,7 @@ function validateOrder(o,orders,selfId,channels,lockedMonths){
         && String(o.id||"").trim())
       errors.push("رقم الطلب مكرر: "+o.id); });
   if (isValidDate(o.date) && isMonthLocked(lockedMonths,o.channel,o.date))
-    errors.push("شهر "+monthKey(o.date)+" مقفل لقناة "+channelById(channels,o.channel).name
+    errors.push("شهر "+fmtMonthMY(monthKey(o.date))+" مقفل لقناة "+channelById(channels,o.channel).name
       +" — فك القفل أولًا إن كان التعديل مقصودًا");
   if (Number(o.unitPrice)===0) warnings.push("سعر الوحدة صفر");
   if ((Number(o.refund)||0)>0 && o.status==="delivered")
@@ -808,31 +847,36 @@ function validateOrder(o,orders,selfId,channels,lockedMonths){
 }
 var HEADER_ALIASES = {
   id:["id","order_id","order id","order","رقم الطلب","الطلب","كود الطلب"],
-  date:["date","order_date","order date","التاريخ","تاريخ الطلب"],
-  channel:["channel","channel_id","sales_channel","القناة","قناة البيع"],
+  date:["date","order_date","order date","التاريخ","تاريخ الطلب","تاريخ البيع","يوم الطلب"],
+  channel:["channel","channel_id","sales_channel","القناة","قناة البيع","اسم القناة","منصة البيع","قناة"],
   sku:["sku","item_sku","SKU","كود الصنف","الصنف"],
   product:["product","product_name","المنتج","اسم المنتج"],
   category:["category","التصنيف"],
-  qty:["qty","quantity","الكمية","عدد"],
-  unitPrice:["unit_price","unitprice","unit price","price","سعر الوحدة","السعر"],
-  unitCost:["unit_cost","unitcost","unit cost","cost","تكلفة الوحدة","التكلفة"],
-  refund:["refund","refunded_amount","المسترد","المرتجع","قيمة المسترد"],
-  shipCharged:["ship_charged","shipcharged","shipping_charged","الشحن المحصل","شحن محصل"],
-  shipCost:["ship_cost","shipcost","shipping_cost","تكلفة الشحن"],
+  qty:["qty","quantity","الكمية","عدد","الكمية المطلوبة","عدد القطع"],
+  unitPrice:["unit_price","unitprice","unit price","price","سعر الوحدة","السعر","سعر بيع الوحدة","سعر المنتج"],
+  unitCost:["unit_cost","unitcost","unit cost","cost","تكلفة الوحدة","التكلفة","تكلفة شراء الوحدة","سعر التكلفة"],
+  refund:["refund","refunded_amount","المسترد","المرتجع","قيمة المسترد","مسترد","قيمة المرتجع","مبلغ الاسترداد","refund amount","المبلغ المسترد","قيمة المسترد أو المرتجع"],
+  shipCharged:["ship_charged","shipcharged","shipping_charged","الشحن المحصل","شحن محصل","الشحن المحصل من العميل","الشحن المحصل من العميل","مصاريف شحن محصلة"],
+  shipCost:["ship_cost","shipcost","shipping_cost","تكلفة الشحن","تكلفة شحن","مصاريف الشحن","shipping cost"],
   status:["status","order_status","الحالة","حالة الطلب"],
-  received:["received","payout_received","payout","التحويل المستلم","المستلم","تحويل مستلم"],
-  returnStatus:["return_status","returnstatus","حالة المرتجع"],
+  received:["received","payout_received","payout","التحويل المستلم","المستلم","تحويل مستلم","مستلم","المبلغ المستلم","قيمة التحويل المستلم","payout received"],
+  returnStatus:["return_status","returnstatus","حالة المرتجع","حالة المرتجع / الاسترداد","حالة الاسترداد"],
   exceptionReason:["exception_reason","exceptionreason","سبب الاستثناء","سبب استثناء التحويل"],
-  note:["note","notes","ملاحظة","ملاحظات"]
+  note:["note","notes","ملاحظة","ملاحظات","ملاحظة المرتجع","ملاحظة الاستثناء"]
 };
+function normHeaderText(x){
+  return arToEnDigits(x).trim().toLowerCase()
+    .replace(/[\u064b-\u0652\u0640]/g,"")
+    .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+    .replace(/[()\[\]{}:؛،,._\-\/\\|]+/g," ").replace(/\s+/g," ").trim();
+}
 function headerIndexMap(row){
-  var norm=(row||[]).map(function(x){
-    return arToEnDigits(x).trim().toLowerCase().replace(/\s+/g," "); });
+  var norm=(row||[]).map(normHeaderText);
   var idx={};
   Object.keys(HEADER_ALIASES).forEach(function(k){
+    var aliases=HEADER_ALIASES[k].map(normHeaderText);
     for (var i=0;i<norm.length;i++)
-      if (HEADER_ALIASES[k].map(function(a){ return a.toLowerCase(); }).indexOf(norm[i])>=0){
-        idx[k]=i; break; } });
+      if (aliases.indexOf(norm[i])>=0){ idx[k]=i; break; } });
   return idx;
 }
 function findHeader(rows,required){
@@ -915,7 +959,7 @@ function rowsToOrders(rows,channels,lockedMonths){
     var errs=[];
     if (get("channel") && !channelFromText(get("channel"),channels))
       errs.push("قناة غير معروفة: "+get("channel"));
-    if (get("date") && !o.date) errs.push("التاريخ غير صالح");
+    if (get("date") && !o.date) errs.push("تاريخ الطلب غير صالح: "+DATE_HINT);
     if (!get("date")) errs.push("التاريخ مطلوب");
     if (get("status") && !o.status) errs.push("حالة طلب غير معروفة: "+get("status"));
     if (o.returnStatus==="__bad__") errs.push("حالة مرتجع غير معروفة: "+get("returnStatus"));
@@ -936,18 +980,22 @@ function importSheets(sheetsRows,channels,lockedMonths){
     if (res){ orders=res.orders; errors=errors.concat(res.errors);
       warnings=warnings.concat(res.warnings); }
   });
-  if (!orders) errors.push("لم يتم العثور على عناوين طلبات صالحة (SKU وسعر الوحدة على الأقل — عربي أو إنجليزي).");
+  if (!orders) errors.push("لم نتعرف على عناوين الأعمدة في الملف. تأكد أن الصف الأول فيه عناوين واضحة بالعربية أو الإنجليزية، وفيها على الأقل: رقم الطلب، والتاريخ، وقناة البيع، وSKU، والكمية، وسعر الوحدة.");
   return { orders:orders, errors:errors, warnings:warnings };
 }
 function parseCsvRows(text){
+  var src=String(text).replace(/^\uFEFF/,"");
+  var firstLine=src.split(/\r?\n/)[0]||"";
+  var delim=",",best=-1;
+  [",",";","\t"].forEach(function(d){
+    var n=firstLine.split(d).length-1; if(n>best){best=n;delim=d;} });
   var rows=[], row=[], cell="", quoted=false;
-  var s=String(text).replace(/^\uFEFF/,"");
-  for (var i=0;i<s.length;i++){ var ch=s[i];
-    if (quoted){ if (ch==='"'){ if (s[i+1]==='"'){ cell+='"'; i++; } else quoted=false; }
+  for (var i=0;i<src.length;i++){ var ch=src[i];
+    if (quoted){ if (ch==='"'){ if (src[i+1]==='"'){ cell+='"'; i++; } else quoted=false; }
       else cell+=ch; }
-    else if (ch==='"') quoted=true;
-    else if (ch===","){ row.push(cell); cell=""; }
-    else if (ch==="\n" || ch==="\r"){ if (ch==="\r" && s[i+1]==="\n") i++;
+    else if (ch==='"'&&cell==="") quoted=true;
+    else if (ch===delim){ row.push(cell); cell=""; }
+    else if (ch==="\n" || ch==="\r"){ if (ch==="\r" && src[i+1]==="\n") i++;
       row.push(cell); cell="";
       if (row.some(function(v){ return v.trim()!==""; })) rows.push(row); row=[]; }
     else cell+=ch; }
@@ -964,7 +1012,8 @@ var CSV_HEAD=["id","date","channel","sku","product","category","qty","unitPrice"
   "returnStatus","exceptionReason","note"];
 function ordersToCsv(orders){
   return [CSV_HEAD.join(",")].concat((orders||[]).map(function(o){
-    return CSV_HEAD.map(function(h){ return csvCell(o[h]); }).join(",");
+    return CSV_HEAD.map(function(h){
+      return csvCell(h==="date" ? fmtDateDMY(o[h]) : o[h]); }).join(",");
   })).join("\n");
 }
 function makeBackup(state){
@@ -979,7 +1028,7 @@ function validateBackup(data){
   if (data.app!=="ecommerce-seller-finance")
     return { ok:false, errors:["هذا الملف ليس نسخة احتياطية من SellerLedger."] };
   if (!Array.isArray(data.channels) || !Array.isArray(data.orders))
-    return { ok:false, errors:["النسخة لا تحتوي القنوات والطلبات."] };
+    return { ok:false, errors:["النسخة الاحتياطية لا تحتوي قنوات البيع والطلبات."] };
   var errors=[], channels=[], orders=[];
   data.channels.forEach(function(raw,i){
     var c={ id:String(raw.id||"").trim(), name:String(raw.name||raw.id||"").trim(),
@@ -992,7 +1041,7 @@ function validateBackup(data){
       errors.push("قناة "+(i+1)+": النسب يجب أن تكون بين 0 و1");
     else channels.push(c);
   });
-  if (!channels.length && !errors.length) errors.push("لا قنوات في النسخة.");
+  if (!channels.length && !errors.length) errors.push("لا توجد قنوات بيع في النسخة الاحتياطية.");
   data.orders.forEach(function(raw,i){
     var o={ id:String(raw.id||"").trim(), date:parseDateLoose(raw.date),
       channel:String(raw.channel||""), sku:String(raw.sku||"").trim(),
@@ -1012,18 +1061,18 @@ function validateBackup(data){
   var locked=[];
   (Array.isArray(data.lockedMonths)?data.lockedMonths:[]).forEach(function(k){
     if (/^[^|]+\|\d{4}-\d{2}$/.test(String(k))) locked.push(String(k));
-    else errors.push("قفل شهر غير صالح: "+k);
+    else errors.push("قفل الشهر غير صالح: "+k);
   });
   var adSpend={};
   if(data.adSpend&&typeof data.adSpend==="object"&&!Array.isArray(data.adSpend)){
     Object.keys(data.adSpend).forEach(function(k){ var v=Number(data.adSpend[k]);
-      if(!String(k).trim()||!isFinite(v)||v<0) errors.push("انفاق اعلان غير صالح: "+k);
+      if(!String(k).trim()||!isFinite(v)||v<0) errors.push("إنفاق الإعلان غير صالح: "+k);
       else adSpend[String(k).trim()]=r2(v); }); }
-  else if(data.adSpend!==undefined) errors.push("انفاق الاعلان في النسخة غير صالح.");
+  else if(data.adSpend!==undefined) errors.push("إنفاق الإعلان في النسخة الاحتياطية غير صالح.");
   var adSettings=normalizeAdSettings(data.adSettings);
   if(data.adSettings&&(Number(data.adSettings.targetProfitPct)<0||Number(data.adSettings.targetProfitPct)>90
       ||Number(data.adSettings.safetyPct)<0||Number(data.adSettings.safetyPct)>200))
-    errors.push("هدف الاعلان او هامش الامان خارج الحد.");
+    errors.push("الربح المستهدف أو هامش الأمان خارج الحد المسموح.");
   return { ok:errors.length===0, errors:errors, channels:channels, orders:orders,
     lockedMonths:locked, adSpend:adSpend, adSettings:adSettings,
     mode:data.mode==="sample"?"sample":"real" };
@@ -1037,21 +1086,22 @@ function buildExcelXml(state,asOfISO){
   var rets=returnsList(enriched);
   var sheets=[
     { name:"ملخص", headers:["المؤشر","القيمة"], rows:[
-      ["حتى تاريخ",asOfISO],["عدد الطلبات",t.orders],
+      ["حتى تاريخ",excelDate(asOfISO)],["عدد الطلبات",t.orders],
       ["إجمالي المبيعات",t.gross],["المسترد / المرتجع",t.refund],
-      ["صافي المبيعات",t.net],["شحن محصل",t.shipCharged],
+      ["صافي المبيعات",t.net],["الشحن المحصل من العميل",t.shipCharged],
       ["تكلفة الشحن",t.shipCost],["عمولات القنوات",t.commission],
       ["رسوم بوابات الدفع",t.gateway],["التحويل المتوقع",t.expected],
       ["التحويل المستلم",t.received],["فرق التحويل",t.variance],
-      ["بانتظار التحويل",t.pendingExpected],["تكلفة البضاعة COGS",t.cogs],
-      ["هامش المساهمة",t.contribution],["هامش %",r2(t.marginPct)],
-      ["استثناءات تحويل",exc.count],["استثناءات غير مصنفة",exc.unexplained],
-      ["شهور مقفلة",(state.lockedMonths||[]).join("، ")]] },
+      ["بانتظار التحويل",t.pendingExpected],["تكلفة البضاعة المباعة",t.cogs],
+      ["هامش المساهمة",t.contribution],["نسبة هامش المساهمة %",r2(t.marginPct)],
+      ["عدد استثناءات التحويل",exc.count],["استثناءات غير مصنفة",exc.unexplained],
+      ["شهور مقفلة",(state.lockedMonths||[]).map(function(k){
+        var q=String(k).split("|"); return q[0]+" "+fmtMonthMY(q[1]); }).join("، ")]] },
     { name:"الطلبات", headers:["رقم الطلب","التاريخ","القناة","SKU","المنتج","التصنيف",
-      "الكمية","سعر الوحدة","تكلفة الوحدة","إجمالي","مسترد","صافي","عمولة","بوابة",
-      "شحن محصل","تكلفة شحن","متوقع","مستلم","الفرق","حالة الطلب","حالة التحويل",
+      "الكمية","سعر الوحدة","تكلفة الوحدة","إجمالي الطلب","المبلغ المسترد","صافي المبيعات","عمولة القناة","رسوم بوابة الدفع",
+      "الشحن المحصل","تكلفة الشحن","التحويل المتوقع","التحويل المستلم","الفرق","حالة الطلب","حالة التحويل",
       "حالة المرتجع","سبب الاستثناء","ملاحظة"],
-      rows:enriched.map(function(o){ return [o.id,o.date,o.channelName,o.sku,o.product,
+      rows:enriched.map(function(o){ return [o.id,excelDate(o.date),o.channelName,o.sku,o.product,
         o.category,o.qty,o.unitPrice,o.unitCost,o.gross,o.refund,o.net,o.commission,
         o.gateway,o.shipCharged,o.shipCost,o.expected,
         o.received===null?"":o.received,o.variance===null?"":o.variance,
@@ -1059,14 +1109,14 @@ function buildExcelXml(state,asOfISO){
         RETURN_STATUSES[returnStatusOf(o)],
         o.variance!==null && Math.abs(o.variance)>0.01
           ? EXCEPTION_REASONS[reasonOf(o)] : "", o.note||""]; }) },
-    { name:"مطابقة القنوات", headers:["القناة","طلبات","صافي مبيعات","عمولات وبوابات",
-      "متوقع كلي","مستلم","فرق التحويل","بانتظار التحويل"],
+    { name:"مطابقة القنوات", headers:["القناة","عدد الطلبات","صافي المبيعات","العمولات والرسوم",
+      "إجمالي التحويل المتوقع","التحويل المستلم","فرق التحويل","بانتظار التحويل"],
       rows:Object.keys(st.byChannel).map(function(k){ var c=st.byChannel[k];
         return [c.name,c.orders,c.net,c.fees,c.expected,c.received,c.variance,
           c.pendingExpected]; }) },
-    { name:"استثناءات التحويل", headers:["رقم الطلب","التاريخ","القناة","SKU","متوقع",
-      "مستلم","الفرق","سبب الاستثناء","ملاحظة"],
-      rows:exc.list.map(function(o){ return [o.id,o.date,o.channelName,o.sku,
+    { name:"استثناءات التحويل", headers:["رقم الطلب","التاريخ","القناة","SKU","التحويل المتوقع",
+      "التحويل المستلم","الفرق","سبب الاستثناء","ملاحظة"],
+      rows:exc.list.map(function(o){ return [o.id,excelDate(o.date),o.channelName,o.sku,
         o.expected,o.received,o.variance,o.reasonLabel,o.note||""]; }) },
     { name:"أعمار مستحقات القنوات",
       headers:["القناة"].concat(AGING_BUCKETS).concat(["الإجمالي","طلبات بانتظار التحويل"]),
@@ -1075,21 +1125,21 @@ function buildExcelXml(state,asOfISO){
         .concat([r.total,r.count]); })
         .concat([["الإجمالي"].concat(AGING_BUCKETS.map(function(b){
           return aging.totals[b]; })).concat([aging.grand,aging.count])]) },
-    { name:"المرتجعات", headers:["رقم الطلب","التاريخ","القناة","SKU","إجمالي","مسترد",
+    { name:"المرتجعات", headers:["رقم الطلب","التاريخ","القناة","SKU","إجمالي الطلب","المبلغ المسترد",
       "حالة الطلب","حالة المرتجع","ملاحظة"],
-      rows:rets.map(function(o){ return [o.id,o.date,o.channelName,o.sku,o.gross,
+      rows:rets.map(function(o){ return [o.id,excelDate(o.date),o.channelName,o.sku,o.gross,
         o.refund,STATUS_LABELS[o.status]||o.status,o.returnStatusLabel,o.note||""]; }) },
-    { name:"درجة هامش واعلان", headers:["SKU","المنتج","درجة","حكم الدرجة","هامش %","مرتجع %",
-      "انفاق اعلان","هامش قبل اعلان","هامش بعد اعلان","تعادل ROAS","هدف ROAS","امان ROAS",
-      "فعلي ROAS","اقصى CPA طلب","حكم الاعلان","اجراء"],
+    { name:"درجة الصنف والإعلان", headers:["SKU","المنتج","الدرجة","معنى الدرجة","الهامش %","المرتجعات %",
+      "إنفاق الإعلان","الهامش قبل الإعلان","الهامش بعد الإعلان","نقطة تعادل ROAS","هدف ROAS","أمان ROAS",
+      "ROAS الفعلي","أقصى CPA للطلب","حكم الإعلان","الإجراء المقترح"],
       rows:skuAdReport(enriched,state.adSpend,state.adSettings).rows.map(function(r){
         return [r.sku,r.product,r.grade,r.gradeLabel,r.marginPct,r.refundRatePct,r.adSpend,
-          r.contribution,r.contributionAfterAds,r.breakEvenRoas===null?"لا هامش":r.breakEvenRoas,
-          r.targetRoas===null?"غير ممكن بالهدف":r.targetRoas,
-          r.safetyRoas===null?"":r.safetyRoas,r.actualRoas===null?"لم يدخل":r.actualRoas,
+          r.contribution,r.contributionAfterAds,r.breakEvenRoas===null?"لا يوجد هامش":r.breakEvenRoas,
+          r.targetRoas===null?"لا يمكن تحقيق الهدف":r.targetRoas,
+          r.safetyRoas===null?"":r.safetyRoas,r.actualRoas===null?"لم يتم إدخاله":r.actualRoas,
           r.maxCpa===null?"":r.maxCpa,r.verdictLabel,r.action]; }) },
-    { name:"هامش SKU", headers:["SKU","المنتج","التصنيف","طلبات","صافي","COGS","رسوم",
-      "صافي شحن","هامش مساهمة","هامش %","معدل مرتجع %"],
+    { name:"هامش SKU", headers:["SKU","المنتج","التصنيف","عدد الطلبات","صافي المبيعات","تكلفة البضاعة المباعة","الرسوم",
+      "صافي تكلفة الشحن","هامش المساهمة","الهامش %","معدل المرتجعات %"],
       rows:Object.keys(st.bySku).sort().map(function(k){ var s=st.bySku[k];
         return [s.sku,s.product,s.category,s.orders,s.net,s.cogs,s.fees,
           s.netShipping,s.contribution,r2(s.marginPct),r2(s.refundRatePct)]; }) }
@@ -1105,22 +1155,25 @@ function buildExcelXml(state,asOfISO){
     +'<Interior ss:Color="#FF7A59" ss:Pattern="Solid"/>'
     +'<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/></Style>'
     +'<Style ss:ID="num"><NumberFormat ss:Format="#,##0.00"/></Style>'
+    +'<Style ss:ID="date"><NumberFormat ss:Format="dd/mm/yyyy"/></Style>'
     +'<Style ss:ID="band"><Interior ss:Color="#F3EFFF" ss:Pattern="Solid"/></Style>'
     +'</Styles>';
   sheets.forEach(function(sh){
     out+='<Worksheet ss:Name="'+xmlEsc(sh.name)+'"><Table>';
     sh.headers.forEach(function(hd,ci){
       var w=Math.max(String(hd).length,13);
-      sh.rows.forEach(function(r){
-        w=Math.max(w,Math.min(String(r[ci]==null?"":r[ci]).length,40)); });
+      sh.rows.forEach(function(r){ var v=r[ci];
+        w=Math.max(w,Math.min(v&&v.__excelDate?11:String(v==null?"":v).length,40)); });
       out+='<Column ss:Width="'+(w*7.5)+'"/>'; });
     out+='<Row ss:Height="26"><Cell ss:MergeAcross="'+(sh.headers.length-1)
       +'" ss:StyleID="title"><Data ss:Type="String">'
-      +xmlEsc("SellerLedger — "+sh.name+" — حتى "+asOfISO)+'</Data></Cell></Row>';
+      +xmlEsc("SellerLedger — "+sh.name+" — حتى "+fmtDateDMY(asOfISO))+'</Data></Cell></Row>';
     out+='<Row>'+sh.headers.map(function(hd){
       return '<Cell ss:StyleID="head"><Data ss:Type="String">'+xmlEsc(hd)
         +'</Data></Cell>'; }).join("")+'</Row>';
     sh.rows.forEach(function(r,ri){ out+='<Row>'+r.map(function(v){
+      if(v&&v.__excelDate)
+        return '<Cell ss:StyleID="date"><Data ss:Type="DateTime">'+v.__excelDate+'T00:00:00.000</Data></Cell>';
       return typeof v==="number"
         ? '<Cell ss:StyleID="num"><Data ss:Type="Number">'+v+'</Data></Cell>'
         : '<Cell'+(ri%2?' ss:StyleID="band"':"")
@@ -1237,50 +1290,50 @@ function render(){
   var f = filters();
   var enriched = filterOrders(state.orders, f, state.channels);
   $("modeBar").textContent = state.mode==="sample"
-    ? "وضع التجربة: بيانات SAMPLE معلنة — امسحها قبل إدخال بياناتك الفعلية"
+    ? "أنت في وضع التجربة: هذه بيانات SAMPLE تجريبية. امسحها قبل إدخال بياناتك الحقيقية."
     : (state.orders.length
-      ? "بياناتك محفوظة في هذا المتصفح فقط — نزل نسخة JSON بانتظام"
-      : "بداية فارغة: أدخل طلبك الأول أو استورد Excel/CSV أو جرب SAMPLE");
+      ? "بياناتك محفوظة في هذا المتصفح فقط. نزل نسخة احتياطية JSON بانتظام."
+      : "التطبيق فارغ الآن: أدخل طلبك الأول، أو استورد ملف Excel أو CSV، أو جرب بيانات SAMPLE.");
   var st = computeState(enriched), t = st.total;
   $("filterInfo").textContent = "يعرض " + enriched.length + " من " + state.orders.length + " طلب.";
   $("kpis").innerHTML =
-    kpi("إجمالي المبيعات Gross", fmt(t.gross)+" ج", t.orders+" طلب") +
+    kpi("إجمالي المبيعات", fmt(t.gross)+" ج", t.orders+" طلب") +
     kpi("المسترد / المرتجع", fmt(t.refund)+" ج", "المعدل "+pct(t.refundRatePct), t.refundRatePct>15?"warn":"") +
-    kpi("صافي المبيعات Net", fmt(t.net)+" ج", "إجمالي − مسترد") +
-    kpi("شحن محصل / تكلفة شحن", fmt(t.shipCharged)+" / "+fmt(t.shipCost), "صافي الشحن "+fmt(t.netShipping)+" ج") +
-    kpi("عمولات + بوابات دفع", fmt(t.fees)+" ج", "عمولة "+fmt(t.commission)+" · بوابة "+fmt(t.gateway)) +
-    kpi("التحويل المتوقع Payout", fmt(t.expected)+" ج", "بانتظار التحويل "+fmt(t.pendingExpected)+" ج") +
-    kpi("التحويل المستلم", fmt(t.received)+" ج", "من متوقع مستلم "+fmt(t.expectedReceived)+" ج") +
-    kpi("فرق التحويل Variance", fmt(t.variance)+" ج", t.variance<-0.01?"عجز يحتاج مراجعة":"مستلم − متوقع", t.variance<-0.01?"neg":(t.variance>0.01?"warn":"good")) +
-    kpi("تكلفة البضاعة COGS", fmt(t.cogs)+" ج", "المرتجع لا تكلفة له (عاد للمخزون)") +
+    kpi("صافي المبيعات", fmt(t.net)+" ج", "إجمالي المبيعات − المبلغ المسترد") +
+    kpi("الشحن المحصل / تكلفة الشحن", fmt(t.shipCharged)+" / "+fmt(t.shipCost), "صافي تكلفة الشحن "+fmt(t.netShipping)+" ج") +
+    kpi("عمولات القنوات + رسوم بوابات الدفع", fmt(t.fees)+" ج", "عمولة "+fmt(t.commission)+" · رسوم بوابة "+fmt(t.gateway)) +
+    kpi("التحويل المتوقع", fmt(t.expected)+" ج", "بانتظار التحويل "+fmt(t.pendingExpected)+" ج") +
+    kpi("التحويل المستلم", fmt(t.received)+" ج", "من التحويل المتوقع للطلبات المستلمة "+fmt(t.expectedReceived)+" ج") +
+    kpi("فرق التحويل", fmt(t.variance)+" ج", t.variance<-0.01?"عجز يحتاج مراجعة":"المستلم − المتوقع", t.variance<-0.01?"neg":(t.variance>0.01?"warn":"good")) +
+    kpi("تكلفة البضاعة المباعة", fmt(t.cogs)+" ج", "لا تحسب تكلفة للمرتجع لأنه عاد إلى المخزون") +
     kpi("هامش المساهمة", fmt(t.contribution)+" ج", pct(t.marginPct)+" من صافي المبيعات", t.contribution<0?"neg":"good") +
     (function(){ var ex=exceptionSummary(enriched);
-      return kpi("استثناءات تحويل", String(ex.count),
+      return kpi("استثناءات التحويل", String(ex.count),
         ex.unexplained+" غير مصنف يحتاج مراجعة", ex.unexplained?"warn":"good"); })() +
     (function(){ var ag=channelAging(enriched, f.asOf);
       var old=r2((ag.totals[AGING_BUCKETS[3]]||0)+(ag.totals[AGING_BUCKETS[4]]||0));
-      return kpi("مستحقات قنوات +31 يوم", fmt(old)+" ج",
-        "من بانتظار تحويل "+fmt(ag.grand)+" ج حتى "+f.asOf, old>0?"warn":"good"); })();
+      return kpi("مستحقات قنوات تنتظر أكثر من 30 يوما", fmt(old)+" ج",
+        "من بانتظار تحويل "+fmt(ag.grand)+" ج حتى "+fmtDateDMY(f.asOf), old>0?"warn":"good"); })();
 
   (function(){
     var ex=exceptionSummary(enriched);
     if (ex.unexplained) st.alerts.push({level:"amber",
-      text:ex.unexplained+" استثناء تحويل غير مصنف — صنف سببه من قائمة الاستثناءات."});
+      text:ex.unexplained+" استثناء تحويل غير مصنف. اختر سبب كل فرق من قائمة الاستثناءات."});
     var ag=channelAging(enriched, f.asOf);
     var old=r2((ag.totals[AGING_BUCKETS[3]]||0)+(ag.totals[AGING_BUCKETS[4]]||0));
     if (old>0) st.alerts.push({level:"amber",
-      text:"مستحقات قنوات أقدم من 30 يوم بقيمة "+fmt(old)+" ج — تابعها مع القناة."});
+      text:"مستحقات قنوات تنتظر أكثر من 30 يوما بقيمة "+fmt(old)+" ج — تابعها مع القناة."});
     skuAdReport(enriched,state.adSpend,state.adSettings).rows.forEach(function(r){
       if(r.verdict==="below") st.alerts.push({level:"bad",
-        text:"اعلان "+r.sku+" تحت التعادل: فعلي "+r.actualRoas.toFixed(2)+"x وتعادل "+r.breakEvenRoas.toFixed(2)+"x — اوقف التوسع او حسن الهامش."}); });
+        text:"إعلان الصنف "+r.sku+" تحت نقطة التعادل: ROAS الفعلي "+r.actualRoas.toFixed(2)+" ونقطة التعادل "+r.breakEvenRoas.toFixed(2)+" — أوقف زيادة الإعلان أو حسن الهامش."}); });
     var openRets=returnsList(enriched).filter(function(o){
       return o.returnStatus==="pending"||o.returnStatus==="refund_pending"; });
     if (openRets.length) st.alerts.push({level:"amber",
-      text:openRets.length+" مرتجع/استرداد ما زال مفتوحًا بانتظار الاستلام أو التنفيذ."});
+      text:openRets.length+" مرتجع أو استرداد ما زال مفتوحا بانتظار الاستلام أو التنفيذ."});
   })();
   $("alerts").innerHTML = st.alerts.length
     ? st.alerts.map(function(a){ return '<div class="alert '+(a.level==="amber"?"amber":"")+'">'+esc(a.text)+"</div>"; }).join("")
-    : '<div class="alert ok">لا تنبيهات ضمن الفلاتر الحالية: لا هامش سالب، لا عجز تحويل، ومعدلات المرتجع ضمن الحد.</div>';
+    : '<div class="alert ok">لا توجد تنبيهات ضمن عوامل التصفية الحالية: لا هامش سالب، ولا عجز في التحويل، ومعدلات المرتجعات ضمن الحد.</div>';
 
   var chRows = Object.keys(st.byChannel).map(function(k){ var c=st.byChannel[k];
     return { label:c.name.replace(" SAMPLE",""), value:c.net, display:fmt(c.net) }; });
@@ -1303,8 +1356,8 @@ function render(){
   $("chartVariance").innerHTML = bars(varRows) +
     '<svg class="chart" viewBox="0 0 300 8" role="img" aria-label="خط الصفر"><rect x="0" y="3" width="300" height="2" fill="#ffb454"/></svg>';
 
-  var pHead = "<tr><th>القناة</th><th class='num'>طلبات</th><th class='num'>صافي مبيعات</th><th class='num'>عمولات وبوابات</th>"+
-    "<th class='num'>متوقع كلي</th><th class='num'>مستلم</th><th class='num'>فرق التحويل</th><th class='num'>بانتظار التحويل</th><th>الحالة</th></tr>";
+  var pHead = "<tr><th>القناة</th><th class='num'>عدد الطلبات</th><th class='num'>صافي المبيعات</th><th class='num'>العمولات والرسوم</th>"+
+    "<th class='num'>إجمالي التحويل المتوقع</th><th class='num'>التحويل المستلم</th><th class='num'>فرق التحويل</th><th class='num'>بانتظار التحويل</th><th>الحالة</th></tr>";
   var pRows = Object.keys(st.byChannel).map(function(k){ var c=st.byChannel[k];
     var flag = c.variance<-0.01 ? '<span class="pill bad">عجز</span>'
       : c.variance>0.01 ? '<span class="pill info">زيادة</span>' : '<span class="pill ok">مطابق</span>';
@@ -1318,8 +1371,8 @@ function render(){
     "</th><th class='num'>"+fmt(t.expected)+"</th><th class='num'>"+fmt(t.received)+"</th><th class='num'>"+fmt(t.variance)+
     "</th><th class='num'>"+fmt(t.pendingExpected)+"</th><th></th></tr>";
 
-  var sHead = "<tr><th>SKU</th><th>المنتج</th><th>التصنيف</th><th class='num'>طلبات</th><th class='num'>صافي</th>"+
-    "<th class='num'>COGS</th><th class='num'>رسوم</th><th class='num'>صافي شحن</th><th class='num'>هامش مساهمة</th><th class='num'>هامش %</th><th class='num'>معدل مرتجع %</th></tr>";
+  var sHead = "<tr><th>SKU</th><th>المنتج</th><th>التصنيف</th><th class='num'>عدد الطلبات</th><th class='num'>صافي المبيعات</th>"+
+    "<th class='num'>تكلفة البضاعة المباعة</th><th class='num'>الرسوم</th><th class='num'>صافي تكلفة الشحن</th><th class='num'>هامش المساهمة</th><th class='num'>الهامش %</th><th class='num'>معدل المرتجعات %</th></tr>";
   var sRows = Object.keys(st.bySku).sort().map(function(k){ var s=st.bySku[k];
     return "<tr><td>"+esc(s.sku)+"</td><td>"+esc(s.product)+"</td><td>"+esc(s.category)+"</td><td class='num'>"+s.orders+
       "</td><td class='num'>"+fmt(s.net)+"</td><td class='num'>"+fmt(s.cogs)+"</td><td class='num'>"+fmt(s.fees)+
@@ -1328,24 +1381,24 @@ function render(){
   }).join("");
   $("skuTable").innerHTML = sHead + (sRows || '<tr><td colspan="11">لا بيانات.</td></tr>');
   var adRep=skuAdReport(enriched,state.adSpend,state.adSettings);
-  var adHead="<tr><th>SKU</th><th>درجة</th><th class='num'>هامش %</th><th class='num'>انفاق اعلان</th>"+
-    "<th class='num'>بعد الاعلان</th><th class='num'>تعادل ROAS</th><th class='num'>هدف ROAS</th>"+
-    "<th class='num'>امان ROAS</th><th class='num'>فعلي ROAS</th><th class='num'>اقصى CPA</th><th>الحكم</th><th>الاجراء</th></tr>";
+  var adHead="<tr><th>SKU</th><th>الدرجة</th><th class='num'>الهامش %</th><th class='num'>إنفاق الإعلان</th>"+
+    "<th class='num'>الهامش بعد الإعلان</th><th class='num'>نقطة تعادل ROAS</th><th class='num'>هدف ROAS</th>"+
+    "<th class='num'>أمان ROAS</th><th class='num'>ROAS الفعلي</th><th class='num'>أقصى CPA للطلب</th><th>حكم الإعلان</th><th>الإجراء المقترح</th></tr>";
   var adRows=adRep.rows.map(function(r){
     return "<tr><td>"+esc(r.sku)+"</td><td><strong>"+esc(r.grade)+"</strong> "+esc(r.gradeLabel)+
       "</td><td class='num'>"+pct(r.marginPct)+"</td><td class='num'>"+fmt(r.adSpend)+
       "</td><td class='num "+(r.contributionAfterAds<0?"neg":"good")+"'>"+fmt(r.contributionAfterAds)+
-      "</td><td class='num'>"+(r.breakEvenRoas===null?"لا هامش":r.breakEvenRoas.toFixed(2)+"x")+
+      "</td><td class='num'>"+(r.breakEvenRoas===null?"لا يوجد هامش":r.breakEvenRoas.toFixed(2)+"x")+
       "</td><td class='num'>"+(r.targetRoas===null?"غير ممكن":r.targetRoas.toFixed(2)+"x")+
       "</td><td class='num'>"+(r.safetyRoas===null?"—":r.safetyRoas.toFixed(2)+"x")+
-      "</td><td class='num'>"+(r.actualRoas===null?"لم يدخل":r.actualRoas.toFixed(2)+"x")+
+      "</td><td class='num'>"+(r.actualRoas===null?"لم يتم إدخاله":r.actualRoas.toFixed(2)+"x")+
       "</td><td class='num'>"+(r.maxCpa===null?"—":fmt(r.maxCpa))+
       "</td><td>"+esc(r.verdictLabel)+"</td><td>"+esc(r.action)+"</td></tr>"; }).join("");
   $("adTable").innerHTML=adHead+(adRows||'<tr><td colspan="12">لا بيانات.</td></tr>');
 
   var exc = exceptionSummary(enriched);
   var eHead = "<tr><th>الطلب</th><th>التاريخ</th><th>القناة</th><th>SKU</th>"+
-    "<th class='num'>متوقع</th><th class='num'>مستلم</th><th class='num'>الفرق</th>"+
+    "<th class='num'>التحويل المتوقع</th><th class='num'>التحويل المستلم</th><th class='num'>الفرق</th>"+
     "<th>سبب الاستثناء</th><th>ملاحظة</th></tr>";
   var eRows = exc.list.map(function(o){
     var locked = isMonthLocked(state.lockedMonths,o.channel,o.date);
@@ -1353,7 +1406,7 @@ function render(){
       var val = k==="unexplained" ? "" : k;
       return '<option value="'+val+'"'+(o.reason===k?" selected":"")+">"
         +esc(EXCEPTION_REASONS[k])+"</option>"; }).join("");
-    return "<tr><td>"+esc(o.id)+"</td><td>"+esc(o.date)+"</td><td>"+esc(o.channelName)+
+    return "<tr><td>"+esc(o.id)+"</td><td>"+esc(fmtDateDMY(o.date))+"</td><td>"+esc(o.channelName)+
       "</td><td>"+esc(o.sku)+"</td><td class='num'>"+fmt(o.expected)+
       "</td><td class='num'>"+fmt(o.received)+
       "</td><td class='num "+(o.variance<0?"neg":"warn")+"'>"+fmt(o.variance)+
@@ -1374,7 +1427,7 @@ function render(){
       var o=state.orders.filter(function(x){ return x.id===sel.dataset.reason; })[0];
       if (!o) return;
       if (isMonthLocked(state.lockedMonths,o.channel,o.date)){
-        ioMsg("شهر "+monthKey(o.date)+" مقفل لهذه القناة — فك القفل أولًا.",true);
+        ioMsg("شهر "+fmtMonthMY(monthKey(o.date))+" مقفل لهذه القناة — فك القفل أولًا.",true);
         render(); return; }
       o.exceptionReason=sel.value; markReal(); persist(); render();
       ioMsg("تم تصنيف استثناء "+o.id+": "
@@ -1385,7 +1438,7 @@ function render(){
   var aging = channelAging(enriched, f.asOf);
   var aHead = "<tr><th>القناة</th>"
     + AGING_BUCKETS.map(function(b){ return "<th class='num'>"+esc(b)+"</th>"; }).join("")
-    + "<th class='num'>الإجمالي</th><th class='num'>طلبات</th></tr>";
+    + "<th class='num'>الإجمالي</th><th class='num'>عدد الطلبات</th></tr>";
   var aRows = aging.rows.map(function(r){
     return "<tr><td>"+esc(r.name)+"</td>"
       + AGING_BUCKETS.map(function(b){
@@ -1399,18 +1452,18 @@ function render(){
     + AGING_BUCKETS.map(function(b){
         return "<th class='num'>"+fmt(aging.totals[b])+"</th>"; }).join("")
     + "<th class='num'>"+fmt(aging.grand)+"</th><th class='num'>"+aging.count+"</th></tr>";
-  $("agingInfo").textContent = "حتى "+f.asOf+" · القيمة هي التحويل المتوقع للطلبات التي لم يصل تحويلها بعد، والعمر من تاريخ الطلب.";
+  $("agingInfo").textContent = "حتى "+fmtDateDMY(f.asOf)+" · القيمة هي التحويل المتوقع للطلبات التي لم يصل تحويلها بعد، والعمر من تاريخ الطلب.";
 
   var rets = returnsList(enriched);
   var rHead = "<tr><th>الطلب</th><th>التاريخ</th><th>القناة</th><th>SKU</th>"+
-    "<th class='num'>إجمالي</th><th class='num'>مسترد</th><th>حالة الطلب</th>"+
+    "<th class='num'>إجمالي الطلب</th><th class='num'>المبلغ المسترد</th><th>حالة الطلب</th>"+
     "<th>حالة المرتجع / الاسترداد</th><th>ملاحظة</th></tr>";
   var rRows = rets.map(function(o){
     var locked = isMonthLocked(state.lockedMonths,o.channel,o.date);
     var opts = Object.keys(RETURN_STATUSES).map(function(k){
       return '<option value="'+k+'"'+(o.returnStatus===k?" selected":"")+">"
         +esc(RETURN_STATUSES[k])+"</option>"; }).join("");
-    return "<tr><td>"+esc(o.id)+"</td><td>"+esc(o.date)+"</td><td>"+esc(o.channelName)+
+    return "<tr><td>"+esc(o.id)+"</td><td>"+esc(fmtDateDMY(o.date))+"</td><td>"+esc(o.channelName)+
       "</td><td>"+esc(o.sku)+"</td><td class='num'>"+fmt(o.gross)+
       "</td><td class='num'>"+fmt(o.refund)+"</td><td>"+esc(STATUS_LABELS[o.status]||o.status)+
       "</td><td><select data-return='"+esc(o.id)+"'"+(locked?" disabled":"")
@@ -1425,7 +1478,7 @@ function render(){
       var o=state.orders.filter(function(x){ return x.id===sel.dataset.return; })[0];
       if (!o) return;
       if (isMonthLocked(state.lockedMonths,o.channel,o.date)){
-        ioMsg("شهر "+monthKey(o.date)+" مقفل لهذه القناة — فك القفل أولًا.",true);
+        ioMsg("شهر "+fmtMonthMY(monthKey(o.date))+" مقفل لهذه القناة — فك القفل أولًا.",true);
         render(); return; }
       o.returnStatus=sel.value; markReal(); persist(); render();
       ioMsg("تم تحديث حالة مرتجع "+o.id+": "+RETURN_STATUSES[sel.value]+" ✓");
@@ -1435,15 +1488,15 @@ function render(){
   $("lockInfo").textContent = state.lockedMonths.length
     ? "شهور مقفلة حاليًا: "+state.lockedMonths.map(function(k){
         var p=k.split("|");
-        return channelById(state.channels,p[0]).name+" — "+p[1]; }).join("، ")
+        return channelById(state.channels,p[0]).name+" — شهر "+fmtMonthMY(p[1]); }).join("، ")
     : "لا شهور مقفلة حاليًا.";
 
-  var oHead = "<tr><th>الطلب</th><th>التاريخ</th><th>القناة</th><th>SKU</th><th class='num'>كمية</th>"+
-    "<th class='num'>إجمالي</th><th class='num'>مسترد</th><th class='num'>صافي</th><th class='num'>رسوم</th>"+
-    "<th class='num'>متوقع</th><th class='num'>مستلم</th><th>حالة الطلب</th><th>التحويل</th>"+
+  var oHead = "<tr><th>رقم الطلب</th><th>التاريخ</th><th>القناة</th><th>SKU</th><th class='num'>الكمية</th>"+
+    "<th class='num'>إجمالي الطلب</th><th class='num'>المبلغ المسترد</th><th class='num'>صافي المبيعات</th><th class='num'>الرسوم</th>"+
+    "<th class='num'>التحويل المتوقع</th><th class='num'>التحويل المستلم</th><th>حالة الطلب</th><th>حالة التحويل</th>"+
     "<th>حالة المرتجع</th><th>سبب الاستثناء</th><th class='no-print'>إجراءات</th></tr>";
   var oRows = enriched.slice().sort(function(a,b){ return a.date<b.date?1:-1; }).map(function(o){
-    return "<tr><td>"+esc(o.id)+"</td><td>"+esc(o.date)+"</td><td>"+esc(o.channelName)+"</td><td>"+esc(o.sku)+
+    return "<tr><td>"+esc(o.id)+"</td><td>"+esc(fmtDateDMY(o.date))+"</td><td>"+esc(o.channelName)+"</td><td>"+esc(o.sku)+
       "</td><td class='num'>"+o.qty+"</td><td class='num'>"+fmt(o.gross)+"</td><td class='num'>"+fmt(o.refund)+
       "</td><td class='num'>"+fmt(o.net)+"</td><td class='num'>"+fmt(o.fees)+"</td><td class='num'>"+fmt(o.expected)+
       "</td><td class='num'>"+(o.received===null?"—":fmt(o.received))+"</td><td>"+esc(STATUS_LABELS[o.status]||o.status)+
@@ -1462,9 +1515,9 @@ function render(){
     b.addEventListener("click", function(){
       var target=state.orders.filter(function(o){ return o.id===b.dataset.del; })[0];
       if (target && isMonthLocked(state.lockedMonths,target.channel,target.date)){
-        ioMsg("شهر "+monthKey(target.date)+" مقفل لهذه القناة — فك القفل أولًا قبل الحذف.",true);
+        ioMsg("شهر "+fmtMonthMY(monthKey(target.date))+" مقفل لهذه القناة — فك القفل أولًا قبل الحذف.",true);
         return; }
-      if (!confirm("حذف الطلب "+b.dataset.del+"؟")) return;
+      if (!confirm("هل تريد حذف الطلب "+b.dataset.del+"؟ لا يمكن التراجع عن الحذف.")) return;
       state.orders = state.orders.filter(function(o){ return o.id !== b.dataset.del; });
       persist(); render();
     });
@@ -1534,7 +1587,7 @@ $("orderForm").addEventListener("submit", function(ev){
   var original = editingId
     ? state.orders.filter(function(x){ return x.id===editingId; })[0] : null;
   if (original && isMonthLocked(state.lockedMonths,original.channel,original.date)){
-    $("formMsg").textContent = "شهر "+monthKey(original.date)
+    $("formMsg").textContent = "شهر "+fmtMonthMY(monthKey(original.date))
       +" مقفل لهذه القناة — فك القفل أولًا إن كان التعديل مقصودًا.";
     $("formMsg").className = "small msg err"; return; }
   var v = validateOrder(o, state.orders, editingId, state.channels, state.lockedMonths);
@@ -1555,12 +1608,12 @@ $("btnAdSave").addEventListener("click",function(){
   var sku=$("adSku").value, spend=parseFloat($("adSpend").value),
       target=parseFloat($("adTarget").value), safety=parseFloat($("adSafety").value);
   if(!sku||!isFinite(spend)||spend<0||!isFinite(target)||target<0||target>90||!isFinite(safety)||safety<0||safety>200){
-    $("adMsg").textContent="ادخل انفاقا غير سالب وهدفا حتى 90% وامانا حتى 200%."; return; }
+    $("adMsg").textContent="أدخل إنفاقا غير سالب، وربحا مستهدفا حتى 90%، وهامش أمان حتى 200%."; return; }
   state.adSpend[sku]=r2(spend); state.adSettings={targetProfitPct:target,safetyPct:safety};
-  markReal(); persist(); render(); $("adMsg").textContent="تم حفظ انفاق "+sku+" وهدف الاعلان ✓"; });
+  markReal(); persist(); render(); $("adMsg").textContent="تم حفظ إنفاق إعلان الصنف "+sku+" والربح المستهدف ✓"; });
 $("btnAdClear").addEventListener("click",function(){
   delete state.adSpend[$("adSku").value]; $("adSpend").value=0;
-  markReal(); persist(); render(); $("adMsg").textContent="تم تصفير انفاق SKU ✓"; });
+  markReal(); persist(); render(); $("adMsg").textContent="تم تصفير إنفاق هذا الصنف ✓"; });
 $("oSku").addEventListener("change", syncSkuDefaults);
 ["fSearch","fChannel","fCategory","fSku","fStatus","fPayout","fReturn","fException","fAsOf"].forEach(function(id){
   $(id).addEventListener("input", render);
@@ -1581,12 +1634,12 @@ $("btnExportExcel").addEventListener("click", function(){
   downloadBlob(new Blob(["\ufeff"+buildExcelXml(state,asOf)],
     {type:"application/vnd.ms-excel;charset=utf-8"}),
     "sellerledger-report-"+asOf+".xls");
-  ioMsg("تم تصدير تقرير Excel منسق (ملخص/طلبات/مطابقة قنوات/استثناءات/أعمار/مرتجعات/هامش SKU) ✓");
+  ioMsg("تم تنزيل تقرير Excel المنسق ✓");
 });
 $("btnExport").addEventListener("click", function(){
   downloadBlob(new Blob(["\ufeff"+ordersToCsv(state.orders)],
     {type:"text/csv;charset=utf-8"}), "sellerledger-orders.csv");
-  ioMsg("تم تصدير "+state.orders.length+" طلب CSV ✓");
+  ioMsg("تم تنزيل "+state.orders.length+" طلب في ملف CSV ✓");
 });
 $("btnBackup").addEventListener("click", function(){
   downloadBlob(new Blob([JSON.stringify(makeBackup(state),null,2)],
@@ -1599,9 +1652,9 @@ $("fileRestore").addEventListener("change", function(e){
   var file=e.target.files[0]; e.target.value=""; if (!file) return;
   file.text().then(function(text){
     var data; try { data=JSON.parse(text); }
-    catch(err){ ioMsg("ملف JSON غير صالح.",true); return; }
+    catch(err){ ioMsg("ملف النسخة الاحتياطية غير صالح.",true); return; }
     var res=validateBackup(data);
-    if (!res.ok){ ioMsg("رفض الاستعادة: "+res.errors.join(" · "),true); return; }
+    if (!res.ok){ ioMsg("لم تتم الاستعادة: "+res.errors.join(" · "),true); return; }
     if (!confirm("استعادة "+res.orders.length+" طلب و"+res.channels.length
         +" قناة واستبدال الحالية؟")) return;
     state={channels:res.channels,orders:res.orders,
@@ -1616,15 +1669,15 @@ $("btnGuide").addEventListener("click", function(){
   if (open) panel.scrollIntoView({behavior:"smooth"});
 });
 $("btnReset").addEventListener("click", function(){
-  if (!confirm("تحميل بيانات SAMPLE التجريبية المعلنة واستبدال البيانات الحالية؟ نزل نسخة JSON أولًا إن احتجتها.")) return;
+  if (!confirm("هل تريد تجربة بيانات SAMPLE؟ ستستبدل بياناتك الحالية. نزل نسخة احتياطية JSON أولا إذا كنت تحتاج بياناتك.")) return;
   state=seedData(todayStr()); persist(); fillSelects(); resetForm(); render();
-  ioMsg("تم تحميل بيانات SAMPLE التجريبية. امسحها قبل إدخال بياناتك الفعلية.");
+  ioMsg("تم تحميل بيانات SAMPLE للتجربة. امسحها قبل إدخال بياناتك الحقيقية.");
 });
 $("btnClear").addEventListener("click", function(){
-  if (!confirm("مسح كل البيانات نهائيًا من هذا المتصفح؟ نزل نسخة JSON أولًا إن احتجتها.")) return;
-  var typed=prompt("للتأكيد النهائي اكتب: مسح");
+  if (!confirm("هل تريد مسح كل البيانات نهائيا من هذا المتصفح؟ لا يمكن التراجع عن المسح. نزل نسخة احتياطية JSON أولا إذا كنت تحتاج بياناتك.")) return;
+  var typed=prompt("للتأكيد النهائي اكتب كلمة: مسح");
   if (typed===null || typed.trim()!=="مسح"){
-    ioMsg("تم إلغاء المسح — لم يحذف شيء."); return; }
+    ioMsg("تم إلغاء المسح، ولم يحذف شيء."); return; }
   state={channels:JSON.parse(JSON.stringify(CHANNELS)),orders:[],
     lockedMonths:[],mode:"empty",adSpend:{},adSettings:{targetProfitPct:10,safetyPct:25}};
   persist(); fillSelects(); resetForm(); render();
@@ -1648,20 +1701,20 @@ $("btnBulkClassify").addEventListener("click", function(){
 function lockAction(lock){
   var ch=$("lockChannel").value, month=$("lockMonth").value;
   if (!ch || !/^\d{4}-\d{2}$/.test(month||"")){
-    ioMsg("اختر القناة والشهر أولًا.",true); return; }
+    ioMsg("اختر قناة البيع والشهر أولا.",true); return; }
   var key=ch+"|"+month, name=channelById(state.channels,ch).name;
   if (lock){
     if (state.lockedMonths.indexOf(key)>=0){
-      ioMsg("شهر "+month+" مقفل أصلًا لقناة "+name+"."); return; }
-    if (!confirm("قفل شهر "+month+" لقناة "+name+"؟ لن يمكن تعديل طلباته حتى فك القفل.")) return;
+      ioMsg("شهر "+fmtMonthMY(month)+" مقفل أصلًا لقناة "+name+"."); return; }
+    if (!confirm("هل تريد قفل شهر "+fmtMonthMY(month)+" لقناة "+name+"؟ لن تستطيع تعديل طلبات هذا الشهر حتى تفك القفل.")) return;
     state.lockedMonths.push(key);
-    ioMsg("تم قفل شهر "+month+" لقناة "+name+" ✓");
+    ioMsg("تم قفل شهر "+fmtMonthMY(month)+" لقناة "+name+" ✓");
   } else {
     if (state.lockedMonths.indexOf(key)<0){
-      ioMsg("شهر "+month+" غير مقفل لقناة "+name+"."); return; }
-    if (!confirm("فك قفل شهر "+month+" لقناة "+name+"؟")) return;
+      ioMsg("شهر "+fmtMonthMY(month)+" غير مقفل لقناة "+name+"."); return; }
+    if (!confirm("هل تريد فك قفل شهر "+fmtMonthMY(month)+" لقناة "+name+"؟")) return;
     state.lockedMonths=state.lockedMonths.filter(function(k){ return k!==key; });
-    ioMsg("تم فك قفل شهر "+month+" لقناة "+name+" ✓");
+    ioMsg("تم فك قفل شهر "+fmtMonthMY(month)+" لقناة "+name+" ✓");
   }
   persist(); render();
 }
@@ -1671,24 +1724,31 @@ $("btnUnlock").addEventListener("click", function(){ lockAction(false); });
 /* --- import Excel/CSV with preview + numbered errors --- */
 var pendingImport=null;
 function rowsFromSpreadsheetML(text){
-  var doc=new DOMParser().parseFromString(text,"text/xml"), rows=[];
-  doc.querySelectorAll("Row").forEach(function(r){
-    var cells=[];
-    r.querySelectorAll("Cell").forEach(function(c){
-      var idx=c.getAttribute("ss:Index")||c.getAttribute("Index");
-      if (idx) while (cells.length<Number(idx)-1) cells.push("");
-      var d=c.querySelector("Data"); cells.push(d?d.textContent:"");
+  var doc=new DOMParser().parseFromString(text,"text/xml");
+  var sheets=doc.querySelectorAll("Worksheet");
+  if(!sheets.length) throw new Error("الملف لا يحتوي ورقة عمل. احفظه بصيغة xlsx أو CSV ثم حاول مرة أخرى.");
+  return Array.prototype.map.call(sheets,function(ws){
+    var rows=[];
+    ws.querySelectorAll("Row").forEach(function(r){
+      var cells=[];
+      r.querySelectorAll("Cell").forEach(function(c){
+        var idx=c.getAttribute("ss:Index")||c.getAttribute("Index");
+        if (idx) while (cells.length<Number(idx)-1) cells.push("");
+        var d=c.querySelector("Data"); cells.push(d?d.textContent:"");
+        var merge=Number(c.getAttribute("ss:MergeAcross")||c.getAttribute("MergeAcross")||0);
+        for(var k=0;k<merge;k++) cells.push("");
+      });
+      if (cells.some(function(c){ return String(c).trim()!==""; })) rows.push(cells);
     });
-    if (cells.some(function(c){ return String(c).trim()!==""; })) rows.push(cells);
+    return rows;
   });
-  return [rows];
 }
 function unzipEntries(buf){
   var dv=new DataView(buf), u8=new Uint8Array(buf), entries={};
   var eocd=-1;
   for (var i=u8.length-22;i>=Math.max(0,u8.length-66000);i--)
     if (dv.getUint32(i,true)===0x06054b50){ eocd=i; break; }
-  if (eocd<0) throw new Error("ملف xlsx غير صالح.");
+  if (eocd<0) throw new Error("هذا الملف ليس ملف Excel صالحا بصيغة .xlsx. تأكد من الملف أو احفظه من جديد بصيغة .xlsx أو CSV.");
   var count=dv.getUint16(eocd+10,true), off=dv.getUint32(eocd+16,true);
   for (var n=0;n<count;n++){
     if (dv.getUint32(off,true)!==0x02014b50) break;
@@ -1705,7 +1765,7 @@ function unzipEntries(buf){
 function inflateEntry(entry){
   if (entry.method===0) return Promise.resolve(entry.data);
   if (entry.method!==8 || typeof DecompressionStream==="undefined")
-    return Promise.reject(new Error("المتصفح لا يدعم فك ضغط xlsx — احفظ الملف CSV أو .xls."));
+    return Promise.reject(new Error("المتصفح لا يستطيع فتح ملف .xlsx. احفظ الملف بصيغة CSV من Excel ثم استورده."));
   return new Response(new Blob([entry.data]).stream()
     .pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()
     .then(function(b){ return new Uint8Array(b); });
@@ -1713,8 +1773,9 @@ function inflateEntry(entry){
 function sheetsFromXlsx(buf){
   var entries=unzipEntries(buf);
   var names=Object.keys(entries)
-    .filter(function(k){ return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); }).sort();
-  if (!names.length) throw new Error("ملف xlsx لا يحتوي ورقة عمل.");
+    .filter(function(k){ return /^xl\/worksheets\/sheet\d+\.xml$/.test(k); })
+    .sort(function(a,b){ return Number(a.match(/sheet(\d+)/)[1])-Number(b.match(/sheet(\d+)/)[1]); });
+  if (!names.length) throw new Error("ملف Excel لا يحتوي أي ورقة عمل.");
   var sharedP=entries["xl/sharedStrings.xml"]
     ? inflateEntry(entries["xl/sharedStrings.xml"]).then(function(b){
         var doc=new DOMParser().parseFromString(new TextDecoder().decode(b),"text/xml");
@@ -1733,10 +1794,10 @@ function sheetsFromXlsx(buf){
           if (m){ for (var i=0;i<m[0].length;i++)
             col=col*26+(m[0].charCodeAt(i)-64); col--; }
           while (cells.length<col) cells.push("");
-          var t=c.getAttribute("t"), v=c.querySelector("v"),
-            is=c.querySelector("is t"), val="";
+          var t=c.getAttribute("t"), v=c.querySelector("v"), val="";
           if (t==="s" && v) val=shared[Number(v.textContent)]||"";
-          else if (is) val=is.textContent;
+          else if (c.querySelector("is")) val=Array.prototype.map.call(
+            c.querySelectorAll("is t"),function(x){return x.textContent;}).join("");
           else if (v) val=v.textContent;
           cells[col]=val;
         });
@@ -1753,21 +1814,21 @@ function showImportPreview(result,fileName){
     +esc(fileName)+'</h2>'
     +'<p>طلبات صالحة: <strong>'+list.length+'</strong> · أخطاء: <strong>'
     +errs.length+'</strong> · تحذيرات: <strong>'+warns.length+'</strong></p>'
-    +(errs.length?'<p><strong>الأخطاء المرقمة (هذه الصفوف ستتخطى):</strong></p><ol>'
+    +(errs.length?'<p><strong>الأخطاء (هذه الصفوف لن تستورد):</strong></p><ol>'
       +errs.map(function(e){ return "<li>"+esc(e)+"</li>"; }).join("")+"</ol>":"")
     +(warns.length?'<p><strong>تحذيرات:</strong></p><ol>'
       +warns.map(function(e){ return "<li>"+esc(e)+"</li>"; }).join("")+"</ol>":"")
     +(first.length?'<div class="table-wrap"><table><tr><th>الطلب</th><th>التاريخ</th>'
-      +'<th>القناة</th><th>SKU</th><th class="num">كمية</th>'
+      +'<th>القناة</th><th>SKU</th><th class="num">الكمية</th>'
       +'<th class="num">سعر الوحدة</th></tr>'
-      +first.map(function(o){ return "<tr><td>"+esc(o.id)+"</td><td>"+esc(o.date)
+      +first.map(function(o){ return "<tr><td>"+esc(o.id)+"</td><td>"+esc(fmtDateDMY(o.date))
         +"</td><td>"+esc(channelById(state.channels,o.channel).name)+"</td><td>"
         +esc(o.sku)+'</td><td class="num">'+o.qty+'</td><td class="num">'
         +fmt(o.unitPrice)+"</td></tr>"; }).join("")
       +"</table></div>":"")
-    +'<p class="small">التطبيق يستبدل الطلبات الحالية كلها بطلبات الملف الصالحة، ويبقي القنوات ونسبها وأقفال الشهور كما هي. نزل نسخة JSON أولًا إن احتجت الرجوع.</p>'
+    +'<p class="small">عند الاعتماد ستستبدل طلباتك الحالية كلها بطلبات الملف الصالحة، وستبقى قنوات البيع ونسبها وأقفال الشهور كما هي. نزل نسخة احتياطية JSON أولا إذا أردت الرجوع.</p>'
     +'<div class="toolbar"><button type="button" class="btn primary" id="importApply"'
-    +(list.length?"":" disabled")+'>تطبيق الاستيراد</button>'
+    +(list.length?"":" disabled")+'>اعتماد الاستيراد</button>'
     +'<button type="button" class="btn" id="importCancel">إلغاء</button></div></section>';
   $("importPreview").scrollIntoView({behavior:"smooth"});
   $("importCancel").onclick=function(){
@@ -1778,14 +1839,14 @@ function showImportPreview(result,fileName){
     state.orders=pendingImport.orders; state.mode="real";
     pendingImport=null; $("importPreview").innerHTML="";
     persist(); fillSelects(); resetForm(); render();
-    ioMsg("تم الاستيراد: "+state.orders.length+" طلب ✓");
+    ioMsg("تم الاستيراد بنجاح: "+state.orders.length+" طلب ✓");
   };
 }
 $("btnImport").addEventListener("click", function(){ $("fileImport").click(); });
 $("fileImport").addEventListener("change", function(e){
   var file=e.target.files[0]; e.target.value=""; if (!file) return;
   var name=file.name.toLowerCase();
-  function fail(err){ ioMsg("فشل قراءة الملف: "+err.message,true); }
+  function fail(err){ ioMsg("لم تتم قراءة الملف: "+err.message,true); }
   if (name.slice(-5)===".xlsx"){
     file.arrayBuffer().then(sheetsFromXlsx)
       .then(function(sheets){
@@ -1794,6 +1855,8 @@ $("fileImport").addEventListener("change", function(e){
       .catch(fail);
   } else {
     file.text().then(function(text){
+      if(name.slice(-4)===".xls"&&!/<Workbook|urn:schemas-microsoft-com:office:spreadsheet/.test(text))
+        throw new Error("هذا ملف Excel قديم بصيغة .xls لا يستطيع التطبيق قراءته. افتحه في Excel واحفظه بصيغة .xlsx أو CSV ثم استورده.");
       var sheets=/<Workbook|urn:schemas-microsoft-com:office:spreadsheet/.test(text)
         ? rowsFromSpreadsheetML(text) : [parseCsvRows(text)];
       showImportPreview(importSheets(sheets,state.channels,state.lockedMonths),
@@ -1816,7 +1879,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-report]"),function
     var html="";
     if (kind==="aging"){
       var aging=channelAging(enriched,asOf);
-      html="<h2>أعمار مستحقات القنوات — حتى "+esc(asOf)+"</h2>"
+      html="<h2>أعمار مستحقات القنوات — حتى "+esc(fmtDateDMY(asOf))+"</h2>"
         +'<div class="table-wrap"><table><tr><th>القناة</th>'
         +AGING_BUCKETS.map(function(b){ return '<th class="num">'+esc(b)+"</th>"; }).join("")
         +'<th class="num">الإجمالي</th></tr>'
@@ -1828,24 +1891,24 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-report]"),function
         +" ج ("+aging.count+" طلب)</strong></p>";
     } else if (kind==="returns"){
       var rets=returnsList(enriched);
-      html="<h2>المرتجعات والاسترداد — حتى "+esc(asOf)+"</h2>"
+      html="<h2>المرتجعات والاسترداد — حتى "+esc(fmtDateDMY(asOf))+"</h2>"
         +'<div class="table-wrap"><table><tr><th>الطلب</th><th>التاريخ</th>'
-        +'<th>القناة</th><th>SKU</th><th class="num">مسترد</th>'
+        +'<th>القناة</th><th>SKU</th><th class="num">المبلغ المسترد</th>'
         +'<th>حالة المرتجع</th><th>ملاحظة</th></tr>'
         +(rets.length?rets.map(function(o){ return "<tr><td>"+esc(o.id)+"</td><td>"
-          +esc(o.date)+"</td><td>"+esc(o.channelName)+"</td><td>"+esc(o.sku)
+          +esc(fmtDateDMY(o.date))+"</td><td>"+esc(o.channelName)+"</td><td>"+esc(o.sku)
           +'</td><td class="num">'+fmt(o.refund)+"</td><td>"
           +esc(o.returnStatusLabel)+"</td><td>"+esc(o.note||"")+"</td></tr>"; }).join("")
           :'<tr><td colspan="7">لا مرتجعات.</td></tr>')
         +"</table></div>";
     } else {
       var exc=exceptionSummary(enriched);
-      html="<h2>استثناءات التحويل — حتى "+esc(asOf)+"</h2>"
+      html="<h2>استثناءات التحويل — حتى "+esc(fmtDateDMY(asOf))+"</h2>"
         +'<div class="table-wrap"><table><tr><th>الطلب</th><th>التاريخ</th>'
-        +'<th>القناة</th><th class="num">متوقع</th><th class="num">مستلم</th>'
+        +'<th>القناة</th><th class="num">التحويل المتوقع</th><th class="num">التحويل المستلم</th>'
         +'<th class="num">الفرق</th><th>السبب</th></tr>'
         +(exc.list.length?exc.list.map(function(o){ return "<tr><td>"+esc(o.id)
-          +"</td><td>"+esc(o.date)+"</td><td>"+esc(o.channelName)
+          +"</td><td>"+esc(fmtDateDMY(o.date))+"</td><td>"+esc(o.channelName)
           +'</td><td class="num">'+fmt(o.expected)+'</td><td class="num">'
           +fmt(o.received)+'</td><td class="num">'+fmt(o.variance)+"</td><td>"
           +esc(o.reasonLabel)+"</td></tr>"; }).join("")

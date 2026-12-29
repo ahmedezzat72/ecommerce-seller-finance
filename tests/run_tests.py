@@ -62,13 +62,13 @@ check("RTL Arabic app", 'lang="ar" dir="rtl"' in html)
 check("localStorage persistence", "localStorage" in html)
 check("CSV export/import present", "btnExport" in html and "fileImport" in html and "parseCsvRows" in html)
 check("v3 margin grade ad markers",
-      all(x in html for x in ["v3 — 2026-12-27", "adTable", "marginGrade", "adBreakEven", "skuAdReport", "modeBar", "btnExportExcel",
+      all(x in html for x in ["الإصدار 3 — 29/12/2026", "adTable", "marginGrade", "adBreakEven", "skuAdReport", "modeBar", "btnExportExcel",
           "btnBackup", "btnRestore", "guidePanel", "importPreview",
           "exceptionsTable", "agingTable", "returnsTable", "btnLock",
           "btnBulkClassify", "data-report", "validateOrder", "importSheets",
           "validateBackup", "buildExcelXml", "channelAging",
-          "exceptionSummary", "isMonthLocked", "إعادة تهيئة / مسح كل البيانات",
-          'prompt("للتأكيد النهائي اكتب: مسح")']))
+          "exceptionSummary", "isMonthLocked", "مسح كل البيانات",
+          'prompt("للتأكيد النهائي اكتب كلمة: مسح")']))
 check("empty start + migration (no seed on first open)",
       'mode: "empty"' in html and "migrate existing users" in html)
 check("no shadda in app text", "ّ" not in html)
@@ -234,6 +234,47 @@ const bk3=makeBackup({channels:seed.channels,orders:seed.orders,lockedMonths:[],
 const rt3=validateBackup(bk3); out.bk3=[bk3.version,rt3.ok,rt3.adSpend["SKU-A"],rt3.adSettings.targetProfitPct];
 const rt2=validateBackup({app:"ecommerce-seller-finance",version:2,channels:seed.channels,orders:seed.orders,lockedMonths:[],mode:"real"});
 out.bk2=[rt2.ok,Object.keys(rt2.adSpend).length,rt2.adSettings.safetyPct];
+
+// dates + numbers + semicolon CSV
+out.dateParse=[parseDateLoose("29/12/2026"),parseDateLoose("2026-12-29"),
+  parseDateLoose(46385),parseDateLoose("29 ديسمبر 2026"),parseDateLoose("31/02/2026"),
+  fmtDateDMY("2026-12-29"),fmtMonthMY("2026-12")];
+out.numParse=[parseNumberLoose("1,234.50"),parseNumberLoose("(1,234.50)"),
+  parseNumberLoose("١٢٣٤٫٥")];
+const semi=importSheets([parseCsvRows(
+  "رقم الطلب;التاريخ;قناة البيع;SKU;الكمية;سعر الوحدة;تكلفة الوحدة;التحويل المستلم\n"+
+  "SEMI-1;29/12/2026;متجر خاص;SKU-A;1;1000;500;900")],seed.channels,[]);
+out.semi={n:semi.orders.length,date:semi.orders[0]&&semi.orders[0].date,errs:semi.errors};
+// REAL round-trip: own Excel export -> parse -> re-import -> totals equal
+function sheetsFromXmlForTest(xmlText){
+  return xmlText.split("<Worksheet ").slice(1).map(function(part){
+    const rows=[];
+    part.split("<Row").slice(1).forEach(function(rp){
+      const cells=[];
+      rp.split("<Cell").slice(1).forEach(function(cp){
+        const mm=cp.match(/<Data[^>]*>([^<]*)<\/Data>/);
+        cells.push(mm?mm[1]:"");
+        const mg=cp.match(/MergeAcross="(\d+)"/);
+        if(mg) for(let k=0;k<Number(mg[1]);k++) cells.push("");
+      });
+      if(cells.some(c=>String(c).trim()!=="")) rows.push(cells);
+    });
+    return rows;
+  });
+}
+const rtImp=importSheets(sheetsFromXmlForTest(xml),seed.channels,[]);
+const rtTot=computeState((rtImp.orders||[]).map(function(o){
+  return enrichOrder(o,seed.channels); })).total;
+out.roundTrip={errs:rtImp.errors,n:(rtImp.orders||[]).length,tot:rtTot,
+  types:(rtImp.orders||[]).every(o=>typeof o.unitPrice==="number"
+    &&typeof o.refund==="number"&&typeof o.shipCost==="number")};
+out.xmlTyped={dateStyle:xml.includes('ss:Format="dd/mm/yyyy"'),
+  dateTime:xml.includes('ss:Type="DateTime">2026-'),
+  number:xml.includes('ss:Type="Number">1200'),
+  noTextIsoDate:!/<Data ss:Type="String">\d{4}-\d{2}-\d{2}/.test(xml),
+  titleDmy:xml.includes("حتى 26/12/2026")};
+out.csvDmy=/\d{2}\/\d{2}\/\d{4}/.test(ordersToCsv(seed.orders))
+  && !/\d{4}-\d{2}-\d{2}/.test(ordersToCsv(seed.orders));
 console.log(JSON.stringify(out));
 """
     with tempfile.TemporaryDirectory() as td:
@@ -350,6 +391,30 @@ console.log(JSON.stringify(out));
             check("CSV export->import round-trip 18 orders no errors",
                   d["csvRtCount"] == 18 and not d["csvRtErrors"],
                   json.dumps(d["csvRtErrors"], ensure_ascii=False))
+            check("date parsing DMY/ISO/serial/Arabic month + DMY/MM-YYYY display",
+                  d["dateParse"] == ["2026-12-29"] * 4 + ["", "29/12/2026",
+                  "12/2026"], str(d["dateParse"]))
+            check("number parsing thousands/parentheses/Arabic digits",
+                  d["numParse"] == [1234.5, -1234.5, 1234.5], str(d["numParse"]))
+            check("semicolon CSV import with DMY date",
+                  d["semi"]["n"] == 1 and d["semi"]["date"] == "2026-12-29"
+                  and not d["semi"]["errs"], str(d["semi"]))
+            rt2 = d["roundTrip"]
+            check("Excel export re-imports cleanly (18 orders, no errors)",
+                  rt2["n"] == 18 and not rt2["errs"], str(rt2["errs"][:4]))
+            check("Excel round-trip totals preserved",
+                  approx(rt2["tot"]["gross"], EXPECTED["gross"])
+                  and approx(rt2["tot"]["refund"], EXPECTED["refund"])
+                  and approx(rt2["tot"]["net"], EXPECTED["net"])
+                  and approx(rt2["tot"]["expected"], EXPECTED["expected"])
+                  and approx(rt2["tot"]["received"], EXPECTED["received"])
+                  and approx(rt2["tot"]["variance"], EXPECTED["variance"])
+                  and approx(rt2["tot"]["contribution"], EXPECTED["contribution"]),
+                  str(rt2["tot"]))
+            check("Excel round-trip numbers typed as numbers", rt2["types"])
+            check("Excel export typed date/number cells dd/mm/yyyy",
+                  all(d["xmlTyped"].values()), str(d["xmlTyped"]))
+            check("CSV export dates are DD/MM/YYYY only", d["csvDmy"])
 
 # ---------- sample-data.csv matches seed ----------
 csv_path = ROOT / "sample-data.csv"
@@ -361,6 +426,9 @@ if csv_path.exists():
     gross = sum(float(r["qty"]) * float(r["unitPrice"]) for r in rows)
     refund = sum(float(r["refund"]) for r in rows)
     received = sum(float(r["received"]) for r in rows if r["received"] != "")
+    check("sample-data.csv dates are DD/MM/YYYY",
+          all(__import__("re").fullmatch(r"\d{2}/\d{2}/\d{4}", r["date"])
+              for r in rows))
     check("csv gross/refund/received match seed totals",
           approx(gross, EXPECTED["gross"]) and approx(refund, EXPECTED["refund"])
           and approx(received, EXPECTED["received"]),
@@ -374,9 +442,12 @@ check("preview.svg is illustration with SAMPLE values",
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
 check("README live URL + v3 features",
       "https://ahmedezzat72.github.io/ecommerce-seller-finance/" in readme
-      and "v3 — 2026-12-27" in readme and "درجة" in readme and "استثناءات التحويل" in readme
-      and "أعمار مستحقات القنوات" in readme and "قفل شهر قناة" in readme)
-check("no shadda in README", "ّ" not in readme)
+      and "الإصدار 3 — 29/12/2026" in readme and "درجة" in readme and "استثناءات التحويل" in readme
+      and "أعمار مستحقات القنوات" in readme and "قفل شهر قناة بيع" in readme
+      and "يوم/شهر/سنة" in readme)
+check("no shadda in app/readme/workbook/preview",
+      "ّ" not in readme + html + svg
+      + (ROOT / "build_workbook.py").read_text(encoding="utf-8"))
 check("README portfolio + GitHub links",
       "https://ahmedezzat72.github.io/" in readme
       and "https://github.com/ahmedezzat72" in readme)
@@ -391,8 +462,8 @@ xlsx = ROOT / "ecommerce-seller-finance.xlsx"
 check("workbook exists", xlsx.exists())
 wb = load_workbook(xlsx)
 check("10 sheets in order", wb.sheetnames == ["شرح", "طلبات", "قنوات وعمولات",
-      "مطابقة Payout", "استثناءات التحويل", "أعمار مستحقات القنوات",
-      "هامش SKU", "درجة واعلان", "لوحة", "فحوصات"], str(wb.sheetnames))
+      "مطابقة التحويلات", "استثناءات التحويل", "أعمار مستحقات القنوات",
+      "هامش SKU", "درجة الصنف والإعلان", "لوحة", "فحوصات"], str(wb.sheetnames))
 check("orders v2 columns X/Y/Z + seed values",
       wb["طلبات"]["X1"].value == "حالة المرتجع" and wb["طلبات"]["Y1"].value == "سبب الاستثناء"
       and wb["طلبات"]["Z1"].value == "ملاحظة" and wb["طلبات"]["Y3"].value == "فرق عمولة قناة"
@@ -414,7 +485,7 @@ check("yellow input / blue formula fills",
       and ws["J2"].fill.fgColor.rgb.endswith("DCE9F7"))
 check("data validations present (channel/sku/status/return/reason)",
       len(ws.data_validations.dataValidation) >= 5)
-for sheet in ("قنوات وعمولات", "مطابقة Payout", "هامش SKU",
+for sheet in ("قنوات وعمولات", "مطابقة التحويلات", "هامش SKU",
               "استثناءات التحويل", "أعمار مستحقات القنوات"):
     formulas = " ".join(str(c.value) for row in wb[sheet].iter_rows() for c in row
                         if isinstance(c.value, str) and c.value.startswith("="))
@@ -422,6 +493,14 @@ for sheet in ("قنوات وعمولات", "مطابقة Payout", "هامش SKU"
 check("dashboard formulas live", str(wb["لوحة"]["B12"].value).startswith("=SUM"))
 check("10 workbook checks formulas", all(str(wb["فحوصات"].cell(row=r, column=2).value).startswith("=")
                                        for r in range(2, 12)))
+import datetime as _dt
+_date_cells = [c for wsx in wb.worksheets for row in wsx.iter_rows() for c in row
+               if isinstance(c.value, (_dt.date, _dt.datetime))]
+check("workbook date cells are real dates formatted dd/mm/yyyy",
+      len(_date_cells) >= 18
+      and all(c.number_format == "dd/mm/yyyy" for c in _date_cells),
+      f"{len(_date_cells)} cells, formats "
+      f"{sorted(set(c.number_format for c in _date_cells))}")
 check("build_workbook.py standalone present",
       (ROOT / "build_workbook.py").exists()
       and "openpyxl" in (ROOT / "build_workbook.py").read_text(encoding="utf-8"))
