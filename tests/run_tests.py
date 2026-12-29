@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for SellerLedger v2 (real-use) suite.
+"""Tests for SellerLedger v4 (real-use) suite.
 
 - Extracts the pure JS logic from index.html and runs assertions under node
   (seed totals, zero checks, filters, live entry, variance logic, payout
@@ -61,8 +61,14 @@ check("SAMPLE marked in app", html.count("SAMPLE") >= 8)
 check("RTL Arabic app", 'lang="ar" dir="rtl"' in html)
 check("localStorage persistence", "localStorage" in html)
 check("CSV export/import present", "btnExport" in html and "fileImport" in html and "parseCsvRows" in html)
+check("v4 clearing/reserve/dispute/deposit markers",
+      all(x in html for x in ["الإصدار 4 — 29/12/2026", "clearingTable", "disputesTable",
+          "unshippedTable", "clearingReport", "disputeRegister", "paidUnshippedReport",
+          "v4Alerts", "normalizeOrderV4", "fDispute", "fClearingFlag", "oReserveHeld",
+          "oDisputeStatus", "oBankDeposit", 'data-report="clearing"',
+          'data-report="disputes"', "الحساب الوسيط لكل قناة", "مدفوع ولم يشحن"]))
 check("v3 margin grade ad markers",
-      all(x in html for x in ["الإصدار 3 — 29/12/2026", "adTable", "marginGrade", "adBreakEven", "skuAdReport", "modeBar", "btnExportExcel",
+      all(x in html for x in ["adTable", "marginGrade", "adBreakEven", "skuAdReport", "modeBar", "btnExportExcel",
           "btnBackup", "btnRestore", "guidePanel", "importPreview",
           "exceptionsTable", "agingTable", "returnsTable", "btnLock",
           "btnBulkClassify", "data-report", "validateOrder", "importSheets",
@@ -275,6 +281,87 @@ out.xmlTyped={dateStyle:xml.includes('ss:Format="dd/mm/yyyy"'),
   titleDmy:xml.includes("حتى 26/12/2026")};
 out.csvDmy=/\d{2}\/\d{2}\/\d{4}/.test(ordersToCsv(seed.orders))
   && !/\d{4}-\d{2}-\d{2}/.test(ordersToCsv(seed.orders));
+// ---- v4: clearing / reserve / disputes / deposit gap / paid-unshipped ----
+const clr = clearingReport(enr, "2026-12-26");
+out.clearingTotal = clr.total;
+out.clearingRows = {}; clr.rows.forEach(r=>out.clearingRows[r.id]=r);
+out.regIds = disputeRegister(enr,"2026-12-26").map(o=>o.id);
+out.pu = paidUnshippedReport(enr,"2026-12-26");
+out.pu = {count:out.pu.count, value:out.pu.value, expected:out.pu.expected,
+  oldest:out.pu.oldestAgeDays, ids:out.pu.rows.map(o=>o.id)};
+out.v4AlertCount = v4Alerts(enr,"2026-12-26").length;
+out.fDisputeOpen = filterOrders(seed.orders,{dispute:"open",asOf:"2026-12-26"},seed.channels).map(o=>o.id);
+out.fReserveOverdue = filterOrders(seed.orders,{clearingFlag:"reserve_overdue",asOf:"2026-12-26"},seed.channels).map(o=>o.id);
+out.fDepositGap = filterOrders(seed.orders,{clearingFlag:"deposit_gap",asOf:"2026-12-26"},seed.channels).map(o=>o.id).sort();
+out.fUnshipped = filterOrders(seed.orders,{clearingFlag:"paid_unshipped",asOf:"2026-12-26"},seed.channels).map(o=>o.id).sort();
+// synthetic lost dispute + validation rules
+const lost = enrichOrder(Object.assign({},base,{received:80,disputeStatus:"lost",
+  disputeAmount:15,disputeFee:5,disputeDate:"2026-12-20",disputeDueDate:"2026-12-22"}),seed.channels);
+out.lostLoss = lost.disputeLoss; out.lostNet = lost.net;
+out.valReserve = validateOrder(Object.assign({},base,{reserveHeld:10,reserveReleased:11}),
+  [],null,seed.channels,[]).errors.length;
+out.valDisputeCap = validateOrder(Object.assign({},base,{disputeStatus:"open",
+  disputeAmount:101,disputeDueDate:"2026-12-25"}),[],null,seed.channels,[]).errors.length;
+out.valDisputeNoneAmt = validateOrder(Object.assign({},base,{disputeAmount:5}),
+  [],null,seed.channels,[]).errors.length;
+out.valBadDates = validateOrder(Object.assign({},base,{reserveHeld:5,
+  reserveReleaseDate:"2026-13-01",bankDepositDate:"2026-12-20"}),
+  [],null,seed.channels,[]).errors.length;
+out.valV4Ok = validateOrder(Object.assign({},base,{reserveHeld:10,reserveReleased:4,
+  reserveReleaseDate:"2027-01-05",disputeStatus:"open",disputeAmount:20,disputeFee:2,
+  disputeDate:"2026-12-20",disputeDueDate:"2026-12-27",bankDeposit:90,
+  bankDepositDate:"2026-12-21",received:95}),[],null,seed.channels,[]).errors;
+// v4 import EN + AR headers for new fields, numbered error
+const v4Rows = [["id","date","channel","sku","qty","unitPrice","unitCost","status","received",
+    "reserveHeld","reserveReleased","reserveReleaseDate","disputeStatus","disputeAmount",
+    "disputeFee","disputeDueDate","disputeOwner","bankDeposit","bankDepositDate"],
+  ["V4-1","20/12/2026","market","SKU-A","1","1200","720","delivered","900",
+   "100","40","05/01/2027","open","80","5","25/12/2026","Owner SAMPLE","850","22/12/2026"],
+  ["V4-2","20/12/2026","market","SKU-A","1","1200","720","delivered","900",
+   "10","99","","none","0","0","","","",""]];
+const impV4 = importSheets([v4Rows], seed.channels, []);
+out.impV4 = {n:impV4.orders.length, errs:impV4.errors,
+  first:impV4.orders[0] && [impV4.orders[0].reserveHeld,impV4.orders[0].reserveReleased,
+    impV4.orders[0].reserveReleaseDate,impV4.orders[0].disputeStatus,
+    impV4.orders[0].disputeAmount,impV4.orders[0].bankDeposit,
+    impV4.orders[0].bankDepositDate]};
+const arV4 = [["رقم الطلب","التاريخ","قناة البيع","SKU","الكمية","سعر الوحدة","تكلفة الوحدة",
+    "الحالة","التحويل المستلم","الاحتياطي المحتجز","حالة النزاع","مبلغ النزاع",
+    "مبلغ الإيداع البنكي","تاريخ الإيداع البنكي"],
+  ["ARV4-1","20/12/2026","منصة بيع","SKU-D","1","1600","980","تم التسليم","1200",
+   "50","نزاع مفتوح","60","1150","22/12/2026"]];
+const impArV4 = importSheets([arV4], seed.channels, []);
+out.impArV4 = {n:impArV4.orders.length, errs:impArV4.errors,
+  first:impArV4.orders[0] && [impArV4.orders[0].reserveHeld,
+    impArV4.orders[0].disputeStatus,impArV4.orders[0].disputeAmount,
+    impArV4.orders[0].bankDeposit]};
+// backup v4 + v3/v2 migration defaults
+const bk4 = makeBackup({channels:seed.channels,orders:seed.orders,lockedMonths:[],
+  mode:"sample",adSpend:{},adSettings:{targetProfitPct:10,safetyPct:25}});
+const rt4 = validateBackup(JSON.parse(JSON.stringify(bk4)));
+out.bk4 = [bk4.version, rt4.ok, rt4.orders.filter(o=>o.id==="ORD-1016")[0].disputeStatus,
+  rt4.orders.filter(o=>o.id==="ORD-1005")[0].reserveHeld];
+const oldOrders = seed.orders.map(o=>{ const c=Object.assign({},o);
+  ["reserveHeld","reserveReleased","reserveReleaseDate","disputeStatus","disputeAmount",
+   "disputeFee","disputeDate","disputeDueDate","disputeOwner","disputeNextAction",
+   "bankDeposit","bankDepositDate"].forEach(k=>delete c[k]); return c; });
+const rtOld3 = validateBackup({app:"ecommerce-seller-finance",version:3,
+  channels:seed.channels,orders:oldOrders,lockedMonths:[],mode:"real",
+  adSpend:{"SKU-A":450},adSettings:{targetProfitPct:12,safetyPct:30}});
+out.bkOld3 = [rtOld3.ok, rtOld3.orders[0].reserveHeld, rtOld3.orders[0].disputeStatus,
+  rtOld3.orders[0].bankDeposit];
+const rtOld2 = validateBackup({app:"ecommerce-seller-finance",version:2,
+  channels:seed.channels,orders:oldOrders,lockedMonths:[],mode:"real"});
+out.bkOld2 = [rtOld2.ok, rtOld2.orders[0].reserveOutstanding===undefined,
+  rtOld2.orders[0].disputeAmount];
+out.bkBadVer = validateBackup({app:"ecommerce-seller-finance",version:99,
+  channels:seed.channels,orders:[]}).ok;
+// Excel export v4 sheets + CSV round-trip keeps v4 fields
+out.xmlV4Sheets = ["حساب وسيط القنوات","احتياطي ونزاعات","مدفوع ولم يشحن"]
+  .every(n=>xml.indexOf('ss:Name="'+n+'"')>=0);
+out.csvV4 = csvRt.orders.filter(o=>o.id==="ORD-1016")[0].disputeStatus === "open"
+  && csvRt.orders.filter(o=>o.id==="ORD-1005")[0].reserveHeld === 100
+  && csvRt.orders.filter(o=>o.id==="ORD-1013")[0].bankDeposit === null;
 console.log(JSON.stringify(out));
 """
     with tempfile.TemporaryDirectory() as td:
@@ -292,7 +379,7 @@ console.log(JSON.stringify(out));
                 check(f"seed total {k} = {v}", approx(d["total"][k], v), str(d["total"].get(k)))
             check("seed margin % ~27.76", approx(d["total"]["marginPct"], 27.76, 0.05))
             check("seed refund rate % ~9.34", approx(d["total"]["refundRatePct"], 9.34, 0.05))
-            check("9 zero checks = 0", len(d["checks"]) == 9 and all(abs(v) < 0.005 for v in d["checks"]),
+            check("12 zero checks = 0", len(d["checks"]) == 12 and all(abs(v) < 0.005 for v in d["checks"]),
                   str(d["checks"]))
             check("channel net own/market/social",
                   approx(d["byChannelNet"]["own"], 8090) and approx(d["byChannelNet"]["market"], 10290)
@@ -384,8 +471,8 @@ console.log(JSON.stringify(out));
             check("v3 grade B + break-even/target/safety/actual/CPA/below",
                   d["be"] == ["B", 4, 6.67, 5, 1.67, 50, "below", -350], str(d["be"]))
             check("v3 grade F negative margin", d["gradeF"] == "F")
-            check("v3 backup ad spend/settings round-trip",
-                  d["bk3"] == [3, True, 450, 12], str(d["bk3"]))
+            check("backup ad spend/settings round-trip (now v4)",
+                  d["bk3"] == [4, True, 450, 12], str(d["bk3"]))
             check("v2 backup accepted with ad defaults",
                   d["bk2"] == [True, 0, 25], str(d["bk2"]))
             check("CSV export->import round-trip 18 orders no errors",
@@ -415,6 +502,64 @@ console.log(JSON.stringify(out));
             check("Excel export typed date/number cells dd/mm/yyyy",
                   all(d["xmlTyped"].values()), str(d["xmlTyped"]))
             check("CSV export dates are DD/MM/YYYY only", d["csvDmy"])
+            ct = d["clearingTotal"]
+            check("v4 clearing identity expected=received+pending-variance",
+                  approx(ct["expected"], ct["received"] + ct["pendingExpected"] - ct["variance"])
+                  and approx(ct["clearingBalance"], 2572.50)
+                  and approx(ct["clearingBalance"], ct["pendingExpected"] - ct["variance"]))
+            check("v4 reserve held/released/outstanding/overdue",
+                  approx(ct["reserveHeld"], 240) and approx(ct["reserveReleased"], 80)
+                  and approx(ct["reserveOutstanding"], 160)
+                  and ct["reserveOverdueCount"] == 1 and approx(ct["reserveOverdue"], 100))
+            check("v4 disputes open/won/overdue, remainder earmarked not added",
+                  ct["openDisputeCount"] == 1 and approx(ct["openDisputeAmount"], 80)
+                  and ct["disputeOverdueCount"] == 1 and approx(ct["wonAmount"], 40)
+                  and approx(ct["explainedClearing"], 240)
+                  and approx(ct["clearingRemainder"], 2332.50))
+            check("v4 deposit gap total/recorded/no-deposit/count",
+                  approx(ct["bankDeposited"], 15007.55) and approx(ct["depositGapTotal"], 1736)
+                  and approx(ct["recordedDepositShortfall"], 100)
+                  and approx(ct["receivedNoDeposit"], 1636) and ct["depositGapCount"] == 2)
+            check("v4 clearing per channel own/market/social balances",
+                  approx(d["clearingRows"]["own"]["clearingBalance"], 1256.50)
+                  and approx(d["clearingRows"]["market"]["clearingBalance"], 1316)
+                  and approx(d["clearingRows"]["social"]["clearingBalance"], 0))
+            check("v4 register ids + paid-unshipped memo",
+                  d["regIds"] == ["ORD-1003", "ORD-1004", "ORD-1005", "ORD-1007",
+                                  "ORD-1013", "ORD-1014", "ORD-1016"]
+                  and d["pu"] == {"count": 2, "value": 2790, "expected": 2427.5,
+                                  "oldest": 14, "ids": ["ORD-1014", "ORD-1005"]},
+                  json.dumps(d["pu"]))
+            check("v4 alerts reserve/dispute/deposit/unshipped = 4",
+                  d["v4AlertCount"] == 4, str(d["v4AlertCount"]))
+            check("v4 filters dispute/reserve-overdue/deposit-gap/unshipped",
+                  d["fDisputeOpen"] == ["ORD-1016"] and d["fReserveOverdue"] == ["ORD-1005"]
+                  and d["fDepositGap"] == ["ORD-1004", "ORD-1013"]
+                  and d["fUnshipped"] == ["ORD-1005", "ORD-1014"])
+            check("v4 lost dispute loss separate, net unchanged",
+                  approx(d["lostLoss"], 20) and approx(d["lostNet"], 100))
+            check("v4 validation reserve/dispute cap/none-amount/bad dates/ok",
+                  d["valReserve"] >= 1 and d["valDisputeCap"] >= 1
+                  and d["valDisputeNoneAmt"] >= 1 and d["valBadDates"] >= 2
+                  and d["valV4Ok"] == [], str(d["valV4Ok"]))
+            check("v4 import EN headers + numbered reserve error",
+                  d["impV4"]["n"] == 1 and len(d["impV4"]["errs"]) == 1
+                  and "صف 3" in d["impV4"]["errs"][0]
+                  and d["impV4"]["first"] == [100, 40, "2027-01-05", "open", 80, 850,
+                                              "2026-12-22"],
+                  json.dumps(d["impV4"], ensure_ascii=False))
+            check("v4 import AR headers dispute/reserve/deposit",
+                  d["impArV4"]["n"] == 1 and not d["impArV4"]["errs"]
+                  and d["impArV4"]["first"] == [50, "open", 60, 1150],
+                  json.dumps(d["impArV4"], ensure_ascii=False))
+            check("v4 backup version4 + dispute/reserve round-trip",
+                  d["bk4"] == [4, True, "open", 100], str(d["bk4"]))
+            check("v3 and v2 backups migrate with v4 defaults",
+                  d["bkOld3"] == [True, 0, "none", None]
+                  and d["bkOld2"] == [True, True, 0], str([d["bkOld3"], d["bkOld2"]]))
+            check("backup unsupported version rejected", d["bkBadVer"] is False)
+            check("Excel export v4 sheets + CSV round-trip keeps v4 fields",
+                  d["xmlV4Sheets"] and d["csvV4"])
 
 # ---------- sample-data.csv matches seed ----------
 csv_path = ROOT / "sample-data.csv"
@@ -429,6 +574,10 @@ if csv_path.exists():
     check("sample-data.csv dates are DD/MM/YYYY",
           all(__import__("re").fullmatch(r"\d{2}/\d{2}/\d{4}", r["date"])
               for r in rows))
+    check("csv v4 columns reserve/dispute/deposit",
+          rows[4]["reserveHeld"] == "100" and rows[15]["disputeStatus"] == "open"
+          and rows[12]["bankDeposit"] == "" and rows[3]["bankDeposit"] == "876",
+          str([rows[4], rows[15]]))
     check("csv gross/refund/received match seed totals",
           approx(gross, EXPECTED["gross"]) and approx(refund, EXPECTED["refund"])
           and approx(received, EXPECTED["received"]),
@@ -440,9 +589,12 @@ check("preview.svg is illustration with SAMPLE values",
       "SAMPLE" in svg and "21,850" in svg and "not a screenshot" in svg
       and 'viewBox="0 0 1200 630"' in svg)
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
-check("README live URL + v3 features",
+check("README live URL + v4 features",
       "https://ahmedezzat72.github.io/ecommerce-seller-finance/" in readme
-      and "الإصدار 3 — 29/12/2026" in readme and "درجة" in readme and "استثناءات التحويل" in readme
+      and "الإصدار 4 — 29/12/2026" in readme and "درجة" in readme and "استثناءات التحويل" in readme
+      and "الحساب الوسيط" in readme and "الاحتياطي المحتجز" in readme
+      and "فجوة الإيداع" in readme and "مدفوع ولم يشحن" in readme
+      and "version 4" in readme
       and "أعمار مستحقات القنوات" in readme and "قفل شهر قناة بيع" in readme
       and "يوم/شهر/سنة" in readme)
 check("no shadda in app/readme/workbook/preview",
@@ -461,9 +613,23 @@ from openpyxl import load_workbook  # noqa: E402
 xlsx = ROOT / "ecommerce-seller-finance.xlsx"
 check("workbook exists", xlsx.exists())
 wb = load_workbook(xlsx)
-check("10 sheets in order", wb.sheetnames == ["شرح", "طلبات", "قنوات وعمولات",
-      "مطابقة التحويلات", "استثناءات التحويل", "أعمار مستحقات القنوات",
-      "هامش SKU", "درجة الصنف والإعلان", "لوحة", "فحوصات"], str(wb.sheetnames))
+check("12 sheets Home first guide last", wb.sheetnames == ["الرئيسية", "طلبات",
+      "قنوات وعمولات", "مطابقة التحويلات", "حساب وسيط القنوات", "استثناءات التحويل",
+      "أعمار مستحقات القنوات", "هامش SKU", "درجة الصنف والإعلان", "لوحة",
+      "فحوصات", "دليل الاستخدام"], str(wb.sheetnames))
+check("home links + back links",
+      wb["الرئيسية"]["B6"].hyperlink.location == "'طلبات'!A1"
+      and wb["طلبات"]["AP1"].hyperlink.location == "'الرئيسية'!A1"
+      and wb["دليل الاستخدام"]["B1"].hyperlink.location == "'الرئيسية'!A1"
+      and wb["حساب وسيط القنوات"]["O1"].hyperlink.location == "'الرئيسية'!A1")
+check("orders v4 columns AA-AO + seed values",
+      wb["طلبات"]["AA1"].value == "الاحتياطي المحتجز"
+      and wb["طلبات"]["AE1"].value == "حالة النزاع"
+      and wb["طلبات"]["AO1"].value == "قيمة مذكرة مدفوع ولم يشحن"
+      and wb["طلبات"]["AA6"].value == 100
+      and wb["طلبات"]["AE17"].value == "نزاع مفتوح"
+      and str(wb["طلبات"]["AD6"].value).startswith("=IF")
+      and str(wb["طلبات"]["AN5"].value).startswith("=IF"))
 check("orders v2 columns X/Y/Z + seed values",
       wb["طلبات"]["X1"].value == "حالة المرتجع" and wb["طلبات"]["Y1"].value == "سبب الاستثناء"
       and wb["طلبات"]["Z1"].value == "ملاحظة" and wb["طلبات"]["Y3"].value == "فرق عمولة قناة"
@@ -483,16 +649,20 @@ check("orders formulas INDEX/MATCH commission+gateway",
 check("yellow input / blue formula fills",
       ws["A2"].fill.fgColor.rgb.endswith("FFF2B8")
       and ws["J2"].fill.fgColor.rgb.endswith("DCE9F7"))
-check("data validations present (channel/sku/status/return/reason)",
-      len(ws.data_validations.dataValidation) >= 5)
+check("data validations present (channel/sku/status/return/reason/dispute/reserve)",
+      len(ws.data_validations.dataValidation) >= 8)
 for sheet in ("قنوات وعمولات", "مطابقة التحويلات", "هامش SKU",
+              "حساب وسيط القنوات",
               "استثناءات التحويل", "أعمار مستحقات القنوات"):
     formulas = " ".join(str(c.value) for row in wb[sheet].iter_rows() for c in row
                         if isinstance(c.value, str) and c.value.startswith("="))
     check(f"{sheet} live SUMIFS/COUNTIFS", "SUMIFS" in formulas and "COUNTIFS" in formulas)
 check("dashboard formulas live", str(wb["لوحة"]["B12"].value).startswith("=SUM"))
-check("10 workbook checks formulas", all(str(wb["فحوصات"].cell(row=r, column=2).value).startswith("=")
-                                       for r in range(2, 12)))
+check("14 workbook checks formulas", all(str(wb["فحوصات"].cell(row=r, column=2).value).startswith("=")
+                                       for r in range(2, 16)))
+check("dashboard v4 KPI formulas rows 23-29",
+      all(str(wb["لوحة"].cell(row=r, column=2).value).startswith("=")
+          for r in range(23, 30)))
 import datetime as _dt
 _date_cells = [c for wsx in wb.worksheets for row in wsx.iter_rows() for c in row
                if isinstance(c.value, (_dt.date, _dt.datetime))]
@@ -518,8 +688,8 @@ if soffice:
               (r.stdout + r.stderr)[:400])
         if out.exists():
             wb2 = load_workbook(out, data_only=True)
-            vals = [wb2["فحوصات"].cell(row=r, column=2).value for r in range(2, 12)]
-            check("recalculated 10 checks = 0.00",
+            vals = [wb2["فحوصات"].cell(row=r, column=2).value for r in range(2, 16)]
+            check("recalculated 14 checks = 0.00",
                   all(v is not None and abs(float(v)) < 0.005 for v in vals), str(vals))
             dash = wb2["لوحة"]
             check("recalculated dashboard gross/net/expected/variance/contribution",
@@ -529,6 +699,19 @@ if soffice:
                   and approx(dash["B14"].value, EXPECTED["variance"])
                   and approx(dash["B17"].value, EXPECTED["contribution"]),
                   str([dash[c].value for c in ("B3", "B6", "B12", "B14", "B17")]))
+            check("recalculated dashboard v4 clearing/reserve/dispute/deposit/unshipped",
+                  approx(dash["B23"].value, 2572.50) and approx(dash["B24"].value, 160)
+                  and dash["B25"].value == 1 and approx(dash["B26"].value, 0)
+                  and approx(dash["B27"].value, 1736) and dash["B28"].value == 2
+                  and approx(dash["B29"].value, 2790),
+                  str([dash[c].value for c in ("B23", "B24", "B25", "B26", "B27", "B28", "B29")]))
+            clr_ws = wb2["حساب وسيط القنوات"]
+            check("recalculated clearing sheet total row",
+                  approx(clr_ws["B12"].value, 19316.05) and approx(clr_ws["F12"].value, 2572.50)
+                  and approx(clr_ws["G12"].value, 160) and approx(clr_ws["H12"].value, 80)
+                  and approx(clr_ws["I12"].value, 2332.50) and approx(clr_ws["K12"].value, 1736)
+                  and approx(clr_ws["M12"].value, 2790) and clr_ws["N12"].value == 1,
+                  str([clr_ws[c].value for c in ("B12", "F12", "G12", "H12", "I12", "K12", "M12")]))
             check("recalculated dashboard v2: 1 unexplained, 2 open returns",
                   dash["B21"].value == 1 and dash["B22"].value == 2,
                   str([dash["B21"].value, dash["B22"].value]))
