@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SellerLedger — مالية بائع التجارة الإلكترونية</title>
-<meta name="description" content="نظام عربي RTL لمالية بائع التجارة الإلكترونية لعملك الفعلي: بداية فارغة، طلبات وقنوات، عمولات وبوابات، حساب وسيط لكل قناة مع إثبات رصيد، احتياطي محتجز، سجل نزاعات ورد مدفوعات، فجوة إيداع بنكي، مدفوع ولم يشحن كمذكرة التزام، مطابقة تحويل متوقع مقابل مستلم، أعمار مستحقات، مرتجعات، قفل شهر، هامش SKU، استيراد وتصدير Excel ونسخ احتياطي. بيانات SAMPLE اختيارية للتجربة فقط.">
+<meta name="description" content="نظام عربي RTL لمالية بائع التجارة الإلكترونية لعملك الفعلي: بداية فارغة، طلبات وقنوات، عمولات وبوابات، حساب وسيط لكل قناة مع إثبات رصيد، احتياطي محتجز، سجل نزاعات ورد مدفوعات، فجوة إيداع بنكي، مدفوع ولم يشحن كمذكرة التزام، مطابقة تحويل متوقع مقابل مستلم، تدقيق رسوم فعلي لكل طلب ومطالبات فروق الرسوم، توقع تاريخ التحويل حسب أيام تسوية القناة، مصير المرتجعات وقيمة استردادها، أعمار مستحقات، مرتجعات، قفل شهر، هامش SKU، استيراد وتصدير Excel ونسخ احتياطي. بيانات SAMPLE اختيارية للتجربة فقط.">
 <style>
 :root{
   --bg:#120e2b; --bg2:#1a1440; --card:#211a4d; --card2:#281f5c;
@@ -168,8 +168,8 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
 <div class="wrap">
 <header class="hero">
   <div>
-    <h1 class="brand">Seller<span class="accent">Ledger</span> <span class="badge">الإصدار 4 — 29/12/2026</span></h1>
-    <p class="tagline">تابع مبيعات متجرك الإلكتروني في شاشة واحدة: الطلبات وقنوات البيع وعمولات المنصات ورسوم بوابات الدفع، وقارن التحويل المتوقع من كل قناة بالمبلغ الذي استلمته فعلا، وتابع الفروق والمرتجعات والمبالغ التي لم تصل بعد. تابع الحساب الوسيط لكل قناة والاحتياطي المحتجز ونزاعات رد المدفوعات وفجوة الإيداع البنكي والطلبات المدفوعة ولم تشحن بعد. احسب هامش ربح كل صنف SKU ودرجته، ونقطة تعادل الإعلان ROAS، وأقصى تكلفة إعلان للطلب. يفتح التطبيق فارغا لتدخل بياناتك الحقيقية، وبيانات SAMPLE اختيارية للتجربة فقط.</p>
+    <h1 class="brand">Seller<span class="accent">Ledger</span> <span class="badge">الإصدار 5 — 02/01/2027</span></h1>
+    <p class="tagline">تابع مبيعات متجرك الإلكتروني في شاشة واحدة: الطلبات وقنوات البيع وعمولات المنصات ورسوم بوابات الدفع، وقارن التحويل المتوقع من كل قناة بالمبلغ الذي استلمته فعلا، وتابع الفروق والمرتجعات والمبالغ التي لم تصل بعد. تابع الحساب الوسيط لكل قناة والاحتياطي المحتجز ونزاعات رد المدفوعات وفجوة الإيداع البنكي والطلبات المدفوعة ولم تشحن بعد. دقق العمولة ورسوم البوابة الفعلية من كشف التسوية لكل طلب وتابع مطالبات فروق الرسوم، وتوقع تاريخ كل تحويل منتظر حسب أيام تسوية قناته، وحدد مصير كل مرتجع وقيمة استرداده. احسب هامش ربح كل صنف SKU ودرجته، ونقطة تعادل الإعلان ROAS، وأقصى تكلفة إعلان للطلب. يفتح التطبيق فارغا لتدخل بياناتك الحقيقية، وبيانات SAMPLE اختيارية للتجربة فقط.</p>
     <p class="small" id="modeBar" role="status"></p>
   </div>
   <nav class="hero-links no-print">
@@ -223,6 +223,24 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
         <option value="dispute_overdue">نزاع مفتوح فات استحقاقه</option>
         <option value="deposit_gap">فجوة إيداع بنكي</option>
         <option value="paid_unshipped">مدفوع ولم يشحن (قيد الشحن)</option></select></label>
+    <label class="field">حالة مطالبة فرق الرسوم
+      <select id="fFeeClaim"><option value="">كل الحالات</option>
+        <option value="none">لا مطالبة</option><option value="open">مطالبة مفتوحة</option>
+        <option value="recovered">تم استرداد فرق الرسوم</option>
+        <option value="rejected">تم رفض المطالبة</option></select></label>
+    <label class="field">مصير المرتجع
+      <select id="fDisposition"><option value="">كل المصائر</option>
+        <option value="none">لا مصير بعد</option><option value="pending">بانتظار الفحص</option>
+        <option value="restock">إعادة إلى المخزون</option>
+        <option value="discount">خصم القيمة (بيع مخفض)</option>
+        <option value="writeoff">شطب تالف</option>
+        <option value="supplier">إرجاع إلى المورد</option></select></label>
+    <label class="field">توقع التحويل المنتظر
+      <select id="fPayoutForecast"><option value="">الكل</option>
+        <option value="overdue">متأخر عن التاريخ المتوقع</option>
+        <option value="within7">خلال 7 أيام</option>
+        <option value="days8_14">من 8 إلى 14 يوم</option>
+        <option value="later">بعد 14 يوم</option></select></label>
     <label class="field">حالة التحويل
       <select id="fPayout">
         <option value="">الكل</option>
@@ -247,6 +265,9 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
     <button class="btn" type="button" data-report="returns">طباعة المرتجعات</button>
     <button class="btn" type="button" data-report="clearing">طباعة الحساب الوسيط</button>
     <button class="btn" type="button" data-report="disputes">طباعة الاحتياطي والنزاعات</button>
+    <button class="btn" type="button" data-report="feeAudit">طباعة تدقيق الرسوم</button>
+    <button class="btn" type="button" data-report="payoutForecast">طباعة توقع التحويلات</button>
+    <button class="btn" type="button" data-report="returnDisposition">طباعة مصير المرتجعات</button>
     <button class="btn" type="button" id="btnReset">تجربة بيانات SAMPLE</button>
     <button class="btn danger" type="button" id="btnClear">مسح كل البيانات</button>
   </div>
@@ -266,11 +287,12 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
     <li><strong>أعمار مستحقات القنوات:</strong> الطلبات التي لم يصل تحويلها تظهر بقيمتها المتوقعة، موزعة حسب مدة انتظارها من تاريخ الطلب حتى التاريخ المختار. تابع الطلبات الأقدم مع القناة أولا.</li>
     <li><strong>المرتجعات:</strong> كل طلب مرتجع أو مسترد له حالة متابعة وملاحظة اختيارية. يمكنك تغيير الحالة من جدول المرتجعات.</li>
     <li><strong>قفل شهر لقناة بيع:</strong> بعد مراجعة شهر معين لقناة بيع، اقفله من قسم «قفل شهر لقناة بيع». بعد القفل لن تستطيع إضافة طلب أو تعديله أو حذفه أو تصنيف فرقه داخل هذا الشهر حتى تفك القفل بنفسك.</li>
-    <li><strong>الاستيراد:</strong> استورد ملف Excel بصيغة .xlsx أو ملف CSV بعناوين أعمدة عربية أو إنجليزية: رقم الطلب، التاريخ، قناة البيع، SKU، الكمية، سعر الوحدة، تكلفة الوحدة، المبلغ المسترد، الشحن المحصل، تكلفة الشحن، حالة الطلب، التحويل المستلم. اكتب التواريخ يوم/شهر/سنة مثل 29/12/2026، وستقبل أيضا صيغة سنة-شهر-يوم وتواريخ Excel الحقيقية. ستظهر معاينة والأخطاء مرقمة برقم الصف، والصفوف الخاطئة لن تستورد. بعد تأكيدك ستستبدل الطلبات المستوردة طلباتك الحالية.</li>
-    <li><strong>تنزيل التقارير:</strong> نزل تقرير Excel منسقا فيه ملخص وطلبات ومطابقة قنوات واستثناءات وأعمار مستحقات ومرتجعات وهامش كل SKU. ينشأ التقرير على جهازك بدون إنترنت، والتواريخ فيه خلايا تاريخ حقيقية بصيغة يوم/شهر/سنة والأرقام أرقام حقيقية. يمكنك أيضا تنزيل الطلبات CSV أو طباعة الاستثناءات والأعمار والمرتجعات. ويمكنك إعادة استيراد تقرير Excel نفسه، وستبقى الإجماليات كما هي.</li>
-    <li><strong>النسخة الاحتياطية ومسح البيانات:</strong> نزل نسخة احتياطية JSON واحتفظ بها، واستعدها عند الحاجة. يتحقق التطبيق من النسخة كاملة قبل أن يستبدل بياناتك. زر «مسح كل البيانات» يطلب تأكيدين وكتابة كلمة «مسح».</li>
+    <li><strong>الاستيراد:</strong> استورد ملف Excel بصيغة .xlsx أو ملف CSV بعناوين أعمدة عربية أو إنجليزية: رقم الطلب، التاريخ، قناة البيع، SKU، الكمية، سعر الوحدة، تكلفة الوحدة، المبلغ المسترد، الشحن المحصل، تكلفة الشحن، حالة الطلب، التحويل المستلم، والعمولة ورسوم البوابة الفعلية وحالة مطالبة الرسوم ومصير المرتجع وقيمة استرداده ومناولته إن وجدت. اكتب التواريخ يوم/شهر/سنة مثل 29/12/2026، وستقبل أيضا صيغة سنة-شهر-يوم وتواريخ Excel الحقيقية. ستظهر معاينة والأخطاء مرقمة برقم الصف، والصفوف الخاطئة لن تستورد. بعد تأكيدك ستستبدل الطلبات المستوردة طلباتك الحالية.</li>
+    <li><strong>تنزيل التقارير:</strong> نزل تقرير Excel منسقا فيه طلبات وتدقيق رسوم وتوقع تحويلات ومصير مرتجعات وحساب وسيط ومطابقة قنوات واستثناءات وأعمار مستحقات ومرتجعات وهامش كل SKU ثم ملخص ثم دليل استخدام أخيرا. ينشأ التقرير على جهازك بدون إنترنت، والتواريخ فيه خلايا تاريخ حقيقية بصيغة يوم/شهر/سنة والأرقام أرقام حقيقية. يمكنك أيضا تنزيل الطلبات CSV أو طباعة الاستثناءات والأعمار والمرتجعات وتدقيق الرسوم وتوقع التحويلات ومصير المرتجعات. ويمكنك إعادة استيراد تقرير Excel نفسه، وستبقى الإجماليات كما هي.</li>
+    <li><strong>النسخة الاحتياطية ومسح البيانات:</strong> نزل نسخة احتياطية JSON بالإصدار 5 واحتفظ بها، واستعدها عند الحاجة، وتقبل أيضا نسخ الإصدارات 2 و3 و4 بقيم افتراضية للحقول الجديدة. يتحقق التطبيق من النسخة كاملة قبل أن يستبدل بياناتك. زر «مسح كل البيانات» يطلب تأكيدين وكتابة كلمة «مسح».</li>
     <li><strong>درجة الصنف والإعلان:</strong> درجة كل صنف تحسب من هامش مساهمته بعد تكلفة البضاعة والرسوم وصافي تكلفة الشحن والمرتجعات، لا من سعر المنتج وحده. نقطة تعادل الإعلان ROAS = صافي المبيعات ÷ هامش المساهمة قبل الإعلان، وأقصى تكلفة إعلان للطلب CPA = هامش المساهمة ÷ عدد الطلبات. أدخل إنفاق الإعلان لكل SKU في قسم الدرجة، وحدد الربح المستهدف وهامش الأمان. سيظهر الحكم: تحت التعادل، أو بين التعادل والهدف، أو فوق الهدف. التعادل هنا يغطي التكاليف المتغيرة فقط، ولا يشمل التكاليف الثابتة.</li>
     <li><strong>الحساب الوسيط والاحتياطي والنزاعات والإيداع (الإصدار 4):</strong> لكل قناة حساب وسيط يثبت أن التحويل المتوقع الكلي = المستلم + بانتظار التحويل − فرق التحويل، وأن رصيد الوسيط المتبقي = المتوقع − المستلم = بانتظار التحويل − فرق التحويل. الاحتياطي المحتجز مبلغ حجزته القناة أو البوابة من التسوية، والمفرج عنه ما عاد إليك، والمتبقي = المحتجز − المفرج عنه، وينبهك التطبيق إذا فات تاريخ الإفراج المتوقع وما زال هناك متبق. سجل النزاع على الطلب نفسه: مفتوح أو تم كسبه أو تمت خسارته، مع المبلغ والرسوم وتاريخ الاستحقاق والمسؤول والخطوة التالية. النزاع المفتوح يعزل في الحساب الوسيط ولا يغير صافي المبيعات، والمكسب يعني أن المبلغ استرد ودخل في المستلم، والخسارة تظهر منفصلة بمبلغ النزاع + رسومه. سجل مبلغ الإيداع البنكي وتاريخه لكل طلب وصل تحويله، وفجوة الإيداع = المستلم − المودع في البنك، وهي مختلفة عن فرق التحويل. تنبيه مهم لطريقة التسجيل: الاحتياطي المتبقي ومبلغ النزاع المفتوح يجب أن يكونا مبلغين محجوزين أو مخصومين فعلا داخل بانتظار التحويل أو عجز المستلم، لا مبلغين إضافيين فوقهما، حتى لا يحسبا مرتين. الطلبات قيد الشحن تظهر في لوحة «مدفوع ولم يشحن» كمذكرة التزام بقيمتها وعددها وعمرها، ولا تعتبر إيرادا مكتملا، ولا تغير هذه اللوحة أي إجمالي آخر.</li>
+    <li><strong>تدقيق الرسوم وتوقع التحويل ومصير المرتجعات (الإصدار 5):</strong> سجل العمولة الفعلية ورسوم بوابة الدفع الفعلية من كشف التسوية لكل طلب، واتركهما فارغين إذا لم تسجلا بعد، فالفارغ لا يعني صفرا. فرق كل رسم = الفعلي − المتوقع، والمبلغ القابل للمطالبة هو الجزء الموجب فقط، وتابع كل مطالبة بمسؤول وتاريخ استحقاق. فرق الرسوم تفسير محتمل لفرق التحويل، ولا يغير صافي المبيعات ولا التحويل المتوقع حتى لا يحسب مرتين، وهو سبب تحقيق وليس إثبات زيادة. حدد أيام تسوية كل قناة من قسم نسب القنوات، وسيكون تاريخ التحويل المتوقع = تاريخ الطلب + أيام التسوية، وهو تقدير إداري للمتابعة وليس وعدا من القناة، ولوحة التوقع تقسم المنتظر إلى متأخر عن التاريخ المتوقع وخلال 7 أيام ومن 8 إلى 14 يوم وبعد ذلك. لكل مرتجع حدد مصيره بعد الفحص: إعادة إلى المخزون أو خصم القيمة أو شطب تالف أو إرجاع إلى المورد، مع قيمة الاسترداد وتكلفة المناولة. خسارة المصير = تكلفة المرتجع − قيمة الاسترداد عند خصم القيمة أو الشطب فقط وتدخل تكلفة البضاعة المباعة فتتأثر المساهمة بصدق، وإعادة المخزون وبانتظار الفحص والإرجاع للمورد لا تدخل تكلفة البضاعة، وقيمة استرداد المورد متوقعة كمذكرة. تكلفة المناولة تظهر منفصلة، وإجمالي تكلفة المصير = خسارة المصير + المناولة. الاسترداد الجزئي بلا مرتجع لا يغير المخزون.</li>
     <li><strong>ما لا يفعله التطبيق:</strong> التطبيق يتابع الطلبات والتحويلات والهامش فقط، وكل طلب فيه صنف واحد. لا يحسب ضرائب ولا يعد إقرارات ولا يقوم بإقفال شهري كامل. بياناتك محفوظة في هذا المتصفح فقط، فاحتفظ بنسخ احتياطية.</li>
   </ol>
 </section>
@@ -320,6 +342,27 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
   <h2>مدفوع ولم يشحن — مذكرة التزام <span class="sub">طلبات قيد الشحن: قيمة وعدد وعمر، وليست إيرادا مكتملا</span></h2>
   <div class="table-wrap"><table id="unshippedTable"></table></div>
   <p class="small" id="unshippedInfo"></p>
+</section>
+
+<section aria-label="تدقيق الرسوم">
+  <h2>تدقيق الرسوم الفعلية لكل طلب <span class="sub">الفعلي من كشف التسوية مقابل المتوقع، والفارغ غير مسجل ولا يفترض صفرا</span></h2>
+  <div class="table-wrap"><table id="feeAuditTable"></table></div>
+  <p class="small" id="feeAuditInfo"></p>
+  <p class="small">فرق الرسوم تفسير محتمل لفرق التحويل، ولا يغير صافي المبيعات ولا التحويل المتوقع حتى لا يحسب مرتين. الفرق سبب تحقيق وليس إثبات زيادة، والمبلغ القابل للمطالبة هو الجزء الموجب فقط.</p>
+</section>
+
+<section aria-label="توقع التحويلات">
+  <h2>توقع التحويلات المنتظرة <span class="sub">تاريخ الطلب + أيام تسوية القناة</span></h2>
+  <div class="table-wrap"><table id="payoutForecastTable"></table></div>
+  <p class="small" id="payoutForecastInfo"></p>
+  <p class="small">التاريخ المتوقع تقدير إداري للمتابعة وليس وعدا من القناة.</p>
+</section>
+
+<section aria-label="مصير المرتجعات">
+  <h2>مصير المرتجعات وقيمة الاسترداد <span class="sub">فحص ثم إعادة مخزون أو خصم قيمة أو شطب أو إرجاع للمورد</span></h2>
+  <div class="table-wrap"><table id="returnDispositionTable"></table></div>
+  <p class="small" id="returnDispositionInfo"></p>
+  <p class="small">خسارة المصير عند خصم القيمة أو الشطب فقط تدخل تكلفة البضاعة المباعة. قيمة استرداد الإرجاع للمورد متوقعة كمذكرة، وتكلفة المناولة منفصلة عن المساهمة.</p>
 </section>
 
 <section aria-label="استثناءات التحويل">
@@ -432,6 +475,24 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
       <label class="field">الخطوة التالية في النزاع<input id="oDisputeNextAction" type="text" placeholder="اختيارية"></label>
       <label class="field">مبلغ الإيداع البنكي (اتركه فارغا إذا لم يودع بعد)<input id="oBankDeposit" type="number" step="0.01" placeholder="فارغ = لم يودع بعد"></label>
       <label class="field">تاريخ الإيداع البنكي<input id="oBankDepositDate" type="date"></label>
+      <label class="field">العمولة الفعلية من كشف التسوية (فارغ = غير مسجلة)<input id="oActualCommission" type="number" min="0" step="0.01" placeholder="فارغ = غير مسجلة"></label>
+      <label class="field">رسوم بوابة الدفع الفعلية من كشف التسوية (فارغ = غير مسجلة)<input id="oActualGatewayFee" type="number" min="0" step="0.01" placeholder="فارغ = غير مسجلة"></label>
+      <label class="field">حالة مطالبة فرق الرسوم
+        <select id="oFeeClaimStatus"><option value="none">لا مطالبة</option>
+          <option value="open">مطالبة مفتوحة</option>
+          <option value="recovered">تم استرداد فرق الرسوم</option>
+          <option value="rejected">تم رفض المطالبة</option></select></label>
+      <label class="field">مسؤول متابعة مطالبة الرسوم<input id="oFeeClaimOwner" type="text" placeholder="اختياري"></label>
+      <label class="field">تاريخ استحقاق مطالبة الرسوم<input id="oFeeClaimDueDate" type="date"></label>
+      <label class="field">مصير المرتجع (للطلب المرتجع فقط)
+        <select id="oReturnDisposition"><option value="none">لا مصير بعد</option>
+          <option value="pending">بانتظار الفحص</option>
+          <option value="restock">إعادة إلى المخزون</option>
+          <option value="discount">خصم القيمة (بيع مخفض)</option>
+          <option value="writeoff">شطب تالف</option>
+          <option value="supplier">إرجاع إلى المورد</option></select></label>
+      <label class="field">قيمة استرداد المرتجع<input id="oReturnRecoveryValue" type="number" min="0" step="0.01" value="0"></label>
+      <label class="field">تكلفة مناولة المرتجع<input id="oReturnHandlingCost" type="number" min="0" step="0.01" value="0"></label>
       <label class="field">ملاحظة مرتجع / استثناء<input id="oNote" type="text" placeholder="اختيارية"></label>
     </div>
     <p class="small msg" id="formMsg" role="status"></p>
@@ -440,7 +501,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
       <button class="btn" type="button" id="btnCancelEdit" hidden>إلغاء التعديل</button>
     </div>
   </form>
-  <h2 style="margin-top:22px">نسب عمولات القنوات ورسوم بوابات الدفع <span class="sub">عدل النسب وسيعاد الحساب فورا</span></h2>
+  <h2 style="margin-top:22px">نسب عمولات القنوات ورسوم بوابات الدفع وأيام التسوية <span class="sub">عدل النسب وأيام التسوية وسيعاد الحساب فورا</span></h2>
   <div class="form-grid" id="rateForm"></div>
   <p class="small">تعديل نسبة أي قناة يعيد حساب كل طلباتها فورا، حتى طلبات الشهور المقفلة. القفل يمنع تعديل الطلبات نفسها، ولا يمنع إعادة الحساب. نزل نسخة احتياطية JSON قبل تغيير نسب شهر مقفل.</p>
 </section>
@@ -456,7 +517,7 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
 </section>
 
 <footer>
-  <p><strong>SellerLedger الإصدار 4 — 29/12/2026</strong> أعده المحاسب أحمد عزت أحمد
+  <p><strong>SellerLedger الإصدار 5 — 02/01/2027</strong> أعده المحاسب أحمد عزت أحمد
   (تقارير مالية، قوائم أرباح وخسائر ومطابقة إيرادات، وأنظمة Excel) — القاهرة وعن بعد (Cairo &amp; Remote).
   بيانات SAMPLE اختيارية للتجربة فقط وبياناتك تبقى في متصفحك. أنشئت نسخة الويب بمساعدة الذكاء الاصطناعي، وهذا ليس ادعاء خبرة في البرمجة.</p>
   <p>المحفظة: <a href="https://ahmedezzat72.github.io/">ahmedezzat72.github.io</a> ·
@@ -481,10 +542,28 @@ html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="m
                 = expectedPayout - cogs
 */
 var CHANNELS = [
-  { id:"own",    name:"متجر خاص SAMPLE",    commissionPct:0,    gatewayPct:0.025 },
-  { id:"market", name:"منصة بيع SAMPLE",    commissionPct:0.12, gatewayPct:0 },
-  { id:"social", name:"قناة اجتماعية SAMPLE", commissionPct:0.05, gatewayPct:0.018 }
+  { id:"own",    name:"متجر خاص SAMPLE",    commissionPct:0,    gatewayPct:0.025, settlementDays:3 },
+  { id:"market", name:"منصة بيع SAMPLE",    commissionPct:0.12, gatewayPct:0,     settlementDays:14 },
+  { id:"social", name:"قناة اجتماعية SAMPLE", commissionPct:0.05, gatewayPct:0.018, settlementDays:7 }
 ];
+var DEFAULT_SETTLEMENT_DAYS = { own:3, market:14, social:7 };
+function settlementDaysFor(channel){
+  var v = channel ? channel.settlementDays : undefined;
+  if (v!==null && v!==undefined && v!=="" && isFinite(Number(v))
+      && Math.floor(Number(v))===Number(v) && Number(v)>=0 && Number(v)<=90)
+    return Number(v);
+  var id = channel ? channel.id : "";
+  return DEFAULT_SETTLEMENT_DAYS[id]!==undefined ? DEFAULT_SETTLEMENT_DAYS[id] : 7;
+}
+function normalizeChannel(c){
+  c=c||{}; var out={}; for (var k in c) out[k]=c[k];
+  out.settlementDays=settlementDaysFor(c); return out;
+}
+var FEE_CLAIM_STATUSES = { none:"لا مطالبة", open:"مطالبة مفتوحة",
+  recovered:"تم استرداد فرق الرسوم", rejected:"تم رفض المطالبة" };
+var RETURN_DISPOSITIONS = { none:"لا مصير بعد", pending:"بانتظار الفحص",
+  restock:"إعادة إلى المخزون", discount:"خصم القيمة (بيع مخفض)",
+  writeoff:"شطب تالف", supplier:"إرجاع إلى المورد" };
 var SKUS = [
   { sku:"SKU-A", name:"سماعات لاسلكية SAMPLE", category:"إلكترونيات", price:1200, cost:720 },
   { sku:"SKU-B", name:"حقيبة ظهر SAMPLE",      category:"إكسسوارات",  price:850,  cost:460 },
@@ -498,7 +577,7 @@ var STATUS_LABELS = { delivered:"تم التسليم", returned:"مرتجع", re
 var DISPUTE_STATUSES = { none:"لا نزاع", open:"نزاع مفتوح", won:"نزاع تم كسبه", lost:"نزاع تمت خسارته" };
 var DEPOSIT_GAP_DAYS = 7;
 function numOr(v,d){ var n=Number(v); return (v===null||v===undefined||v===""||!isFinite(n)) ? d : n; }
-function normalizeOrderV4(o){
+function normalizeOrderV5(o){
   o=o||{};
   return {
     reserveHeld:numOr(o.reserveHeld,0), reserveReleased:numOr(o.reserveReleased,0),
@@ -508,14 +587,25 @@ function normalizeOrderV4(o){
     disputeDate:String(o.disputeDate||""), disputeDueDate:String(o.disputeDueDate||""),
     disputeOwner:String(o.disputeOwner||""), disputeNextAction:String(o.disputeNextAction||""),
     bankDeposit:(o.bankDeposit===null||o.bankDeposit===undefined||o.bankDeposit==="")?null:numOr(o.bankDeposit,null),
-    bankDepositDate:String(o.bankDepositDate||"") };
+    bankDepositDate:String(o.bankDepositDate||""),
+    actualCommission:(o.actualCommission===null||o.actualCommission===undefined||o.actualCommission==="")?null:numOr(o.actualCommission,null),
+    actualGatewayFee:(o.actualGatewayFee===null||o.actualGatewayFee===undefined||o.actualGatewayFee==="")?null:numOr(o.actualGatewayFee,null),
+    feeClaimStatus:FEE_CLAIM_STATUSES[o.feeClaimStatus]?o.feeClaimStatus:"none",
+    feeClaimOwner:String(o.feeClaimOwner||""),
+    feeClaimDueDate:String(o.feeClaimDueDate||""),
+    returnDisposition:RETURN_DISPOSITIONS[o.returnDisposition]?o.returnDisposition
+      :(o.status==="returned"?"pending":"none"),
+    returnRecoveryValue:numOr(o.returnRecoveryValue,0),
+    returnHandlingCost:numOr(o.returnHandlingCost,0) };
 }
-function withV4Defaults(o){ var out={}; for(var k in o) out[k]=o[k];
-  var v=normalizeOrderV4(o); for(var k2 in v) out[k2]=v[k2]; return out; }
+function normalizeOrderV4(o){ return normalizeOrderV5(o); }
+function withV5Defaults(o){ var out={}; for(var k in o) out[k]=o[k];
+  var v=normalizeOrderV5(o); for(var k2 in v) out[k2]=v[k2]; return out; }
+function withV4Defaults(o){ return withV5Defaults(o); }
 function r2(n){ return Math.round((Number(n)||0)*100)/100; }
 function channelById(channels,id){
   for (var i=0;i<channels.length;i++) if (channels[i].id===id) return channels[i];
-  return { id:id, name:id, commissionPct:0, gatewayPct:0 };
+  return { id:id, name:id, commissionPct:0, gatewayPct:0, settlementDays:settlementDaysFor({id:id}) };
 }
 function skuById(sku){
   for (var i=0;i<SKUS.length;i++) if (SKUS[i].sku===sku) return SKUS[i];
@@ -539,7 +629,12 @@ function enrichOrder(o, channels){
   var expected = r2(net + shipCharged - commission - gateway - shipCost);
   var received = (o.received === null || o.received === undefined || o.received === "") ? null : r2(o.received);
   var variance = received === null ? null : r2(received - expected);
-  var cogs = o.status === "returned" ? 0 : r2(o.qty * o.unitCost);
+  var v5pre = normalizeOrderV5(o);
+  var returnCost = o.status === "returned" ? r2(o.qty * o.unitCost) : 0;
+  var dispositionLoss = (o.status==="returned"
+      && (v5pre.returnDisposition==="discount" || v5pre.returnDisposition==="writeoff"))
+    ? r2(returnCost - r2(v5pre.returnRecoveryValue)) : 0;
+  var cogs = o.status === "returned" ? dispositionLoss : r2(o.qty * o.unitCost);
   var contribution = r2(net - cogs - commission - gateway - (shipCost - shipCharged));
   var payoutState = received === null ? "pending"
     : variance < -0.01 ? "shortfall" : variance > 0.01 ? "overpaid" : "matched";
@@ -566,6 +661,30 @@ function enrichOrder(o, channels){
   out.bankDepositDate=v4.bankDepositDate;
   out.depositGap=(received!==null&&out.bankDeposit!==null)?r2(received-out.bankDeposit):null;
   out.paidUnshippedValue=o.status==="shipped"?r2(net+shipCharged):0;
+  /* v5 fee audit: actual null = not recorded from settlement statement,
+     never assumed zero. Fee difference explains payout variance; it does
+     not change net sales or expected payout (no double counting). */
+  out.actualCommission=v5pre.actualCommission===null?null:r2(v5pre.actualCommission);
+  out.actualGatewayFee=v5pre.actualGatewayFee===null?null:r2(v5pre.actualGatewayFee);
+  out.commissionDiff=out.actualCommission===null?null:r2(out.actualCommission-commission);
+  out.gatewayDiff=out.actualGatewayFee===null?null:r2(out.actualGatewayFee-gateway);
+  out.feeDiffTotal=(out.commissionDiff===null&&out.gatewayDiff===null)?null
+    :r2((out.commissionDiff||0)+(out.gatewayDiff||0));
+  out.feeClaimable=r2(Math.max(out.commissionDiff||0,0)+Math.max(out.gatewayDiff||0,0));
+  out.feeAudited=(out.actualCommission!==null&&out.actualGatewayFee!==null);
+  out.feePartiallyAudited=(!out.feeAudited
+    &&(out.actualCommission!==null||out.actualGatewayFee!==null));
+  out.feeClaimStatus=v5pre.feeClaimStatus; out.feeClaimOwner=v5pre.feeClaimOwner;
+  out.feeClaimDueDate=v5pre.feeClaimDueDate;
+  /* v5 payout forecast: administrative estimate, not a channel promise */
+  out.settlementDays=settlementDaysFor(ch);
+  out.expectedPayoutDate=isValidDate(o.date)?addDays(o.date,out.settlementDays):"";
+  /* v5 return disposition */
+  out.returnDisposition=v5pre.returnDisposition;
+  out.returnRecoveryValue=r2(v5pre.returnRecoveryValue);
+  out.returnHandlingCost=r2(v5pre.returnHandlingCost);
+  out.returnCost=returnCost; out.dispositionLoss=dispositionLoss;
+  out.dispositionTotalCost=r2(dispositionLoss+out.returnHandlingCost);
   return out;
 }
 function seedData(todayStr){
@@ -633,6 +752,28 @@ function seedData(todayStr){
     if (o.id==="ORD-1013"){ o.bankDeposit=null; o.bankDepositDate=""; }
     if (o.id==="ORD-1004"){ o.bankDeposit=r2(o.received-100); }
   });
+  orders.forEach(function(o){
+    /* v5 SAMPLE: actual fees = expected for received orders, except
+       ORD-1002 commission +45 and ORD-1009 gateway +20, matching their
+       payout variances. Pending orders stay null (not recorded). */
+    var en=enrichOrder(o,CHANNELS);
+    if (o.received!==null && o.received!==undefined){
+      o.actualCommission=en.commission; o.actualGatewayFee=en.gateway;
+    } else { o.actualCommission=null; o.actualGatewayFee=null; }
+    o.feeClaimStatus="none"; o.feeClaimOwner=""; o.feeClaimDueDate="";
+    if (o.id==="ORD-1002"){ o.actualCommission=r2(en.commission+45);
+      o.feeClaimStatus="open"; o.feeClaimOwner="البائع SAMPLE";
+      o.feeClaimDueDate=addDays(todayStr,-1); }
+    if (o.id==="ORD-1009"){ o.actualGatewayFee=r2(en.gateway+20);
+      o.feeClaimStatus="open"; o.feeClaimOwner="البائع SAMPLE";
+      o.feeClaimDueDate=addDays(todayStr,7); }
+    o.returnDisposition = o.status==="returned" ? "pending" : "none";
+    o.returnRecoveryValue=0; o.returnHandlingCost=0;
+    if (o.id==="ORD-1008"){ o.returnDisposition="restock";
+      o.returnRecoveryValue=en.returnCost; o.returnHandlingCost=25; }
+    if (o.id==="ORD-1015"){ o.returnDisposition="pending";
+      o.returnRecoveryValue=0; o.returnHandlingCost=0; }
+  });
   return { channels: JSON.parse(JSON.stringify(CHANNELS)), skus: SKUS, orders: orders,
     lockedMonths: [], mode: "sample", adSpend:{"SKU-A":450,"SKU-D":900,"SKU-G":300}, adSettings:{targetProfitPct:10,safetyPct:25} };
 }
@@ -650,6 +791,15 @@ function filterOrders(orders, f, channels){
     if (f.exception && !(o.variance!==null && Math.abs(o.variance)>0.01
         && reasonOf(o)===f.exception)) return false;
     if (f.dispute && o.disputeStatus !== f.dispute) return false;
+    if (f.feeClaim && o.feeClaimStatus !== f.feeClaim) return false;
+    if (f.returnDisposition && o.returnDisposition !== f.returnDisposition) return false;
+    if (f.payoutForecast){
+      if (o.received!==null) return false;
+      var fAsOf=f.asOf||o.date;
+      var until=daysBetween(fAsOf,o.expectedPayoutDate);
+      var bucket=until<0?"overdue":until<=7?"within7":until<=14?"days8_14":"later";
+      if (bucket!==f.payoutForecast) return false;
+    }
     if (f.clearingFlag){
       var asOf=f.asOf||o.date, flag=f.clearingFlag, hit=false;
       if (flag==="reserve_outstanding") hit=o.reserveOutstanding>0.01;
@@ -879,6 +1029,172 @@ function v4Alerts(enriched,asOfISO){
       +" ج (مبلغ النزاع + رسومه) وتظهر منفصلة عن صافي المبيعات."});
   return out;
 }
+/* ===== v5 fee audit / payout forecast / return disposition (pure) =====
+   Fee difference (actual - expected, recorded fees only) is a possible
+   explanation of payout variance. It never changes net sales or expected
+   payout, so it is never counted twice. A difference is a reason to
+   investigate, not proof of overcharging.
+   Expected payout date = order date + channel settlement days. It is an
+   administrative estimate for follow-up, not a promise by the channel.
+   Return disposition: discount/writeoff loss (return cost - recovery)
+   enters COGS; restock/pending/supplier do not. Supplier recovery is an
+   expected memo amount. Handling cost is shown separately and is not in
+   contribution. Partial refund without a return changes no inventory. */
+function feeAuditReport(enriched,asOfISO){
+  var t={ orders:0, audited:0, partiallyAudited:0, unaudited:0,
+    expectedCommissionRecorded:0, actualCommission:0, commissionDiff:0,
+    commissionClaimable:0, commissionNegative:0,
+    expectedGatewayRecorded:0, actualGatewayFee:0, gatewayDiff:0,
+    gatewayClaimable:0, gatewayNegative:0,
+    expectedFeesRecorded:0, actualFeesRecorded:0, totalDiff:0,
+    claimable:0, negativeDiff:0,
+    openClaims:0, openClaimAmount:0, overdueClaims:0, overdueClaimAmount:0,
+    recoveredClaims:0, rejectedClaims:0, unclaimedPositive:0,
+    unclaimedPositiveAmount:0 };
+  var rows=[];
+  (enriched||[]).forEach(function(o){
+    t.orders++;
+    if (o.feeAudited) t.audited++;
+    else if (o.feePartiallyAudited) t.partiallyAudited++;
+    else t.unaudited++;
+    if (o.actualCommission!==null&&o.actualCommission!==undefined){
+      t.expectedCommissionRecorded+=o.commission; t.actualCommission+=o.actualCommission;
+      t.commissionDiff+=o.commissionDiff;
+      if (o.commissionDiff>0) t.commissionClaimable+=o.commissionDiff;
+      else t.commissionNegative+=o.commissionDiff; }
+    if (o.actualGatewayFee!==null&&o.actualGatewayFee!==undefined){
+      t.expectedGatewayRecorded+=o.gateway; t.actualGatewayFee+=o.actualGatewayFee;
+      t.gatewayDiff+=o.gatewayDiff;
+      if (o.gatewayDiff>0) t.gatewayClaimable+=o.gatewayDiff;
+      else t.gatewayNegative+=o.gatewayDiff; }
+    if (o.feeClaimStatus==="open"){ t.openClaims++; t.openClaimAmount+=o.feeClaimable;
+      if (o.feeClaimDueDate&&asOfISO&&o.feeClaimDueDate<asOfISO){
+        t.overdueClaims++; t.overdueClaimAmount+=o.feeClaimable; } }
+    if (o.feeClaimStatus==="recovered") t.recoveredClaims++;
+    if (o.feeClaimStatus==="rejected") t.rejectedClaims++;
+    if (o.feeClaimable>0.01&&o.feeClaimStatus==="none"){
+      t.unclaimedPositive++; t.unclaimedPositiveAmount+=o.feeClaimable; }
+    if (o.actualCommission!==null&&o.actualCommission!==undefined
+        ||o.actualGatewayFee!==null&&o.actualGatewayFee!==undefined
+        ||o.feeClaimStatus!=="none"){
+      var out={}; for(var k in o) out[k]=o[k];
+      out.claimOverdue=o.feeClaimStatus==="open"&&!!o.feeClaimDueDate
+        &&!!asOfISO&&o.feeClaimDueDate<asOfISO;
+      rows.push(out); }
+  });
+  ["expectedCommissionRecorded","actualCommission","commissionDiff",
+   "commissionClaimable","commissionNegative","expectedGatewayRecorded",
+   "actualGatewayFee","gatewayDiff","gatewayClaimable","gatewayNegative",
+   "openClaimAmount","overdueClaimAmount","unclaimedPositiveAmount"]
+   .forEach(function(k){ t[k]=r2(t[k]); });
+  t.expectedFeesRecorded=r2(t.expectedCommissionRecorded+t.expectedGatewayRecorded);
+  t.actualFeesRecorded=r2(t.actualCommission+t.actualGatewayFee);
+  t.totalDiff=r2(t.commissionDiff+t.gatewayDiff);
+  t.claimable=r2(t.commissionClaimable+t.gatewayClaimable);
+  t.negativeDiff=r2(t.commissionNegative+t.gatewayNegative);
+  rows.sort(function(a,b){ return (b.feeDiffTotal||0)-(a.feeDiffTotal||0); });
+  return { total:t, rows:rows, asOf:asOfISO||"" };
+}
+var PAYOUT_FORECAST_BUCKETS=[
+  {key:"overdue",label:"متأخر عن التاريخ المتوقع"},
+  {key:"within7",label:"خلال 7 أيام"},
+  {key:"days8_14",label:"من 8 إلى 14 يوم"},
+  {key:"later",label:"بعد 14 يوم"}];
+function payoutForecastBucket(daysUntil){
+  if (daysUntil<0) return "overdue";
+  if (daysUntil<=7) return "within7";
+  if (daysUntil<=14) return "days8_14";
+  return "later";
+}
+function payoutForecastReport(enriched,asOfISO){
+  var buckets=PAYOUT_FORECAST_BUCKETS.map(function(b){
+    return {key:b.key,label:b.label,count:0,amount:0}; });
+  var byKey={}; buckets.forEach(function(b){ byKey[b.key]=b; });
+  var rows=[];
+  (enriched||[]).forEach(function(o){
+    if (o.received!==null&&o.received!==undefined) return;
+    var until=asOfISO?daysBetween(asOfISO,o.expectedPayoutDate):0;
+    var key=payoutForecastBucket(until), b=byKey[key];
+    b.count++; b.amount=r2(b.amount+o.expected);
+    var out={}; for(var k in o) out[k]=o[k];
+    out.daysUntilExpected=until; out.forecastBucket=key; rows.push(out);
+  });
+  rows.sort(function(a,b){ return a.expectedPayoutDate<b.expectedPayoutDate?-1:1; });
+  return { buckets:buckets, rows:rows, asOf:asOfISO||"",
+    count:rows.length,
+    total:r2(buckets.reduce(function(a,b){ return a+b.amount; },0)),
+    overdue:byKey.overdue, within7:byKey.within7,
+    days8_14:byKey.days8_14, later:byKey.later };
+}
+function returnDispositionReport(enriched){
+  var by={}; Object.keys(RETURN_DISPOSITIONS).forEach(function(k){
+    by[k]={key:k,label:RETURN_DISPOSITIONS[k],count:0,returnCost:0,
+      recoveryValue:0,dispositionLoss:0,handlingCost:0}; });
+  var t={ count:0, returnCost:0, recoveryValue:0, dispositionLoss:0,
+    handlingCost:0, totalDispositionCost:0, pendingInspection:0,
+    noDisposition:0, supplierRecoveryExpected:0, pendingRecoveryExpected:0,
+    discountWriteoffCost:0, discountWriteoffRecovery:0 };
+  var rows=[];
+  (enriched||[]).forEach(function(o){
+    if (o.status!=="returned") return;
+    var b=by[o.returnDisposition]||by.none;
+    b.count++; b.returnCost+=o.returnCost; b.handlingCost+=o.returnHandlingCost;
+    b.dispositionLoss+=o.dispositionLoss;
+    if (o.returnDisposition==="restock"||o.returnDisposition==="discount"
+        ||o.returnDisposition==="writeoff"){
+      b.recoveryValue+=o.returnRecoveryValue; t.recoveryValue+=o.returnRecoveryValue; }
+    if (o.returnDisposition==="supplier")
+      t.supplierRecoveryExpected+=o.returnRecoveryValue;
+    if (o.returnDisposition==="pending")
+      t.pendingRecoveryExpected+=o.returnRecoveryValue;
+    if (o.returnDisposition==="discount"||o.returnDisposition==="writeoff"){
+      t.discountWriteoffCost+=o.returnCost;
+      t.discountWriteoffRecovery+=o.returnRecoveryValue; }
+    if (o.returnDisposition==="pending"||o.returnDisposition==="none")
+      t.pendingInspection++;
+    if (o.returnDisposition==="none") t.noDisposition++;
+    t.count++; t.returnCost+=o.returnCost; t.dispositionLoss+=o.dispositionLoss;
+    t.handlingCost+=o.returnHandlingCost;
+    var out={}; for(var k in o) out[k]=o[k]; rows.push(out);
+  });
+  Object.keys(by).forEach(function(k){ var b=by[k];
+    ["returnCost","recoveryValue","dispositionLoss","handlingCost"]
+      .forEach(function(f){ b[f]=r2(b[f]); });
+    b.totalDispositionCost=r2(b.dispositionLoss+b.handlingCost); });
+  ["returnCost","recoveryValue","dispositionLoss","handlingCost",
+   "supplierRecoveryExpected","pendingRecoveryExpected",
+   "discountWriteoffCost","discountWriteoffRecovery"]
+   .forEach(function(k){ t[k]=r2(t[k]); });
+  t.totalDispositionCost=r2(t.dispositionLoss+t.handlingCost);
+  rows.sort(function(a,b){ return a.date<b.date?1:-1; });
+  return { total:t, byDisposition:Object.keys(by).map(function(k){ return by[k]; }),
+    rows:rows };
+}
+function v5Alerts(enriched,asOfISO){
+  var out=[], fa=feeAuditReport(enriched,asOfISO).total;
+  var pf=payoutForecastReport(enriched,asOfISO);
+  var rd=returnDispositionReport(enriched).total;
+  if (fa.overdueClaims) out.push({level:"bad",
+    text:fa.overdueClaims+" مطالبة فرق رسوم مفتوحة فات تاريخ استحقاقها بمبلغ قابل للمطالبة "
+      +fa.overdueClaimAmount.toFixed(2)+" ج — تابعها مع القناة. فرق الرسوم سبب تحقيق وليس إثبات زيادة."});
+  else if (fa.openClaims) out.push({level:"amber",
+    text:fa.openClaims+" مطالبة فرق رسوم مفتوحة بمبلغ قابل للمطالبة "
+      +fa.openClaimAmount.toFixed(2)+" ج."});
+  if (fa.unclaimedPositive) out.push({level:"amber",
+    text:fa.unclaimedPositive+" طلب فيه فرق رسوم موجب قابل للمطالبة "
+      +fa.unclaimedPositiveAmount.toFixed(2)+" ج بلا مطالبة مفتوحة — افتح مطالبة بمسؤول وتاريخ استحقاق."});
+  if (pf.overdue.count) out.push({level:"bad",
+    text:pf.overdue.count+" تحويل بانتظار الوصول فات تاريخه المتوقع بمبلغ متوقع "
+      +pf.overdue.amount.toFixed(2)+" ج حتى "+fmtDateDMY(asOfISO)
+      +". التاريخ المتوقع تقدير إداري وليس وعدا من القناة."});
+  if (rd.pendingInspection) out.push({level:"amber",
+    text:rd.pendingInspection+" مرتجع بلا مصير نهائي أو بانتظار الفحص — حدد مصيره: إعادة للمخزون أو خصم قيمة أو شطب أو إرجاع للمورد."});
+  if (rd.dispositionLoss>0.01) out.push({level:"amber",
+    text:"خسارة مصير مرتجعات "+rd.dispositionLoss.toFixed(2)
+      +" ج دخلت في تكلفة البضاعة المباعة، وإجمالي تكلفة المصير مع المناولة "
+      +rd.totalDispositionCost.toFixed(2)+" ج."});
+  return out;
+}
 function zeroChecks(enriched, asOfISO, adSpendBySku, adSettings){
   var st = computeState(enriched), t = st.total;
   var chNet = 0, skuContrib = 0;
@@ -909,7 +1225,20 @@ function zeroChecks(enriched, asOfISO, adSpendBySku, adSettings){
           +(c.reserveHeld-c.reserveReleased-c.reserveOutstanding)); })() },
     { label:"فجوة الإيداع البنكي − (المستلم − المودع في البنك)",
       value:(function(){ var c=clearingReport(enriched,asOfISO).total;
-        return r2(c.depositGapTotal-(c.received-c.bankDeposited)); })() }
+        return r2(c.depositGapTotal-(c.received-c.bankDeposited)); })() },
+    { label:"فرق الرسوم المسجلة − (الفعلي المسجل − المتوقع المقابل)",
+      value:(function(){ var a=feeAuditReport(enriched,asOfISO).total;
+        return r2(a.totalDiff-(a.actualFeesRecorded-a.expectedFeesRecorded)); })() },
+    { label:"القابل للمطالبة + الفروق السالبة − إجمالي فرق الرسوم",
+      value:(function(){ var a=feeAuditReport(enriched,asOfISO).total;
+        return r2(a.claimable+a.negativeDiff-a.totalDiff); })() },
+    { label:"مجموع شرائح توقع التحويلات − بانتظار التحويل",
+      value:r2(payoutForecastReport(enriched,asOfISO||latestDate(enriched)).total
+        - t.pendingExpected) },
+    { label:"خسارة مصير الخصم/الشطب + قيمة استردادهما − تكلفتهما",
+      value:(function(){ var d=returnDispositionReport(enriched).total;
+        return r2(d.dispositionLoss+d.discountWriteoffRecovery
+          -d.discountWriteoffCost); })() }
   ];
 }
 function latestDate(enriched){
@@ -1104,6 +1433,40 @@ function validateOrder(o,orders,selfId,channels,lockedMonths){
     errors.push("تاريخ الإيداع البنكي غير صالح");
   if (o.bankDepositDate && (o.bankDeposit===null||o.bankDeposit===undefined||o.bankDeposit===""))
     errors.push("يوجد تاريخ إيداع بنكي بلا مبلغ إيداع");
+  var v5=normalizeOrderV5(o);
+  [["العمولة الفعلية",o.actualCommission],["رسوم بوابة الدفع الفعلية",o.actualGatewayFee]]
+   .forEach(function(f){
+    if (f[1]!==undefined&&f[1]!==null&&f[1]!==""
+        &&(!isFinite(Number(f[1]))||Number(f[1])<0))
+      errors.push(f[0]+" يجب أن تكون رقما غير سالب أو فارغة إذا لم تسجل من كشف التسوية"); });
+  if (o.feeClaimStatus && !FEE_CLAIM_STATUSES[o.feeClaimStatus])
+    errors.push("حالة مطالبة الرسوم غير معروفة: "+o.feeClaimStatus);
+  if (o.feeClaimDueDate && !isValidDate(o.feeClaimDueDate))
+    errors.push("تاريخ استحقاق مطالبة الرسوم غير صالح");
+  if (o.returnDisposition && !RETURN_DISPOSITIONS[o.returnDisposition])
+    errors.push("مصير المرتجع غير معروف: "+o.returnDisposition);
+  [["قيمة استرداد المرتجع",o.returnRecoveryValue],["تكلفة مناولة المرتجع",o.returnHandlingCost]]
+   .forEach(function(f){
+    if (f[1]!==undefined&&f[1]!==null&&f[1]!==""
+        &&(!isFinite(Number(f[1]))||Number(f[1])<0))
+      errors.push(f[0]+" يجب أن تكون رقما غير سالب"); });
+  var returnCostV=(Number(o.qty)||0)*(Number(o.unitCost)||0);
+  if (o.status!=="returned" && v5.returnDisposition!=="none")
+    errors.push("مصير المرتجع لا يسجل إلا لطلب مرتجع");
+  if (o.status!=="returned" && (v5.returnRecoveryValue>0.01||v5.returnHandlingCost>0.01))
+    errors.push("قيمة استرداد المرتجع وتكلفة مناولته لطلب مرتجع فقط");
+  if (o.status==="returned" && v5.returnRecoveryValue>returnCostV+0.01)
+    errors.push("قيمة استرداد المرتجع أكبر من تكلفة المرتجع");
+  if (o.status==="returned" && v5.returnDisposition==="restock"
+      && v5.returnRecoveryValue<returnCostV-0.01)
+    errors.push("مرتجع أعيد إلى المخزون وقيمة استرداده أقل من تكلفته — اختر خصم القيمة أو الشطب إذا نقصت قيمته");
+  var chV=channelById(channels,o.channel);
+  if (chV && chV.settlementDays!==undefined && chV.settlementDays!==null
+      && chV.settlementDays!==""
+      && (!isFinite(Number(chV.settlementDays))
+        || Math.floor(Number(chV.settlementDays))!==Number(chV.settlementDays)
+        || Number(chV.settlementDays)<0 || Number(chV.settlementDays)>90))
+    errors.push("أيام تسوية القناة يجب أن تكون عددا صحيحا من 0 إلى 90");
   (orders||[]).forEach(function(x){
     if (x.id!==selfId && String(x.id).trim().toLowerCase()===String(o.id||"").trim().toLowerCase()
         && String(o.id||"").trim())
@@ -1128,6 +1491,15 @@ function validateOrder(o,orders,selfId,channels,lockedMonths){
     warnings.push("الإيداع البنكي أكبر من التحويل المستلم");
   if (v4.bankDeposit!==null && !o.bankDepositDate)
     warnings.push("يوجد مبلغ إيداع بنكي بلا تاريخ إيداع");
+  if (v5.feeClaimStatus==="open" && !o.feeClaimDueDate)
+    warnings.push("مطالبة فرق رسوم مفتوحة بلا تاريخ استحقاق");
+  if (v5.feeClaimStatus==="open" && !String(o.feeClaimOwner||"").trim())
+    warnings.push("مطالبة فرق رسوم مفتوحة بلا مسؤول متابعة");
+  if (v5.feeClaimStatus!=="none" && v5.actualCommission===null
+      && v5.actualGatewayFee===null)
+    warnings.push("توجد مطالبة رسوم بلا رسوم فعلية مسجلة من كشف التسوية");
+  if (o.status==="returned" && v5.returnDisposition==="none")
+    warnings.push("طلب مرتجع بلا مصير — حدد مصيره بعد الفحص");
   return { errors:errors, warnings:warnings };
 }
 var HEADER_ALIASES = {
@@ -1159,7 +1531,15 @@ var HEADER_ALIASES = {
   disputeOwner:["dispute_owner","disputeowner","dispute owner","مسؤول متابعة النزاع","مسؤول النزاع"],
   disputeNextAction:["dispute_next_action","disputenextaction","dispute next action","الخطوة التالية في النزاع","الخطوة التالية"],
   bankDeposit:["bank_deposit","bankdeposit","bank deposit","deposit_amount","الإيداع البنكي","مبلغ الإيداع البنكي","المودع في البنك"],
-  bankDepositDate:["bank_deposit_date","bankdepositdate","bank deposit date","deposit_date","تاريخ الإيداع البنكي","تاريخ الإيداع"]
+  bankDepositDate:["bank_deposit_date","bankdepositdate","bank deposit date","deposit_date","تاريخ الإيداع البنكي","تاريخ الإيداع"],
+  actualCommission:["actual_commission","actualcommission","actual commission","العمولة الفعلية","عمولة فعلية","عمولة القناة الفعلية"],
+  actualGatewayFee:["actual_gateway_fee","actualgatewayfee","actual gateway fee","رسوم بوابة الدفع الفعلية","رسوم البوابة الفعلية","رسوم فعلية"],
+  feeClaimStatus:["fee_claim_status","feeclaimstatus","fee claim status","حالة مطالبة الرسوم","حالة مطالبة فرق الرسوم"],
+  feeClaimOwner:["fee_claim_owner","feeclaimowner","fee claim owner","مسؤول مطالبة الرسوم","مسؤول متابعة مطالبة الرسوم"],
+  feeClaimDueDate:["fee_claim_due_date","feeclaimduedate","fee claim due date","تاريخ استحقاق مطالبة الرسوم","تاريخ استحقاق المطالبة"],
+  returnDisposition:["return_disposition","returndisposition","return disposition","مصير المرتجع","مصير المرتجعات"],
+  returnRecoveryValue:["return_recovery_value","returnrecoveryvalue","return recovery value","قيمة استرداد المرتجع","قيمة استرداد مصير المرتجع"],
+  returnHandlingCost:["return_handling_cost","returnhandlingcost","return handling cost","تكلفة مناولة المرتجع","تكلفة مناولة مصير المرتجع"]
 };
 function normHeaderText(x){
   return arToEnDigits(x).trim().toLowerCase()
@@ -1237,6 +1617,34 @@ function disputeStatusFromText(v){
   if (/لا نزاع|none|no dispute/.test(s)) return "none";
   return "__bad__";
 }
+function feeClaimStatusFromText(v){
+  var s=String(v||"").trim().toLowerCase();
+  if (!s) return "none";
+  if (FEE_CLAIM_STATUSES[s]) return s;
+  var hit=Object.keys(FEE_CLAIM_STATUSES).filter(function(k){
+    return FEE_CLAIM_STATUSES[k]===String(v).trim(); })[0];
+  if (hit) return hit;
+  if (/مفتوح|open/.test(s)) return "open";
+  if (/استرداد|recovered|تم/.test(s) && !/رفض/.test(s)) return "recovered";
+  if (/رفض|rejected/.test(s)) return "rejected";
+  if (/لا مطالبة|none/.test(s)) return "none";
+  return "__bad__";
+}
+function returnDispositionFromText(v,status){
+  var s=String(v||"").trim().toLowerCase();
+  if (!s) return status==="returned" ? "pending" : "none";
+  if (RETURN_DISPOSITIONS[s]) return s;
+  var hit=Object.keys(RETURN_DISPOSITIONS).filter(function(k){
+    return RETURN_DISPOSITIONS[k]===String(v).trim(); })[0];
+  if (hit) return hit;
+  if (/فحص|pending|انتظار/.test(s)) return "pending";
+  if (/مخزون|restock/.test(s)) return "restock";
+  if (/خصم|discount/.test(s)) return "discount";
+  if (/شطب|تالف|writeoff|write-off/.test(s)) return "writeoff";
+  if (/مورد|supplier/.test(s)) return "supplier";
+  if (/لا مصير|none/.test(s)) return "none";
+  return "__bad__";
+}
 function rowsToOrders(rows,channels,lockedMonths){
   channels = channels || CHANNELS;
   var found=findHeader(rows,["sku","unitPrice"]);
@@ -1274,7 +1682,16 @@ function rowsToOrders(rows,channels,lockedMonths){
       disputeDueDate:get("disputeDueDate")===""?"":parseDateLoose(get("disputeDueDate")),
       disputeOwner:get("disputeOwner"), disputeNextAction:get("disputeNextAction"),
       bankDeposit:get("bankDeposit")===""?null:parseNumberLoose(get("bankDeposit")),
-      bankDepositDate:get("bankDepositDate")===""?"":parseDateLoose(get("bankDepositDate"))
+      bankDepositDate:get("bankDepositDate")===""?"":parseDateLoose(get("bankDepositDate")),
+      actualCommission:get("actualCommission")===""?null:parseNumberLoose(get("actualCommission")),
+      actualGatewayFee:get("actualGatewayFee")===""?null:parseNumberLoose(get("actualGatewayFee")),
+      feeClaimStatus:feeClaimStatusFromText(get("feeClaimStatus")),
+      feeClaimOwner:get("feeClaimOwner"),
+      feeClaimDueDate:get("feeClaimDueDate")===""?"":parseDateLoose(get("feeClaimDueDate")),
+      returnDisposition:returnDispositionFromText(get("returnDisposition"),
+        statusFromText(get("status"))),
+      returnRecoveryValue:get("returnRecoveryValue")===""?0:parseNumberLoose(get("returnRecoveryValue")),
+      returnHandlingCost:get("returnHandlingCost")===""?0:parseNumberLoose(get("returnHandlingCost"))
     };
     if (get("qty")==="") o.qty=1;
     var errs=[];
@@ -1286,8 +1703,11 @@ function rowsToOrders(rows,channels,lockedMonths){
     if (o.returnStatus==="__bad__") errs.push("حالة مرتجع غير معروفة: "+get("returnStatus"));
     if (o.exceptionReason==="__bad__") errs.push("سبب استثناء غير معروف: "+get("exceptionReason"));
     if (o.disputeStatus==="__bad__") errs.push("حالة نزاع غير معروفة: "+get("disputeStatus"));
+    if (o.feeClaimStatus==="__bad__") errs.push("حالة مطالبة رسوم غير معروفة: "+get("feeClaimStatus"));
+    if (o.returnDisposition==="__bad__") errs.push("مصير مرتجع غير معروف: "+get("returnDisposition"));
     [["reserveReleaseDate","تاريخ الإفراج عن الاحتياطي"],["disputeDate","تاريخ فتح النزاع"],
-     ["disputeDueDate","تاريخ استحقاق الرد على النزاع"],["bankDepositDate","تاريخ الإيداع البنكي"]]
+     ["disputeDueDate","تاريخ استحقاق الرد على النزاع"],["bankDepositDate","تاريخ الإيداع البنكي"],
+     ["feeClaimDueDate","تاريخ استحقاق مطالبة الرسوم"]]
      .forEach(function(f){ if (get(f[0]) && !o[f[0]])
        errs.push(f[1]+" غير صالح: "+DATE_HINT); });
     var v=validateOrder(o,out,null,channels,lockedMonths);
@@ -1337,8 +1757,10 @@ var CSV_HEAD=["id","date","channel","sku","product","category","qty","unitPrice"
   "unitCost","refund","shipCharged","shipCost","status","received",
   "returnStatus","exceptionReason","note","reserveHeld","reserveReleased",
   "reserveReleaseDate","disputeStatus","disputeAmount","disputeFee","disputeDate",
-  "disputeDueDate","disputeOwner","disputeNextAction","bankDeposit","bankDepositDate"];
-var CSV_DATE_FIELDS={date:1,reserveReleaseDate:1,disputeDate:1,disputeDueDate:1,bankDepositDate:1};
+  "disputeDueDate","disputeOwner","disputeNextAction","bankDeposit","bankDepositDate",
+  "actualCommission","actualGatewayFee","feeClaimStatus","feeClaimOwner",
+  "feeClaimDueDate","returnDisposition","returnRecoveryValue","returnHandlingCost"];
+var CSV_DATE_FIELDS={date:1,reserveReleaseDate:1,disputeDate:1,disputeDueDate:1,bankDepositDate:1,feeClaimDueDate:1};
 function ordersToCsv(orders){
   return [CSV_HEAD.join(",")].concat((orders||[]).map(function(o){
     return CSV_HEAD.map(function(h){
@@ -1346,7 +1768,7 @@ function ordersToCsv(orders){
   })).join("\n");
 }
 function makeBackup(state){
-  return { app:"ecommerce-seller-finance", version:4,
+  return { app:"ecommerce-seller-finance", version:5,
     exportedAt:new Date().toISOString(), mode:state.mode||"real",
     channels:state.channels||[], orders:state.orders||[],
     lockedMonths:state.lockedMonths||[], adSpend:state.adSpend||{}, adSettings:normalizeAdSettings(state.adSettings) };
@@ -1356,20 +1778,27 @@ function validateBackup(data){
     return { ok:false, errors:["ملف النسخة الاحتياطية غير صالح."] };
   if (data.app!=="ecommerce-seller-finance")
     return { ok:false, errors:["هذا الملف ليس نسخة احتياطية من SellerLedger."] };
-  if (data.version!==undefined && [2,3,4].indexOf(Number(data.version))<0)
+  if (data.version!==undefined && [2,3,4,5].indexOf(Number(data.version))<0)
     return { ok:false, errors:["إصدار النسخة الاحتياطية غير مدعوم: "+data.version] };
   if (!Array.isArray(data.channels) || !Array.isArray(data.orders))
     return { ok:false, errors:["النسخة الاحتياطية لا تحتوي قنوات البيع والطلبات."] };
   var errors=[], channels=[], orders=[];
   data.channels.forEach(function(raw,i){
     var c={ id:String(raw.id||"").trim(), name:String(raw.name||raw.id||"").trim(),
-      commissionPct:Number(raw.commissionPct), gatewayPct:Number(raw.gatewayPct) };
+      commissionPct:Number(raw.commissionPct), gatewayPct:Number(raw.gatewayPct),
+      settlementDays:(raw.settlementDays===undefined||raw.settlementDays===null
+        ||raw.settlementDays==="") ? settlementDaysFor({id:String(raw.id||"").trim()})
+        : Number(raw.settlementDays) };
     if (!c.id) errors.push("قناة "+(i+1)+": المعرف مطلوب");
     else if (channels.some(function(x){ return x.id===c.id; }))
       errors.push("قناة "+(i+1)+": معرف مكرر "+c.id);
     else if (!isFinite(c.commissionPct) || c.commissionPct<0 || c.commissionPct>1
         || !isFinite(c.gatewayPct) || c.gatewayPct<0 || c.gatewayPct>1)
       errors.push("قناة "+(i+1)+": النسب يجب أن تكون بين 0 و1");
+    else if (!isFinite(c.settlementDays)
+        || Math.floor(c.settlementDays)!==c.settlementDays
+        || c.settlementDays<0 || c.settlementDays>90)
+      errors.push("قناة "+(i+1)+": أيام التسوية يجب أن تكون عددا صحيحا من 0 إلى 90");
     else channels.push(c);
   });
   if (!channels.length && !errors.length) errors.push("لا توجد قنوات بيع في النسخة الاحتياطية.");
@@ -1397,9 +1826,21 @@ function validateBackup(data){
       disputeNextAction:String(raw.disputeNextAction||""),
       bankDeposit:(raw.bankDeposit===null||raw.bankDeposit===undefined||raw.bankDeposit==="")
         ? null : Number(raw.bankDeposit),
-      bankDepositDate:raw.bankDepositDate?parseDateLoose(raw.bankDepositDate):"" };
+      bankDepositDate:raw.bankDepositDate?parseDateLoose(raw.bankDepositDate):"",
+      actualCommission:(raw.actualCommission===null||raw.actualCommission===undefined
+        ||raw.actualCommission==="")?null:Number(raw.actualCommission),
+      actualGatewayFee:(raw.actualGatewayFee===null||raw.actualGatewayFee===undefined
+        ||raw.actualGatewayFee==="")?null:Number(raw.actualGatewayFee),
+      feeClaimStatus:raw.feeClaimStatus||"none",
+      feeClaimOwner:String(raw.feeClaimOwner||""),
+      feeClaimDueDate:raw.feeClaimDueDate?parseDateLoose(raw.feeClaimDueDate):"",
+      returnDisposition:raw.returnDisposition
+        ||(raw.status==="returned"?"pending":"none"),
+      returnRecoveryValue:raw.returnRecoveryValue===undefined?0:Number(raw.returnRecoveryValue),
+      returnHandlingCost:raw.returnHandlingCost===undefined?0:Number(raw.returnHandlingCost) };
     [["reserveReleaseDate",raw.reserveReleaseDate],["disputeDate",raw.disputeDate],
-     ["disputeDueDate",raw.disputeDueDate],["bankDepositDate",raw.bankDepositDate]]
+     ["disputeDueDate",raw.disputeDueDate],["bankDepositDate",raw.bankDepositDate],
+     ["feeClaimDueDate",raw.feeClaimDueDate]]
      .forEach(function(f){ if (f[1] && !o[f[0]])
        errors.push("طلب "+(i+1)+": تاريخ غير صالح في "+f[0]); });
     var v=validateOrder(o,orders,null,channels,[]);
@@ -1434,6 +1875,9 @@ function buildExcelXml(state,asOfISO){
   var rets=returnsList(enriched);
   var clearing=clearingReport(enriched,asOfISO), ct=clearing.total;
   var reg=disputeRegister(enriched,asOfISO), unship=paidUnshippedReport(enriched,asOfISO);
+  var feeAudit=feeAuditReport(enriched,asOfISO), fat=feeAudit.total;
+  var forecast=payoutForecastReport(enriched,asOfISO);
+  var disp=returnDispositionReport(enriched), dt=disp.total;
   var sheets=[
     { name:"ملخص", headers:["المؤشر","القيمة"], rows:[
       ["حتى تاريخ",excelDate(asOfISO)],["عدد الطلبات",t.orders],
@@ -1453,6 +1897,19 @@ function buildExcelXml(state,asOfISO){
       ["المودع في البنك",ct.bankDeposited],["فجوة الإيداع البنكي",ct.depositGapTotal],
       ["مدفوع ولم يشحن — مذكرة التزام (عدد)",unship.count],
       ["مدفوع ولم يشحن — قيمة مذكرة",unship.value],
+      ["فرق الرسوم المسجلة (فعلي − متوقع)",fat.totalDiff],
+      ["قابل للمطالبة من فرق الرسوم",fat.claimable],
+      ["فروق رسوم سالبة",fat.negativeDiff],
+      ["طلبات مدققة الرسوم",fat.audited],["طلبات غير مدققة الرسوم",fat.unaudited],
+      ["مطالبات رسوم مفتوحة",fat.openClaims],
+      ["مطالبات رسوم فات استحقاقها",fat.overdueClaims],
+      ["تحويلات متأخرة عن التاريخ المتوقع (عدد)",forecast.overdue.count],
+      ["تحويلات متأخرة عن التاريخ المتوقع (مبلغ)",forecast.overdue.amount],
+      ["تكلفة المرتجعات",dt.returnCost],["قيمة استرداد المرتجعات",dt.recoveryValue],
+      ["خسارة مصير المرتجعات",dt.dispositionLoss],
+      ["تكلفة مناولة المرتجعات",dt.handlingCost],
+      ["إجمالي تكلفة مصير المرتجعات",dt.totalDispositionCost],
+      ["مرتجعات بانتظار الفحص",dt.pendingInspection],
       ["شهور مقفلة",(state.lockedMonths||[]).map(function(k){
         var q=String(k).split("|"); return q[0]+" "+fmtMonthMY(q[1]); }).join("، ")]] },
     { name:"الطلبات", headers:["رقم الطلب","التاريخ","القناة","SKU","المنتج","التصنيف",
@@ -1461,7 +1918,10 @@ function buildExcelXml(state,asOfISO){
       "حالة المرتجع","سبب الاستثناء","ملاحظة","الاحتياطي المحتجز","الاحتياطي المفرج عنه",
       "تاريخ الإفراج عن الاحتياطي","حالة النزاع","مبلغ النزاع","رسوم النزاع","تاريخ فتح النزاع",
       "تاريخ استحقاق الرد على النزاع","مسؤول متابعة النزاع","الخطوة التالية في النزاع",
-      "مبلغ الإيداع البنكي","تاريخ الإيداع البنكي"],
+      "مبلغ الإيداع البنكي","تاريخ الإيداع البنكي",
+      "العمولة الفعلية","رسوم بوابة الدفع الفعلية","حالة مطالبة الرسوم",
+      "مسؤول مطالبة الرسوم","تاريخ استحقاق مطالبة الرسوم","مصير المرتجع",
+      "قيمة استرداد المرتجع","تكلفة مناولة المرتجع"],
       rows:enriched.map(function(o){ return [o.id,excelDate(o.date),o.channelName,o.sku,o.product,
         o.category,o.qty,o.unitPrice,o.unitCost,o.gross,o.refund,o.net,o.commission,
         o.gateway,o.shipCharged,o.shipCost,o.expected,
@@ -1477,7 +1937,57 @@ function buildExcelXml(state,asOfISO){
         o.disputeDueDate?excelDate(o.disputeDueDate):"",
         o.disputeOwner,o.disputeNextAction,
         o.bankDeposit===null?"":o.bankDeposit,
-        o.bankDepositDate?excelDate(o.bankDepositDate):""]; }) },
+        o.bankDepositDate?excelDate(o.bankDepositDate):"",
+        o.actualCommission===null?"":o.actualCommission,
+        o.actualGatewayFee===null?"":o.actualGatewayFee,
+        FEE_CLAIM_STATUSES[o.feeClaimStatus],o.feeClaimOwner,
+        o.feeClaimDueDate?excelDate(o.feeClaimDueDate):"",
+        RETURN_DISPOSITIONS[o.returnDisposition],
+        o.returnRecoveryValue,o.returnHandlingCost]; }) },
+    { name:"تدقيق الرسوم", headers:["رقم الطلب","التاريخ","القناة","عمولة متوقعة",
+      "عمولة فعلية","فرق العمولة","رسوم بوابة متوقعة","رسوم بوابة فعلية","فرق رسوم البوابة",
+      "إجمالي فرق الرسوم","قابل للمطالبة","حالة مطالبة الرسوم","مسؤول المطالبة",
+      "تاريخ استحقاق المطالبة","فات الاستحقاق"],
+      rows:feeAudit.rows.map(function(o){ return [o.id,excelDate(o.date),o.channelName,
+        o.commission,o.actualCommission===null?"غير مسجلة":o.actualCommission,
+        o.commissionDiff===null?"":o.commissionDiff,o.gateway,
+        o.actualGatewayFee===null?"غير مسجلة":o.actualGatewayFee,
+        o.gatewayDiff===null?"":o.gatewayDiff,
+        o.feeDiffTotal===null?"":o.feeDiffTotal,o.feeClaimable,
+        FEE_CLAIM_STATUSES[o.feeClaimStatus],o.feeClaimOwner,
+        o.feeClaimDueDate?excelDate(o.feeClaimDueDate):"",
+        o.claimOverdue?"نعم":"لا"]; })
+        .concat([["الإجمالي المسجل","","",fat.expectedCommissionRecorded,
+          fat.actualCommission,fat.commissionDiff,fat.expectedGatewayRecorded,
+          fat.actualGatewayFee,fat.gatewayDiff,fat.totalDiff,fat.claimable,
+          fat.openClaims+" مطالبة مفتوحة","",
+          fat.overdueClaims+" فات استحقاقها",""],
+          ["ملاحظة","","فرق الرسوم تفسير محتمل لفرق التحويل ولا يغير صافي المبيعات ولا التحويل المتوقع حتى لا يحسب مرتين","","","","","","","","","","","",""]]) },
+    { name:"توقع التحويلات", headers:["رقم الطلب","تاريخ الطلب","القناة",
+      "أيام التسوية","تاريخ التحويل المتوقع","شريحة التوقع","التحويل المتوقع"],
+      rows:forecast.rows.map(function(o){ return [o.id,excelDate(o.date),o.channelName,
+        o.settlementDays,excelDate(o.expectedPayoutDate),
+        PAYOUT_FORECAST_BUCKETS.filter(function(b){
+          return b.key===o.forecastBucket; })[0].label,o.expected]; })
+        .concat(forecast.buckets.map(function(b){
+          return ["شريحة: "+b.label,"","","","",b.count+" طلب",b.amount]; }))
+        .concat([["الإجمالي بانتظار التحويل","","","","",forecast.count+" طلب",
+          forecast.total],
+          ["ملاحظة","","التاريخ المتوقع تقدير إداري للمتابعة وليس وعدا من القناة","","","",""]]) },
+    { name:"مصير المرتجعات", headers:["رقم الطلب","التاريخ","القناة","SKU","مصير المرتجع",
+      "تكلفة المرتجع","قيمة الاسترداد","خسارة المصير","تكلفة المناولة",
+      "إجمالي تكلفة المصير"],
+      rows:disp.rows.map(function(o){ return [o.id,excelDate(o.date),o.channelName,o.sku,
+        RETURN_DISPOSITIONS[o.returnDisposition],o.returnCost,o.returnRecoveryValue,
+        o.dispositionLoss,o.returnHandlingCost,o.dispositionTotalCost]; })
+        .concat(disp.byDisposition.map(function(b){
+          return ["مصير: "+b.label,"","","",b.count+" طلب",b.returnCost,
+            b.recoveryValue,b.dispositionLoss,b.handlingCost,
+            b.totalDispositionCost]; }))
+        .concat([["الإجمالي","","","",dt.count+" مرتجع",dt.returnCost,dt.recoveryValue,
+          dt.dispositionLoss,dt.handlingCost,dt.totalDispositionCost],
+          ["ملاحظة","","قيمة استرداد الإرجاع للمورد متوقعة كمذكرة: "
+            +dt.supplierRecoveryExpected+" — وخسارة الخصم/الشطب فقط تدخل تكلفة البضاعة","","","","","",""]]) },
     { name:"حساب وسيط القنوات", headers:["القناة","التحويل المتوقع","المستلم","بانتظار التحويل",
       "فرق التحويل","رصيد الوسيط المتبقي","احتياطي متبق","نزاعات مفتوحة (مبلغ)",
       "باقي رصيد الوسيط","المودع في البنك","فجوة الإيداع البنكي","خسائر نزاعات"],
@@ -1542,6 +2052,14 @@ function buildExcelXml(state,asOfISO){
         return [s.sku,s.product,s.category,s.orders,s.net,s.cogs,s.fees,
           s.netShipping,s.contribution,r2(s.marginPct),r2(s.refundRatePct)]; }) }
   ];
+  var summarySheet=sheets.shift();
+  sheets.push(summarySheet);
+  sheets.push({ name:"دليل الاستخدام", headers:["الموضوع","الشرح"], rows:[
+    ["تدقيق الرسوم","سجل العمولة الفعلية ورسوم بوابة الدفع الفعلية من كشف التسوية لكل طلب. الفارغ يعني غير مسجل ولا يفترض صفرا. فرق كل رسم = الفعلي − المتوقع، والقابل للمطالبة هو الجزء الموجب فقط. فرق الرسوم تفسير محتمل لفرق التحويل، ولا يغير صافي المبيعات ولا التحويل المتوقع حتى لا يحسب مرتين. الفرق سبب تحقيق وليس إثبات زيادة، وتابع المطالبة بمسؤول وتاريخ استحقاق."],
+    ["توقع التحويلات","تاريخ التحويل المتوقع = تاريخ الطلب + أيام تسوية القناة. هو تقدير إداري للمتابعة وليس وعدا من القناة. الشرائح: متأخر عن التاريخ المتوقع، خلال 7 أيام، من 8 إلى 14 يوم، بعد 14 يوم."],
+    ["مصير المرتجعات","تكلفة المرتجع = الكمية × تكلفة الوحدة للطلب المرتجع فقط. خسارة المصير = التكلفة − قيمة الاسترداد عند خصم القيمة أو الشطب فقط وتدخل تكلفة البضاعة المباعة. إعادة المخزون وبانتظار الفحص والإرجاع للمورد لا تدخل تكلفة البضاعة، وقيمة استرداد المورد متوقعة كمذكرة. تكلفة المناولة تظهر منفصلة، وإجمالي تكلفة المصير = خسارة المصير + المناولة. الاسترداد الجزئي بلا مرتجع لا يغير المخزون."],
+    ["إعادة الاستيراد","يمكن إعادة استيراد هذا التقرير من ورقة الطلبات، وستبقى الإجماليات كما هي. التواريخ يوم/شهر/سنة والأرقام أرقام حقيقية."],
+    ["بيانات SAMPLE","البيانات التجريبية اختيارية ومكتوب عليها SAMPLE، وبياناتك الحقيقية تبقى في متصفحك."]] });
   var out='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n'
     +'<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" '
     +'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
@@ -1603,7 +2121,8 @@ try {
   var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
   if (saved && Array.isArray(saved.orders) && Array.isArray(saved.channels)) {
     state = saved;  /* migrate existing users: keep their data untouched */
-    state.orders = state.orders.map(withV4Defaults); /* v4 fields default, values kept */
+    state.orders = state.orders.map(withV5Defaults); /* v5 fields default, values kept */
+    state.channels = state.channels.map(normalizeChannel); /* settlementDays default */
     if (!Array.isArray(state.lockedMonths)) state.lockedMonths = [];
     if (!state.mode) state.mode = state.orders.length ? "existing" : "empty";
     if (!state.adSpend||typeof state.adSpend!=="object") state.adSpend={};
@@ -1623,6 +2142,8 @@ function filters(){
            sku:$("fSku").value, status:$("fStatus").value, payout:$("fPayout").value,
            returnStatus:$("fReturn").value, exception:$("fException").value,
            dispute:$("fDispute").value, clearingFlag:$("fClearingFlag").value,
+           feeClaim:$("fFeeClaim").value, returnDisposition:$("fDisposition").value,
+           payoutForecast:$("fPayoutForecast").value,
            asOf:$("fAsOf").value || todayStr() };
 }
 function fillSelects(){
@@ -1653,8 +2174,20 @@ function fillSelects(){
     return '<label class="field">'+esc(c.name)+' — عمولة %'+
       '<input type="number" min="0" step="0.1" data-rate="'+i+'" data-kind="commissionPct" value="'+(c.commissionPct*100)+'"></label>'+
       '<label class="field">'+esc(c.name)+' — بوابة دفع %'+
-      '<input type="number" min="0" step="0.1" data-rate="'+i+'" data-kind="gatewayPct" value="'+(c.gatewayPct*100)+'"></label>';
+      '<input type="number" min="0" step="0.1" data-rate="'+i+'" data-kind="gatewayPct" value="'+(c.gatewayPct*100)+'"></label>'+
+      '<label class="field">'+esc(c.name)+' — أيام التسوية المتوقعة (0 إلى 90)'+
+      '<input type="number" min="0" max="90" step="1" data-settlement="'+i+'" value="'+settlementDaysFor(c)+'"></label>';
   }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-settlement]"), function(inp){
+    inp.addEventListener("change", function(){
+      var v = Number(inp.value), ch=state.channels[Number(inp.dataset.settlement)];
+      if (!isFinite(v) || Math.floor(v)!==v || v<0 || v>90){
+        ioMsg("أيام التسوية يجب أن تكون عددا صحيحا من 0 إلى 90 يوم.",true);
+        inp.value = settlementDaysFor(ch); return; }
+      ch.settlementDays = v; persist(); render();
+      ioMsg("تم تحديث أيام تسوية "+ch.name+" إلى "+v+" يوم ✓");
+    });
+  });
   Array.prototype.forEach.call(document.querySelectorAll("[data-rate]"), function(inp){
     inp.addEventListener("change", function(){
       var v = parseFloat(inp.value);
@@ -1731,7 +2264,24 @@ function render(){
           c.depositGapCount?"warn":"good") +
         kpi("مدفوع ولم يشحن (مذكرة)", fmt(pu.value)+" ج",
           pu.count+" طلب قيد الشحن · أقدم عمر "+pu.oldestAgeDays+" يوم · ليس إيرادا مكتملا",
-          pu.count?"warn":"good"); })();
+          pu.count?"warn":"good"); })() +
+    (function(){ var fa=feeAuditReport(enriched,f.asOf).total;
+      var pf=payoutForecastReport(enriched,f.asOf);
+      var rd=returnDispositionReport(enriched).total;
+      return kpi("فرق الرسوم المسجلة", fmt(fa.totalDiff)+" ج",
+          "قابل للمطالبة "+fmt(fa.claimable)+" ج · مدقق "+fa.audited
+          +" · غير مدقق "+fa.unaudited, fa.claimable>0.01?"warn":"good") +
+        kpi("مطالبات فرق رسوم مفتوحة", String(fa.openClaims),
+          "بمبلغ قابل للمطالبة "+fmt(fa.openClaimAmount)+" ج"
+          +(fa.overdueClaims?" · فات استحقاق "+fa.overdueClaims:""),
+          fa.overdueClaims?"neg":(fa.openClaims?"warn":"good")) +
+        kpi("تحويلات متأخرة عن التاريخ المتوقع", fmt(pf.overdue.amount)+" ج",
+          pf.overdue.count+" طلب · تقدير إداري وليس وعدا من القناة",
+          pf.overdue.count?"neg":"good") +
+        kpi("خسارة مصير المرتجعات", fmt(rd.dispositionLoss)+" ج",
+          "إجمالي تكلفة المصير "+fmt(rd.totalDispositionCost)
+          +" ج · بانتظار الفحص "+rd.pendingInspection,
+          rd.pendingInspection?"warn":"good"); })();
 
   (function(){
     var ex=exceptionSummary(enriched);
@@ -1745,6 +2295,7 @@ function render(){
       if(r.verdict==="below") st.alerts.push({level:"bad",
         text:"إعلان الصنف "+r.sku+" تحت نقطة التعادل: ROAS الفعلي "+r.actualRoas.toFixed(2)+" ونقطة التعادل "+r.breakEvenRoas.toFixed(2)+" — أوقف زيادة الإعلان أو حسن الهامش."}); });
     v4Alerts(enriched,f.asOf).forEach(function(a){ st.alerts.push(a); });
+    v5Alerts(enriched,f.asOf).forEach(function(a){ st.alerts.push(a); });
     var openRets=returnsList(enriched).filter(function(o){
       return o.returnStatus==="pending"||o.returnStatus==="refund_pending"; });
     if (openRets.length) st.alerts.push({level:"amber",
@@ -1858,6 +2409,88 @@ function render(){
       +" يوم حتى "+fmtDateDMY(f.asOf)+". هذه مذكرة التزام فقط: ليست إيرادا مكتملا ولا تغير أي إجمالي آخر في التطبيق."
     : "لا التزام مدفوع ولم يشحن ضمن الفلاتر الحالية.";
 
+  var fa2=feeAuditReport(enriched,f.asOf), fat2=fa2.total;
+  $("feeAuditTable").innerHTML="<tr><th>الطلب</th><th>التاريخ</th><th>القناة</th>"
+    +"<th class='num'>عمولة متوقعة</th><th class='num'>عمولة فعلية</th><th class='num'>فرق العمولة</th>"
+    +"<th class='num'>رسوم بوابة متوقعة</th><th class='num'>رسوم بوابة فعلية</th><th class='num'>فرق رسوم البوابة</th>"
+    +"<th class='num'>إجمالي الفرق</th><th class='num'>قابل للمطالبة</th><th>حالة المطالبة</th>"
+    +"<th>المسؤول</th><th>استحقاق المطالبة</th></tr>"
+    +(fa2.rows.map(function(o){
+      return "<tr><td>"+esc(o.id)+"</td><td>"+esc(fmtDateDMY(o.date))+"</td><td>"+esc(o.channelName)
+        +"</td><td class='num'>"+fmt(o.commission)
+        +"</td><td class='num'>"+(o.actualCommission===null?"غير مسجلة":fmt(o.actualCommission))
+        +"</td><td class='num "+(o.commissionDiff>0.01?"warn":"")+"'>"
+        +(o.commissionDiff===null?"—":fmt(o.commissionDiff))
+        +"</td><td class='num'>"+fmt(o.gateway)
+        +"</td><td class='num'>"+(o.actualGatewayFee===null?"غير مسجلة":fmt(o.actualGatewayFee))
+        +"</td><td class='num "+(o.gatewayDiff>0.01?"warn":"")+"'>"
+        +(o.gatewayDiff===null?"—":fmt(o.gatewayDiff))
+        +"</td><td class='num'>"+(o.feeDiffTotal===null?"—":fmt(o.feeDiffTotal))
+        +"</td><td class='num'>"+fmt(o.feeClaimable)
+        +"</td><td>"+esc(FEE_CLAIM_STATUSES[o.feeClaimStatus])
+        +(o.claimOverdue?' <span class="pill bad">فات الاستحقاق</span>':"")
+        +"</td><td>"+esc(o.feeClaimOwner||"—")
+        +"</td><td>"+esc(o.feeClaimDueDate?fmtDateDMY(o.feeClaimDueDate):"—")+"</td></tr>"; }).join("")
+      ||'<tr><td colspan="14">لا رسوم فعلية مسجلة ضمن الفلاتر — سجلها من كشف التسوية في نموذج الطلب.</td></tr>')
+    +"<tr><th>الإجمالي المسجل</th><th></th><th></th><th class='num'>"+fmt(fat2.expectedCommissionRecorded)
+    +"</th><th class='num'>"+fmt(fat2.actualCommission)+"</th><th class='num'>"+fmt(fat2.commissionDiff)
+    +"</th><th class='num'>"+fmt(fat2.expectedGatewayRecorded)
+    +"</th><th class='num'>"+fmt(fat2.actualGatewayFee)+"</th><th class='num'>"+fmt(fat2.gatewayDiff)
+    +"</th><th class='num'>"+fmt(fat2.totalDiff)+"</th><th class='num'>"+fmt(fat2.claimable)
+    +"</th><th>"+fat2.openClaims+" مطالبة مفتوحة</th><th></th><th>"
+    +fat2.overdueClaims+" فات استحقاقها</th></tr>";
+  $("feeAuditInfo").textContent="حتى "+fmtDateDMY(f.asOf)
+    +" · طلبات مدققة "+fat2.audited+" · مدققة جزئيا "+fat2.partiallyAudited
+    +" · غير مدققة "+fat2.unaudited+" · إجمالي فرق الرسوم المسجلة "+fmt(fat2.totalDiff)
+    +" ج (موجب قابل للمطالبة "+fmt(fat2.claimable)+" ج، سالب "+fmt(fat2.negativeDiff)
+    +" ج) · مطالبات مفتوحة "+fat2.openClaims+" بمبلغ "+fmt(fat2.openClaimAmount)
+    +" ج، فات استحقاق "+fat2.overdueClaims+" منها بمبلغ "+fmt(fat2.overdueClaimAmount)+" ج.";
+  var pf2=payoutForecastReport(enriched,f.asOf);
+  $("payoutForecastTable").innerHTML="<tr><th>شريحة التوقع</th><th class='num'>عدد الطلبات</th>"
+    +"<th class='num'>المبلغ المتوقع</th><th>الطلبات (تاريخ التحويل المتوقع)</th></tr>"
+    +pf2.buckets.map(function(b){
+      var list=pf2.rows.filter(function(o){ return o.forecastBucket===b.key; });
+      return "<tr><td>"+esc(b.label)+"</td><td class='num'>"+b.count
+        +"</td><td class='num "+(b.key==="overdue"&&b.count?"neg":"")+"'>"+fmt(b.amount)
+        +"</td><td>"+(list.length?list.map(function(o){
+            return esc(o.id)+" ("+esc(o.channelName)+" · "+esc(fmtDateDMY(o.expectedPayoutDate))
+              +" · "+fmt(o.expected)+" ج)"; }).join("، "):"—")+"</td></tr>"; }).join("")
+    +"<tr><th>الإجمالي بانتظار التحويل</th><th class='num'>"+pf2.count
+    +"</th><th class='num'>"+fmt(pf2.total)+"</th><th></th></tr>";
+  $("payoutForecastInfo").textContent="حتى "+fmtDateDMY(f.asOf)
+    +" · متأخر عن التاريخ المتوقع "+pf2.overdue.count+" طلب بمبلغ "+fmt(pf2.overdue.amount)
+    +" ج · خلال 7 أيام "+pf2.within7.count+" بمبلغ "+fmt(pf2.within7.amount)
+    +" ج · من 8 إلى 14 يوم "+pf2.days8_14.count+" بمبلغ "+fmt(pf2.days8_14.amount)
+    +" ج · بعد 14 يوم "+pf2.later.count+" بمبلغ "+fmt(pf2.later.amount)
+    +" ج. أيام التسوية لكل قناة تعدل من قسم نسب القنوات.";
+  var rd2=returnDispositionReport(enriched), rdt2=rd2.total;
+  $("returnDispositionTable").innerHTML="<tr><th>الطلب</th><th>التاريخ</th><th>القناة</th><th>SKU</th>"
+    +"<th>مصير المرتجع</th><th class='num'>تكلفة المرتجع</th><th class='num'>قيمة الاسترداد</th>"
+    +"<th class='num'>خسارة المصير</th><th class='num'>تكلفة المناولة</th>"
+    +"<th class='num'>إجمالي تكلفة المصير</th></tr>"
+    +(rd2.rows.map(function(o){
+      return "<tr><td>"+esc(o.id)+"</td><td>"+esc(fmtDateDMY(o.date))+"</td><td>"+esc(o.channelName)
+        +"</td><td>"+esc(o.sku)+"</td><td>"+esc(RETURN_DISPOSITIONS[o.returnDisposition])
+        +((o.returnDisposition==="pending"||o.returnDisposition==="none")
+          ?' <span class="pill wait">بانتظار الفحص</span>':"")
+        +"</td><td class='num'>"+fmt(o.returnCost)
+        +"</td><td class='num'>"+fmt(o.returnRecoveryValue)
+        +"</td><td class='num "+(o.dispositionLoss>0.01?"neg":"")+"'>"+fmt(o.dispositionLoss)
+        +"</td><td class='num'>"+fmt(o.returnHandlingCost)
+        +"</td><td class='num'>"+fmt(o.dispositionTotalCost)+"</td></tr>"; }).join("")
+      ||'<tr><td colspan="10">لا مرتجعات ضمن الفلاتر.</td></tr>')
+    +"<tr><th>الإجمالي</th><th></th><th></th><th></th><th>"+rdt2.count+" مرتجع</th>"
+    +"<th class='num'>"+fmt(rdt2.returnCost)+"</th><th class='num'>"+fmt(rdt2.recoveryValue)
+    +"</th><th class='num'>"+fmt(rdt2.dispositionLoss)+"</th><th class='num'>"+fmt(rdt2.handlingCost)
+    +"</th><th class='num'>"+fmt(rdt2.totalDispositionCost)+"</th></tr>";
+  $("returnDispositionInfo").textContent="تكلفة المرتجعات "+fmt(rdt2.returnCost)
+    +" ج · قيمة الاسترداد "+fmt(rdt2.recoveryValue)+" ج · خسارة المصير "
+    +fmt(rdt2.dispositionLoss)+" ج · تكلفة المناولة "+fmt(rdt2.handlingCost)
+    +" ج · إجمالي تكلفة المصير "+fmt(rdt2.totalDispositionCost)
+    +" ج · بانتظار الفحص "+rdt2.pendingInspection
+    +" · قيمة استرداد إرجاع للمورد متوقعة كمذكرة "+fmt(rdt2.supplierRecoveryExpected)+" ج.";
+
+
   var sHead = "<tr><th>SKU</th><th>المنتج</th><th>التصنيف</th><th class='num'>عدد الطلبات</th><th class='num'>صافي المبيعات</th>"+
     "<th class='num'>تكلفة البضاعة المباعة</th><th class='num'>الرسوم</th><th class='num'>صافي تكلفة الشحن</th><th class='num'>هامش المساهمة</th><th class='num'>الهامش %</th><th class='num'>معدل المرتجعات %</th></tr>";
   var sRows = Object.keys(st.bySku).sort().map(function(k){ var s=st.bySku[k];
@@ -1944,7 +2577,8 @@ function render(){
   var rets = returnsList(enriched);
   var rHead = "<tr><th>الطلب</th><th>التاريخ</th><th>القناة</th><th>SKU</th>"+
     "<th class='num'>إجمالي الطلب</th><th class='num'>المبلغ المسترد</th><th>حالة الطلب</th>"+
-    "<th>حالة المرتجع / الاسترداد</th><th>ملاحظة</th></tr>";
+    "<th>حالة المرتجع / الاسترداد</th><th>مصير المرتجع</th><th class='num'>قيمة الاسترداد</th>"+
+    "<th class='num'>خسارة المصير</th><th class='num'>المناولة</th><th>ملاحظة</th></tr>";
   var rRows = rets.map(function(o){
     var locked = isMonthLocked(state.lockedMonths,o.channel,o.date);
     var opts = Object.keys(RETURN_STATUSES).map(function(k){
@@ -1956,10 +2590,14 @@ function render(){
       "</td><td><select data-return='"+esc(o.id)+"'"+(locked?" disabled":"")
       +" aria-label='حالة مرتجع "+esc(o.id)+"'>"+opts+"</select>"
       +(locked?' <span class="pill wait">شهر مقفل</span>':"")
+      +"</td><td>"+esc(RETURN_DISPOSITIONS[o.returnDisposition])
+      +"</td><td class='num'>"+fmt(o.returnRecoveryValue)
+      +"</td><td class='num'>"+fmt(o.dispositionLoss)
+      +"</td><td class='num'>"+fmt(o.returnHandlingCost)
       +"</td><td>"+esc(o.note||"")+"</td></tr>";
   }).join("");
   $("returnsTable").innerHTML = rHead
-    + (rRows || '<tr><td colspan="9">لا مرتجعات أو استرداد ضمن الفلاتر.</td></tr>');
+    + (rRows || '<tr><td colspan="13">لا مرتجعات أو استرداد ضمن الفلاتر.</td></tr>');
   Array.prototype.forEach.call(document.querySelectorAll("[data-return]"), function(sel){
     sel.addEventListener("change", function(){
       var o=state.orders.filter(function(x){ return x.id===sel.dataset.return; })[0];
@@ -1981,7 +2619,8 @@ function render(){
   var oHead = "<tr><th>رقم الطلب</th><th>التاريخ</th><th>القناة</th><th>SKU</th><th class='num'>الكمية</th>"+
     "<th class='num'>إجمالي الطلب</th><th class='num'>المبلغ المسترد</th><th class='num'>صافي المبيعات</th><th class='num'>الرسوم</th>"+
     "<th class='num'>التحويل المتوقع</th><th class='num'>التحويل المستلم</th><th>حالة الطلب</th><th>حالة التحويل</th>"+
-    "<th>حالة المرتجع</th><th>سبب الاستثناء</th><th>احتياطي / نزاع</th><th class='no-print'>إجراءات</th></tr>";
+    "<th>حالة المرتجع</th><th>سبب الاستثناء</th><th>احتياطي / نزاع</th>"+
+    "<th>تدقيق رسوم / توقع / مصير</th><th class='no-print'>إجراءات</th></tr>";
   var oRows = enriched.slice().sort(function(a,b){ return a.date<b.date?1:-1; }).map(function(o){
     return "<tr><td>"+esc(o.id)+"</td><td>"+esc(fmtDateDMY(o.date))+"</td><td>"+esc(o.channelName)+"</td><td>"+esc(o.sku)+
       "</td><td class='num'>"+o.qty+"</td><td class='num'>"+fmt(o.gross)+"</td><td class='num'>"+fmt(o.refund)+
@@ -1994,11 +2633,15 @@ function render(){
       +(o.reserveOutstanding>0.01&&o.disputeStatus!=="none"?" · ":"")
       +(o.disputeStatus!=="none"?esc(DISPUTE_STATUSES[o.disputeStatus])+" "+fmt(o.disputeAmount):"")
       +((o.reserveOutstanding<=0.01&&o.disputeStatus==="none")?"—":"")+
+      "</td><td>"+(o.feeDiffTotal===null?"رسوم غير مدققة":"فرق رسوم "+fmt(o.feeDiffTotal))
+      +(o.feeClaimStatus!=="none"?" · "+esc(FEE_CLAIM_STATUSES[o.feeClaimStatus]):"")
+      +(o.received===null?" · تحويل متوقع "+esc(fmtDateDMY(o.expectedPayoutDate)):"")
+      +(o.status==="returned"?" · "+esc(RETURN_DISPOSITIONS[o.returnDisposition]):"")+
       "</td><td class='no-print'><span class='row-actions'>"+
       '<button class="btn" type="button" data-edit="'+esc(o.id)+'">تعديل</button>'+
       '<button class="btn danger" type="button" data-del="'+esc(o.id)+'">حذف</button></span></td></tr>';
   }).join("");
-  $("ordersTable").innerHTML = oHead + (oRows || '<tr><td colspan="17">لا طلبات ضمن الفلاتر.</td></tr>');
+  $("ordersTable").innerHTML = oHead + (oRows || '<tr><td colspan="18">لا طلبات ضمن الفلاتر.</td></tr>');
   Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"), function(b){
     b.addEventListener("click", function(){ startEdit(b.dataset.edit); });
   });
@@ -2048,6 +2691,14 @@ function startEdit(id){
   $("oDisputeNextAction").value=v4e.disputeNextAction;
   $("oBankDeposit").value=v4e.bankDeposit===null?"":v4e.bankDeposit;
   $("oBankDepositDate").value=v4e.bankDepositDate;
+  $("oActualCommission").value=v4e.actualCommission===null?"":v4e.actualCommission;
+  $("oActualGatewayFee").value=v4e.actualGatewayFee===null?"":v4e.actualGatewayFee;
+  $("oFeeClaimStatus").value=v4e.feeClaimStatus;
+  $("oFeeClaimOwner").value=v4e.feeClaimOwner;
+  $("oFeeClaimDueDate").value=v4e.feeClaimDueDate;
+  $("oReturnDisposition").value=v4e.returnDisposition;
+  $("oReturnRecoveryValue").value=v4e.returnRecoveryValue;
+  $("oReturnHandlingCost").value=v4e.returnHandlingCost;
   $("oNote").value=o.note||""; $("formMsg").textContent="";
   $("orderForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -2063,6 +2714,10 @@ function resetForm(){
   $("oDisputeStatus").value="none"; $("oDisputeAmount").value=0; $("oDisputeFee").value=0;
   $("oDisputeDate").value=""; $("oDisputeDueDate").value=""; $("oDisputeOwner").value="";
   $("oDisputeNextAction").value=""; $("oBankDeposit").value=""; $("oBankDepositDate").value="";
+  $("oActualCommission").value=""; $("oActualGatewayFee").value="";
+  $("oFeeClaimStatus").value="none"; $("oFeeClaimOwner").value=""; $("oFeeClaimDueDate").value="";
+  $("oReturnDisposition").value="none"; $("oReturnRecoveryValue").value=0;
+  $("oReturnHandlingCost").value=0;
   $("oNote").value = ""; $("formMsg").textContent = "";
   syncSkuDefaults();
 }
@@ -2097,7 +2752,15 @@ $("orderForm").addEventListener("submit", function(ev){
     disputeOwner: $("oDisputeOwner").value.trim(),
     disputeNextAction: $("oDisputeNextAction").value.trim(),
     bankDeposit: $("oBankDeposit").value.trim()===""?null:parseFloat($("oBankDeposit").value),
-    bankDepositDate: $("oBankDepositDate").value
+    bankDepositDate: $("oBankDepositDate").value,
+    actualCommission: $("oActualCommission").value.trim()===""?null:parseFloat($("oActualCommission").value),
+    actualGatewayFee: $("oActualGatewayFee").value.trim()===""?null:parseFloat($("oActualGatewayFee").value),
+    feeClaimStatus: $("oFeeClaimStatus").value,
+    feeClaimOwner: $("oFeeClaimOwner").value.trim(),
+    feeClaimDueDate: $("oFeeClaimDueDate").value,
+    returnDisposition: $("oReturnDisposition").value,
+    returnRecoveryValue: $("oReturnRecoveryValue").value.trim()===""?0:parseFloat($("oReturnRecoveryValue").value),
+    returnHandlingCost: $("oReturnHandlingCost").value.trim()===""?0:parseFloat($("oReturnHandlingCost").value)
   };
   var original = editingId
     ? state.orders.filter(function(x){ return x.id===editingId; })[0] : null;
@@ -2130,7 +2793,7 @@ $("btnAdClear").addEventListener("click",function(){
   delete state.adSpend[$("adSku").value]; $("adSpend").value=0;
   markReal(); persist(); render(); $("adMsg").textContent="تم تصفير إنفاق هذا الصنف ✓"; });
 $("oSku").addEventListener("change", syncSkuDefaults);
-["fSearch","fChannel","fCategory","fSku","fStatus","fPayout","fReturn","fException","fDispute","fClearingFlag","fAsOf"].forEach(function(id){
+["fSearch","fChannel","fCategory","fSku","fStatus","fPayout","fReturn","fException","fDispute","fClearingFlag","fFeeClaim","fDisposition","fPayoutForecast","fAsOf"].forEach(function(id){
   $(id).addEventListener("input", render);
   $(id).addEventListener("change", render);
 });
@@ -2454,6 +3117,76 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-report]"),function
               ?(o.depositGapFlag?fmt(o.received):"—"):fmt(o.depositGap))+"</td></tr>"; }).join("")
           :'<tr><td colspan="11">لا احتياطي ولا نزاعات ولا فجوات إيداع.</td></tr>')
         +"</table></div>";
+    } else if (kind==="feeAudit"){
+      var fa3=feeAuditReport(enriched,asOf), fat3=fa3.total;
+      html="<h2>تدقيق الرسوم الفعلية — حتى "+esc(fmtDateDMY(asOf))+"</h2>"
+        +"<p>فرق الرسوم تفسير محتمل لفرق التحويل ولا يغير صافي المبيعات ولا التحويل المتوقع حتى لا يحسب مرتين. الفارغ غير مسجل ولا يفترض صفرا.</p>"
+        +'<div class="table-wrap"><table><tr><th>الطلب</th><th>القناة</th>'
+        +'<th class="num">عمولة متوقعة</th><th class="num">عمولة فعلية</th><th class="num">فرق العمولة</th>'
+        +'<th class="num">رسوم بوابة متوقعة</th><th class="num">رسوم بوابة فعلية</th><th class="num">فرق رسوم البوابة</th>'
+        +'<th class="num">قابل للمطالبة</th><th>حالة المطالبة</th><th>المسؤول</th><th>الاستحقاق</th></tr>'
+        +(fa3.rows.length?fa3.rows.map(function(o){
+          return "<tr><td>"+esc(o.id)+"</td><td>"+esc(o.channelName)
+            +"</td><td class='num'>"+fmt(o.commission)
+            +"</td><td class='num'>"+(o.actualCommission===null?"غير مسجلة":fmt(o.actualCommission))
+            +"</td><td class='num'>"+(o.commissionDiff===null?"—":fmt(o.commissionDiff))
+            +"</td><td class='num'>"+fmt(o.gateway)
+            +"</td><td class='num'>"+(o.actualGatewayFee===null?"غير مسجلة":fmt(o.actualGatewayFee))
+            +"</td><td class='num'>"+(o.gatewayDiff===null?"—":fmt(o.gatewayDiff))
+            +"</td><td class='num'>"+fmt(o.feeClaimable)
+            +"</td><td>"+esc(FEE_CLAIM_STATUSES[o.feeClaimStatus])
+            +(o.claimOverdue?" (فات الاستحقاق)":"")
+            +"</td><td>"+esc(o.feeClaimOwner||"—")
+            +"</td><td>"+esc(o.feeClaimDueDate?fmtDateDMY(o.feeClaimDueDate):"—")+"</td></tr>"; }).join("")
+          :'<tr><td colspan="12">لا رسوم فعلية مسجلة.</td></tr>')
+        +"</table></div><p><strong>إجمالي فرق الرسوم "+fmt(fat3.totalDiff)
+        +" ج · قابل للمطالبة "+fmt(fat3.claimable)+" ج · مدقق "+fat3.audited
+        +" · غير مدقق "+fat3.unaudited+" · مطالبات مفتوحة "+fat3.openClaims
+        +" فات استحقاق "+fat3.overdueClaims+" منها</strong></p>";
+    } else if (kind==="payoutForecast"){
+      var pf3=payoutForecastReport(enriched,asOf);
+      html="<h2>توقع التحويلات المنتظرة — حتى "+esc(fmtDateDMY(asOf))+"</h2>"
+        +"<p>التاريخ المتوقع = تاريخ الطلب + أيام تسوية القناة، وهو تقدير إداري للمتابعة وليس وعدا من القناة.</p>"
+        +'<div class="table-wrap"><table><tr><th>الشريحة</th><th class="num">عدد الطلبات</th>'
+        +'<th class="num">المبلغ المتوقع</th></tr>'
+        +pf3.buckets.map(function(b){ return "<tr><td>"+esc(b.label)
+          +"</td><td class='num'>"+b.count+"</td><td class='num'>"+fmt(b.amount)
+          +"</td></tr>"; }).join("")
+        +"</table></div>"
+        +'<div class="table-wrap"><table><tr><th>الطلب</th><th>تاريخ الطلب</th><th>القناة</th>'
+        +'<th class="num">أيام التسوية</th><th>تاريخ التحويل المتوقع</th>'
+        +'<th class="num">المبلغ المتوقع</th></tr>'
+        +(pf3.rows.length?pf3.rows.map(function(o){
+          return "<tr><td>"+esc(o.id)+"</td><td>"+esc(fmtDateDMY(o.date))
+            +"</td><td>"+esc(o.channelName)+"</td><td class='num'>"+o.settlementDays
+            +"</td><td>"+esc(fmtDateDMY(o.expectedPayoutDate))
+            +"</td><td class='num'>"+fmt(o.expected)+"</td></tr>"; }).join("")
+          :'<tr><td colspan="6">لا تحويلات منتظرة.</td></tr>')
+        +"</table></div><p><strong>الإجمالي بانتظار التحويل "+fmt(pf3.total)
+        +" ج ("+pf3.count+" طلب)</strong></p>";
+    } else if (kind==="returnDisposition"){
+      var rd3=returnDispositionReport(enriched), rdt3=rd3.total;
+      html="<h2>مصير المرتجعات وقيمة الاسترداد — حتى "+esc(fmtDateDMY(asOf))+"</h2>"
+        +"<p>خسارة الخصم/الشطب فقط تدخل تكلفة البضاعة المباعة. قيمة استرداد الإرجاع للمورد متوقعة كمذكرة.</p>"
+        +'<div class="table-wrap"><table><tr><th>الطلب</th><th>التاريخ</th><th>القناة</th>'
+        +'<th>SKU</th><th>المصير</th><th class="num">تكلفة المرتجع</th>'
+        +'<th class="num">قيمة الاسترداد</th><th class="num">خسارة المصير</th>'
+        +'<th class="num">المناولة</th><th class="num">إجمالي تكلفة المصير</th></tr>'
+        +(rd3.rows.length?rd3.rows.map(function(o){
+          return "<tr><td>"+esc(o.id)+"</td><td>"+esc(fmtDateDMY(o.date))
+            +"</td><td>"+esc(o.channelName)+"</td><td>"+esc(o.sku)
+            +"</td><td>"+esc(RETURN_DISPOSITIONS[o.returnDisposition])
+            +"</td><td class='num'>"+fmt(o.returnCost)
+            +"</td><td class='num'>"+fmt(o.returnRecoveryValue)
+            +"</td><td class='num'>"+fmt(o.dispositionLoss)
+            +"</td><td class='num'>"+fmt(o.returnHandlingCost)
+            +"</td><td class='num'>"+fmt(o.dispositionTotalCost)+"</td></tr>"; }).join("")
+          :'<tr><td colspan="10">لا مرتجعات.</td></tr>')
+        +"</table></div><p><strong>تكلفة المرتجعات "+fmt(rdt3.returnCost)
+        +" ج · قيمة الاسترداد "+fmt(rdt3.recoveryValue)+" ج · خسارة المصير "
+        +fmt(rdt3.dispositionLoss)+" ج · المناولة "+fmt(rdt3.handlingCost)
+        +" ج · إجمالي تكلفة المصير "+fmt(rdt3.totalDispositionCost)
+        +" ج · بانتظار الفحص "+rdt3.pendingInspection+"</strong></p>";
     } else {
       var exc=exceptionSummary(enriched);
       html="<h2>استثناءات التحويل — حتى "+esc(fmtDateDMY(asOf))+"</h2>"

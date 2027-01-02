@@ -1,19 +1,19 @@
-id,date,channel,sku,product,category,qty,unitPrice,unitCost,refund,shipCharged,shipCost,status,received,returnStatus,exceptionReason,note,reserveHeld,reserveReleased,reserveReleaseDate,disputeStatus,disputeAmount,disputeFee,disputeDate,disputeDueDate,disputeOwner,disputeNextAction,bankDeposit,bankDepositDate
-ORD-1001,25/12/2026,own,SKU-A,سماعات لاسلكية SAMPLE,إلكترونيات,2,1200,720,0,60,75,delivered,2323.5,none,,,0,0,,none,0,0,,,,,2323.5,27/12/2026
-ORD-1002,24/12/2026,market,SKU-D,حذاء رياضي SAMPLE,أزياء,1,1600,980,0,0,90,delivered,1273,none,commission,SAMPLE: عمولة المنصة أعلى من المتفق عليها,0,0,,none,0,0,,,,,1273,26/12/2026
-ORD-1003,23/12/2026,social,SKU-B,حقيبة ظهر SAMPLE,إكسسوارات,1,850,460,0,50,65,delivered,776.3,none,,,60,60,25/12/2026,none,0,0,,,,,776.3,25/12/2026
-ORD-1004,22/12/2026,market,SKU-A,سماعات لاسلكية SAMPLE,إلكترونيات,1,1200,720,0,0,80,delivered,976,none,,,0,0,,none,0,0,,,,,876,24/12/2026
-ORD-1005,21/12/2026,own,SKU-C,مصباح مكتب SAMPLE,منزل,2,640,350,0,60,70,shipped,,none,,,100,0,25/12/2026,none,0,0,,,,,,
-ORD-1006,20/12/2026,market,SKU-G,غطاء هاتف SAMPLE,إكسسوارات,4,180,150,0,0,60,delivered,573.6,none,,,0,0,,none,0,0,,,,,573.6,22/12/2026
-ORD-1007,19/12/2026,social,SKU-E,زجاجة حرارية SAMPLE,منزل,2,420,210,0,45,60,delivered,767.07,none,,,0,0,,won,40,0,21/12/2026,24/12/2026,البائع SAMPLE,تم الاسترداد SAMPLE,767.07,21/12/2026
-ORD-1008,18/12/2026,market,SKU-B,حقيبة ظهر SAMPLE,إكسسوارات,1,850,460,850,0,65,returned,-65,received,,,0,0,,none,0,0,,,,,-65,20/12/2026
-ORD-1009,17/12/2026,own,SKU-F,لوحة مفاتيح SAMPLE,إلكترونيات,1,1450,1050,0,60,85,delivered,1367.25,none,shipping,SAMPLE: خصم شحن إضافي من البوابة,0,0,,none,0,0,,,,,1367.25,19/12/2026
-ORD-1010,16/12/2026,market,SKU-C,مصباح مكتب SAMPLE,منزل,1,640,350,200,0,70,refunded,317.2,refund_pending,,,0,0,,none,0,0,,,,,317.2,18/12/2026
-ORD-1011,15/12/2026,social,SKU-D,حذاء رياضي SAMPLE,أزياء,1,1600,980,0,70,95,delivered,1464.94,none,,,0,0,,none,0,0,,,,,1464.94,17/12/2026
-ORD-1012,14/12/2026,market,SKU-E,زجاجة حرارية SAMPLE,منزل,4,420,210,0,0,60,delivered,1418.4,none,,,0,0,,none,0,0,,,,,1418.4,16/12/2026
-ORD-1013,13/12/2026,own,SKU-B,حقيبة ظهر SAMPLE,إكسسوارات,2,850,460,0,60,80,delivered,1636,none,,,0,0,,none,0,0,,,,,,
-ORD-1014,12/12/2026,market,SKU-F,لوحة مفاتيح SAMPLE,إلكترونيات,1,1450,1050,0,0,85,shipped,,none,,,80,20,05/01/2027,none,0,0,,,,,,
-ORD-1015,11/12/2026,social,SKU-A,سماعات لاسلكية SAMPLE,إلكترونيات,1,1200,720,1200,0,75,returned,-75,pending,,,0,0,,none,0,0,,,,,-75,13/12/2026
-ORD-1016,10/12/2026,market,SKU-D,حذاء رياضي SAMPLE,أزياء,2,1600,980,0,0,110,delivered,2626,none,,,0,0,,open,80,0,24/12/2026,25/12/2026,البائع SAMPLE,إرسال إثبات التسليم SAMPLE,2626,12/12/2026
-ORD-1017,09/12/2026,own,SKU-E,زجاجة حرارية SAMPLE,منزل,3,420,210,0,50,65,delivered,1212.25,none,,,0,0,,none,0,0,,,,,1212.25,11/12/2026
-ORD-1018,08/12/2026,social,SKU-G,غطاء هاتف SAMPLE,إكسسوارات,1,180,150,0,40,55,delivered,152.04,none,,,0,0,,none,0,0,,,,,152.04,10/12/2026
+id,date,channel,sku,product,category,qty,unitPrice,unitCost,refund,shipCharged,shipCost,status,received,returnStatus,exceptionReason,note,reserveHeld,reserveReleased,reserveReleaseDate,disputeStatus,disputeAmount,disputeFee,disputeDate,disputeDueDate,disputeOwner,disputeNextAction,bankDeposit,bankDepositDate,actualCommission,actualGatewayFee,feeClaimStatus,feeClaimOwner,feeClaimDueDate,returnDisposition,returnRecoveryValue,returnHandlingCost
+ORD-1001,25/12/2026,own,SKU-A,سماعات لاسلكية SAMPLE,إلكترونيات,2,1200,720,0,60,75,delivered,2323.5,none,,,0,0,,none,0,0,,,,,2323.5,27/12/2026,0.0,61.5,none,,,none,0,0
+ORD-1002,24/12/2026,market,SKU-D,حذاء رياضي SAMPLE,أزياء,1,1600,980,0,0,90,delivered,1273,none,commission,SAMPLE: عمولة المنصة أعلى من المتفق عليها,0,0,,none,0,0,,,,,1273,26/12/2026,237.0,0.0,open,البائع SAMPLE,25/12/2026,none,0,0
+ORD-1003,23/12/2026,social,SKU-B,حقيبة ظهر SAMPLE,إكسسوارات,1,850,460,0,50,65,delivered,776.3,none,,,60,60,25/12/2026,none,0,0,,,,,776.3,25/12/2026,42.5,16.2,none,,,none,0,0
+ORD-1004,22/12/2026,market,SKU-A,سماعات لاسلكية SAMPLE,إلكترونيات,1,1200,720,0,0,80,delivered,976,none,,,0,0,,none,0,0,,,,,876,24/12/2026,144.0,0.0,none,,,none,0,0
+ORD-1005,21/12/2026,own,SKU-C,مصباح مكتب SAMPLE,منزل,2,640,350,0,60,70,shipped,,none,,,100,0,25/12/2026,none,0,0,,,,,,,,,none,,,none,0,0
+ORD-1006,20/12/2026,market,SKU-G,غطاء هاتف SAMPLE,إكسسوارات,4,180,150,0,0,60,delivered,573.6,none,,,0,0,,none,0,0,,,,,573.6,22/12/2026,86.4,0.0,none,,,none,0,0
+ORD-1007,19/12/2026,social,SKU-E,زجاجة حرارية SAMPLE,منزل,2,420,210,0,45,60,delivered,767.07,none,,,0,0,,won,40,0,21/12/2026,24/12/2026,البائع SAMPLE,تم الاسترداد SAMPLE,767.07,21/12/2026,42.0,15.93,none,,,none,0,0
+ORD-1008,18/12/2026,market,SKU-B,حقيبة ظهر SAMPLE,إكسسوارات,1,850,460,850,0,65,returned,-65,received,,,0,0,,none,0,0,,,,,-65,20/12/2026,0.0,0.0,none,,,restock,460,25
+ORD-1009,17/12/2026,own,SKU-F,لوحة مفاتيح SAMPLE,إلكترونيات,1,1450,1050,0,60,85,delivered,1367.25,none,shipping,SAMPLE: خصم شحن إضافي من البوابة,0,0,,none,0,0,,,,,1367.25,19/12/2026,0.0,57.75,open,البائع SAMPLE,02/01/2027,none,0,0
+ORD-1010,16/12/2026,market,SKU-C,مصباح مكتب SAMPLE,منزل,1,640,350,200,0,70,refunded,317.2,refund_pending,,,0,0,,none,0,0,,,,,317.2,18/12/2026,52.8,0.0,none,,,none,0,0
+ORD-1011,15/12/2026,social,SKU-D,حذاء رياضي SAMPLE,أزياء,1,1600,980,0,70,95,delivered,1464.94,none,,,0,0,,none,0,0,,,,,1464.94,17/12/2026,80.0,30.06,none,,,none,0,0
+ORD-1012,14/12/2026,market,SKU-E,زجاجة حرارية SAMPLE,منزل,4,420,210,0,0,60,delivered,1418.4,none,,,0,0,,none,0,0,,,,,1418.4,16/12/2026,201.6,0.0,none,,,none,0,0
+ORD-1013,13/12/2026,own,SKU-B,حقيبة ظهر SAMPLE,إكسسوارات,2,850,460,0,60,80,delivered,1636,none,,,0,0,,none,0,0,,,,,,,0.0,44.0,none,,,none,0,0
+ORD-1014,12/12/2026,market,SKU-F,لوحة مفاتيح SAMPLE,إلكترونيات,1,1450,1050,0,0,85,shipped,,none,,,80,20,05/01/2027,none,0,0,,,,,,,,,none,,,none,0,0
+ORD-1015,11/12/2026,social,SKU-A,سماعات لاسلكية SAMPLE,إلكترونيات,1,1200,720,1200,0,75,returned,-75,pending,,,0,0,,none,0,0,,,,,-75,13/12/2026,0.0,0.0,none,,,pending,0,0
+ORD-1016,10/12/2026,market,SKU-D,حذاء رياضي SAMPLE,أزياء,2,1600,980,0,0,110,delivered,2626,none,,,0,0,,open,80,0,24/12/2026,25/12/2026,البائع SAMPLE,إرسال إثبات التسليم SAMPLE,2626,12/12/2026,384.0,0.0,none,,,none,0,0
+ORD-1017,09/12/2026,own,SKU-E,زجاجة حرارية SAMPLE,منزل,3,420,210,0,50,65,delivered,1212.25,none,,,0,0,,none,0,0,,,,,1212.25,11/12/2026,0.0,32.75,none,,,none,0,0
+ORD-1018,08/12/2026,social,SKU-G,غطاء هاتف SAMPLE,إكسسوارات,1,180,150,0,40,55,delivered,152.04,none,,,0,0,,none,0,0,,,,,152.04,10/12/2026,9.0,3.96,none,,,none,0,0

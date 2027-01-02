@@ -13,8 +13,8 @@
   <text x="70" y="92" font-family="Segoe UI, Tahoma, sans-serif" font-size="54" font-weight="800" fill="#f5f1ff">Seller<tspan fill="#ff7a59">Ledger</tspan></text>
   <rect x="430" y="52" width="128" height="36" rx="18" fill="url(#accent)"/>
   <text x="494" y="77" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="18" font-weight="800" fill="#241036">SAMPLE</text>
-  <text x="70" y="132" font-family="Segoe UI, Tahoma, sans-serif" font-size="23" fill="#b9b0dd">E-commerce seller finance — payout reconciliation, channel fees, SKU margin</text>
-  <text x="70" y="164" font-family="Segoe UI, Tahoma, sans-serif" font-size="21" fill="#b9b0dd">مالية بائع التجارة الإلكترونية — مطابقة التحويلات وعمولات القنوات وهامش الأصناف</text>
+  <text x="70" y="132" font-family="Segoe UI, Tahoma, sans-serif" font-size="23" fill="#b9b0dd">E-commerce seller finance: payout matching, fee audit, payout forecast, returns</text>
+  <text x="70" y="164" font-family="Segoe UI, Tahoma, sans-serif" font-size="21" fill="#b9b0dd">مالية بائع إلكتروني: مطابقة التحويلات وتدقيق الرسوم وتوقع التحويل ومصير المرتجعات</text>
 
   <g font-family="Segoe UI, Tahoma, sans-serif">
     <rect x="70" y="200" width="250" height="118" rx="16" fill="#281f5c" stroke="#3b3173"/>
@@ -25,25 +25,25 @@
 
     <rect x="340" y="200" width="250" height="118" rx="16" fill="#281f5c" stroke="#3b3173"/>
     <rect x="340" y="200" width="250" height="6" rx="3" fill="#ff7a59"/>
-    <text x="362" y="238" font-size="17" fill="#b9b0dd">Expected payout · المتوقع</text>
+    <text x="362" y="238" font-size="17" fill="#b9b0dd">Expected payout · التحويل المتوقع</text>
     <text x="362" y="282" font-size="36" font-weight="800" fill="#f5f1ff">19,316.05</text>
     <text x="362" y="306" font-size="15" fill="#b9b0dd">fees 1,683.95 · net shipping 850</text>
 
     <rect x="610" y="200" width="250" height="118" rx="16" fill="#281f5c" stroke="#3b3173"/>
     <rect x="610" y="200" width="250" height="6" rx="3" fill="#ff5d7e"/>
-    <text x="632" y="238" font-size="17" fill="#b9b0dd">Payout variance · الفرق</text>
+    <text x="632" y="238" font-size="17" fill="#b9b0dd">Payout variance · فرق التحويل</text>
     <text x="632" y="282" font-size="36" font-weight="800" fill="#ff5d7e">-145.00</text>
     <text x="632" y="306" font-size="15" fill="#b9b0dd">received 16,743.55 · shortfall flagged</text>
 
     <rect x="880" y="200" width="250" height="118" rx="16" fill="#281f5c" stroke="#3b3173"/>
     <rect x="880" y="200" width="250" height="6" rx="3" fill="#3fd9a4"/>
-    <text x="902" y="238" font-size="17" fill="#b9b0dd">Contribution margin · الهامش</text>
+    <text x="902" y="238" font-size="17" fill="#b9b0dd">Contribution margin · هامش المساهمة</text>
     <text x="902" y="282" font-size="36" font-weight="800" fill="#3fd9a4">27.8%</text>
-    <text x="902" y="306" font-size="15" fill="#b9b0dd">6,066.05 EGP after COGS 13,250</text>
+    <text x="902" y="306" font-size="15" fill="#b9b0dd">6,066.05 EGP after cost of goods 13,250</text>
   </g>
 
   <g font-family="Segoe UI, Tahoma, sans-serif" font-size="18" fill="#f5f1ff">
-    <text x="70" y="378" font-weight="700">Net sales by channel · صافي المبيعات حسب القناة</text>
+    <text x="70" y="378" font-weight="700">Net sales by channel · صافي المبيعات لكل قناة</text>
     <text x="70" y="424">Marketplace SAMPLE</text>
     <rect x="330" y="404" width="620" height="24" rx="12" fill="#171136"/>
     <rect x="330" y="404" width="620" height="24" rx="12" fill="url(#accent)"/>
@@ -59,5 +59,5 @@
     <rect x="330" y="504" width="209" height="24" rx="12" fill="url(#accent)"/>
     <text x="970" y="524" font-weight="700">3,470</text>
   </g>
-  <text x="70" y="588" font-family="Segoe UI, Tahoma, sans-serif" font-size="16" fill="#b9b0dd">Illustration generated from SAMPLE seed values — not a screenshot · رسم توضيحي من قيم SAMPLE وليس لقطة شاشة · 18 orders · 3 channels · 7 SKUs · zero-difference checks 0.00</text>
+  <text x="70" y="588" font-family="Segoe UI, Tahoma, sans-serif" font-size="16" fill="#b9b0dd">Illustration from SAMPLE values, not a screenshot · رسم توضيحي من قيم SAMPLE وليس لقطة شاشة · 18 orders · 3 channels · 7 SKUs · fee claimable 65 · checks 0.00</text>
 </svg>

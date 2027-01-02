@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ecommerce-seller-finance.xlsx — SellerLedger workbook v4 (29/12/2026).
+"""Build ecommerce-seller-finance.xlsx — SellerLedger workbook v5 (02/01/2027).
 
 Standalone (openpyxl only). Usage:
     python3 build_workbook.py            # writes ecommerce-seller-finance.xlsx beside this file
@@ -10,7 +10,14 @@ Logic: net = gross - refund; commission = net * channel commission %;
 gateway = (net + shipCharged) * channel gateway %;
 expected payout = net + shipCharged - commission - gateway - shipCost;
 variance = received - expected (blank until payout arrives);
-COGS = 0 for returned orders, else qty * unitCost;
+COGS = disposition loss for returned discount/writeoff orders, else
+0 for other returned orders and qty * unitCost otherwise;
+v5 fee audit: actual commission/gateway from settlement statement, blank
+= not recorded (never zero); fee difference explains payout variance and
+never changes net sales or expected payout. Expected payout date =
+order date + channel settlement days (administrative estimate, not a
+channel promise). Return disposition loss enters COGS only for
+discount/writeoff; supplier recovery is an expected memo amount.
 contribution = net - COGS - commission - gateway - (shipCost - shipCharged).
 v4 clearing per channel: expected = received + pending - variance;
 clearing balance = expected - received = pending - variance;
@@ -32,11 +39,14 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.hyperlink import Hyperlink
 
-CHANNELS = [  # name, commission %, gateway %
-    ("متجر خاص SAMPLE", 0.0, 0.025),
-    ("منصة بيع SAMPLE", 0.12, 0.0),
-    ("قناة اجتماعية SAMPLE", 0.05, 0.018),
+CHANNELS = [  # name, commission %, gateway %, settlement days
+    ("متجر خاص SAMPLE", 0.0, 0.025, 3),
+    ("منصة بيع SAMPLE", 0.12, 0.0, 14),
+    ("قناة اجتماعية SAMPLE", 0.05, 0.018, 7),
 ]
+FEE_CLAIM_AR = ["لا مطالبة", "مطالبة مفتوحة", "تم استرداد فرق الرسوم", "تم رفض المطالبة"]
+DISPOSITION_AR = ["لا مصير بعد", "بانتظار الفحص", "إعادة إلى المخزون",
+                  "خصم القيمة (بيع مخفض)", "شطب تالف", "إرجاع إلى المورد"]
 SKUS = [  # sku, product, category, price, cost
     ("SKU-A", "سماعات لاسلكية SAMPLE", "إلكترونيات", 1200, 720),
     ("SKU-B", "حقيبة ظهر SAMPLE", "إكسسوارات", 850, 460),
@@ -184,7 +194,7 @@ def build(out_path):
     put(ws, 1, 1, "SellerLedger — مالية بائع إلكتروني (بيانات SAMPLE)",
         fill=TITLE_FILL, font=TITLE_FONT)
     ws.merge_cells("A1:C1")
-    put(ws, 2, 1, "الإصدار 4 — 29/12/2026 · أعده أحمد عزت أحمد · القاهرة وعن بعد",
+    put(ws, 2, 1, "الإصدار 5 — 02/01/2027 · أعده أحمد عزت أحمد · القاهرة وعن بعد",
         font=BOLD)
     ws.merge_cells("A2:C2")
     put(ws, 3, 1, "كل البيانات تجريبية ومكتوب عليها SAMPLE. الخلايا الصفراء للإدخال "
@@ -192,10 +202,13 @@ def build(out_path):
     ws.merge_cells("A3:C3")
     ws.row_dimensions[3].height = 34
     home_links = [
-        ("طلبات", "إدخال الطلبات والاحتياطي والنزاعات والإيداع البنكي"),
+        ("طلبات", "إدخال الطلبات والرسوم الفعلية ومصير المرتجعات والاحتياطي والنزاعات والإيداع البنكي"),
         ("قنوات وعمولات", "نسب العمولة ورسوم البوابة ومجاميع كل قناة"),
         ("مطابقة التحويلات", "المتوقع مقابل المستلم والفرق وبانتظار التحويل"),
         ("حساب وسيط القنوات", "إثبات رصيد الوسيط والاحتياطي والنزاعات وفجوة الإيداع"),
+        ("تدقيق الرسوم", "العمولة ورسوم البوابة الفعلية مقابل المتوقعة ومطالبات فروق الرسوم"),
+        ("توقع التحويلات", "شرائح التحويلات المنتظرة حسب تاريخ التحويل المتوقع"),
+        ("مصير المرتجعات", "تكلفة المرتجع وقيمة الاسترداد وخسارة المصير والمناولة"),
         ("استثناءات التحويل", "مجموع الفروق حسب السبب"),
         ("أعمار مستحقات القنوات", "بانتظار التحويل حسب مدة الانتظار"),
         ("هامش SKU", "هامش مساهمة كل صنف"),
@@ -221,7 +234,11 @@ def build(out_path):
             ("صافي المبيعات", "لوحة!B6"), ("التحويل المتوقع", "لوحة!B12"),
             ("فرق التحويل", "لوحة!B14"), ("رصيد الحساب الوسيط المتبقي", "لوحة!B23"),
             ("احتياطي محتجز متبق", "لوحة!B24"), ("فجوة الإيداع البنكي", "لوحة!B27"),
-            ("مدفوع ولم يشحن — قيمة مذكرة", "لوحة!B29")], kpi_start + 1):
+            ("مدفوع ولم يشحن — قيمة مذكرة", "لوحة!B29"),
+            ("فرق الرسوم المسجلة", "لوحة!B30"),
+            ("قابل للمطالبة من فرق الرسوم", "لوحة!B31"),
+            ("تحويلات متأخرة عن التاريخ المتوقع", "لوحة!B34"),
+            ("خسارة مصير المرتجعات", "لوحة!B35")], kpi_start + 1):
         put(ws, i, 1, label)
         put(ws, i, 2, f"={ref}", fill=BLUE, fmt=MONEY)
 
@@ -240,10 +257,13 @@ def build(out_path):
         ("• التحويل المتوقع = صافي المبيعات + الشحن المحصل من العميل − عمولة القناة − رسوم بوابة الدفع − تكلفة الشحن.", NORMAL, None),
         ("  افتراض واضح: تخصم تكلفة الشحن قبل التحويل في كل قنوات البيع، حتى تكون المقارنة موحدة.", NORMAL, None),
         ("• فرق التحويل = المبلغ المستلم فعلا − التحويل المتوقع، ويظهر بعد وصول التحويل فقط. اترك مبلغ التحويل المستلم فارغا إذا لم يصل بعد.", NORMAL, None),
-        ("• تكلفة البضاعة المباعة = صفر للطلب المرتجع لأن الصنف عاد إلى المخزون، وفي غير ذلك تساوي الكمية × تكلفة الوحدة.", NORMAL, None),
+        ("• تكلفة البضاعة المباعة: للمرتجع خصم القيمة أو الشطب تساوي خسارة المصير (تكلفة المرتجع − قيمة الاسترداد)، ولغيره من المرتجعات صفر، وفي غير المرتجع تساوي الكمية × تكلفة الوحدة.", NORMAL, None),
         ("• هامش المساهمة = صافي المبيعات − تكلفة البضاعة المباعة − عمولة القناة − رسوم بوابة الدفع − (تكلفة الشحن − الشحن المحصل).", NORMAL, None),
         ("الأوراق: الرئيسية أولا وفيها روابط لكل ورقة، ثم طلبات (60 صفا وفيها صفوف احتياطية) · قنوات وعمولات · مطابقة التحويلات · حساب وسيط القنوات · استثناءات التحويل · أعمار مستحقات القنوات · هامش SKU · درجة الصنف والإعلان · لوحة · فحوصات المطابقة، ودليل الاستخدام آخر ورقة. في كل ورقة رابط عودة إلى الرئيسية. التواريخ خلايا تاريخ حقيقية بصيغة يوم/شهر/سنة.", NORMAL, None),
-        ("الإصدار 4 — 29/12/2026: حساب وسيط لكل قناة مع إثبات رصيد، واحتياطي محتجز، وسجل نزاعات رد مدفوعات، وفجوة إيداع بنكي، ومدفوع ولم يشحن كمذكرة التزام، مع درجة كل صنف ونقطة تعادل الإعلان من الإصدار السابق.", BOLD, None),
+        ("الإصدار 5 — 02/01/2027: تدقيق رسوم فعلي لكل طلب ومطالبات فروق الرسوم، وتوقع تاريخ التحويل حسب أيام تسوية القناة، ومصير المرتجعات وقيمة استردادها، مع الحساب الوسيط والاحتياطي والنزاعات وفجوة الإيداع ومدفوع ولم يشحن من الإصدار السابق.", BOLD, None),
+        ("• تدقيق الرسوم: سجل العمولة الفعلية ورسوم بوابة الدفع الفعلية من كشف التسوية، والفارغ يعني غير مسجل ولا يفترض صفرا. فرق كل رسم = الفعلي − المتوقع، والقابل للمطالبة هو الجزء الموجب فقط. فرق الرسوم تفسير محتمل لفرق التحويل ولا يغير صافي المبيعات ولا التحويل المتوقع حتى لا يحسب مرتين، وهو سبب تحقيق وليس إثبات زيادة.", NORMAL, None),
+        ("• توقع التحويلات: تاريخ التحويل المتوقع = تاريخ الطلب + أيام تسوية القناة من ورقة قنوات وعمولات، وهو تقدير إداري للمتابعة وليس وعدا من القناة. الشرائح: متأخر عن التاريخ المتوقع، خلال 7 أيام، من 8 إلى 14 يوم، بعد 14 يوم.", NORMAL, None),
+        ("• مصير المرتجعات: حدد مصير كل مرتجع بعد الفحص. خسارة المصير عند خصم القيمة أو الشطب فقط تدخل تكلفة البضاعة المباعة، وإعادة المخزون وبانتظار الفحص والإرجاع للمورد لا تدخلها، وقيمة استرداد المورد متوقعة كمذكرة. إجمالي تكلفة المصير = خسارة المصير + تكلفة المناولة.", NORMAL, None),
         ("• الحساب الوسيط لكل قناة: التحويل المتوقع الكلي = المستلم + بانتظار التحويل − فرق التحويل. رصيد الوسيط المتبقي = المتوقع − المستلم، ويساوي بانتظار التحويل − فرق التحويل.", NORMAL, None),
         ("• الاحتياطي المحتجز مبلغ حجزته القناة أو البوابة من التسوية، والمفرج عنه ما عاد إليك، والمتبقي = المحتجز − المفرج عنه. سجل تاريخ الإفراج المتوقع وتابع أي متبق فات تاريخه.", NORMAL, None),
         ("• النزاع يسجل على الطلب: مفتوح أو تم كسبه أو تمت خسارته، مع المبلغ والرسوم وتاريخ استحقاق الرد والمسؤول والخطوة التالية. النزاع المفتوح يعزل في الحساب الوسيط ولا يغير صافي المبيعات، والمكسب يعني أن المبلغ استرد ودخل في المستلم، وخسارة النزاع تظهر منفصلة بمبلغه + رسومه.", NORMAL, None),
@@ -275,15 +295,22 @@ def build(out_path):
                "تاريخ فتح النزاع", "تاريخ استحقاق الرد على النزاع",
                "مسؤول متابعة النزاع", "الخطوة التالية في النزاع",
                "مبلغ الإيداع البنكي", "تاريخ الإيداع البنكي", "فجوة الإيداع",
-               "قيمة مذكرة مدفوع ولم يشحن"]
+               "قيمة مذكرة مدفوع ولم يشحن",
+               "العمولة الفعلية", "رسوم بوابة الدفع الفعلية", "حالة مطالبة الرسوم",
+               "مسؤول مطالبة الرسوم", "تاريخ استحقاق مطالبة الرسوم",
+               "فرق العمولة", "فرق رسوم البوابة", "إجمالي فرق الرسوم",
+               "قابل للمطالبة", "تاريخ التحويل المتوقع", "مصير المرتجع",
+               "قيمة استرداد المرتجع", "تكلفة مناولة المرتجع",
+               "تكلفة المرتجع", "خسارة مصير المرتجع"]
     widths = [12, 12, 20, 10, 24, 13, 9, 12, 12, 14, 14, 14, 11, 11, 12, 12, 14, 14, 12, 12, 14, 13, 16, 22, 22, 30,
-              14, 15, 16, 12, 16, 12, 11, 14, 17, 20, 22, 14, 15, 12, 18]
+              14, 15, 16, 12, 16, 12, 11, 14, 17, 20, 22, 14, 15, 12, 18,
+              14, 17, 20, 20, 18, 13, 15, 15, 13, 17, 20, 16, 16, 13, 15]
     setup_sheet(ws, widths)
     for c, h in enumerate(headers, 1):
         ws.cell(row=1, column=c, value=h)
     style_header(ws, 1, len(headers))
-    ws.auto_filter.ref = f"A1:AO{ORDERS_LAST}"
-    back_link(ws, 42)
+    ws.auto_filter.ref = f"A1:BD{ORDERS_LAST}"
+    back_link(ws, 57)
     ch_range = f"'قنوات وعمولات'!$A$2:$A${CH_LAST}"
     for r in range(2, ORDERS_LAST + 1):
         seed = SEED[r - 2] if r - 2 < len(SEED) else None
@@ -296,7 +323,24 @@ def build(out_path):
             v4 = SEED_V4.get(oid, (0, 0, None, "لا نزاع", 0, 0, None, None, "", "", "same"))
             bank = None if (received is None or v4[10] == "none") else \
                 (r2(received - 100) if v4[10] == "minus100" else received)
+            _net = qty * SKUS[sk][3] - refund
+            _exp_comm = r2(_net * CHANNELS[ch][1])
+            _exp_gw = r2((_net + ship_ch) * CHANNELS[ch][2])
+            _act_comm = None if received is None else _exp_comm
+            _act_gw = None if received is None else _exp_gw
+            _claim = ("لا مطالبة", None, None)
+            if oid == "ORD-1002":
+                _act_comm = r2(_exp_comm + 45)
+                _claim = ("مطالبة مفتوحة", "البائع SAMPLE", today - timedelta(days=1))
+            if oid == "ORD-1009":
+                _act_gw = r2(_exp_gw + 20)
+                _claim = ("مطالبة مفتوحة", "البائع SAMPLE", today + timedelta(days=7))
+            _disp = ("بانتظار الفحص", 0, 0) if status == "returned" else ("لا مصير بعد", 0, 0)
+            if oid == "ORD-1008":
+                _disp = ("إعادة إلى المخزون", qty * SKUS[sk][4], 25)
             inputs = {1: oid, 2: today - timedelta(days=days), 24: v2[0],
+                      42: _act_comm, 43: _act_gw, 44: _claim[0], 45: _claim[1],
+                      46: _claim[2], 52: _disp[0], 53: _disp[1], 54: _disp[2],
                       25: v2[1] or None, 26: v2[2] or None,
                       27: v4[0], 28: v4[1],
                       29: (today + timedelta(days=v4[2])) if v4[2] is not None else None,
@@ -311,9 +355,11 @@ def build(out_path):
                       7: qty, 8: SKUS[sk][3], 9: SKUS[sk][4], 11: refund,
                       13: ship_ch, 14: ship_cost, 18: received, 22: STATUS_AR[status]}
         for col in (1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13, 14, 18, 22, 24, 25, 26,
-                    27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39):
-            fmt = "dd/mm/yyyy" if col in (2, 29, 34, 35, 39) else \
-                (MONEY if col in (8, 9, 11, 13, 14, 18, 27, 28, 32, 33, 38) else None)
+                    27, 28, 29, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+                    42, 43, 44, 45, 46, 52, 53, 54):
+            fmt = "dd/mm/yyyy" if col in (2, 29, 34, 35, 39, 46) else \
+                (MONEY if col in (8, 9, 11, 13, 14, 18, 27, 28, 32, 33, 38,
+                                  42, 43, 53, 54) else None)
             put(ws, r, col, inputs.get(col), fill=YELLOW, fmt=fmt)
         formulas = {
             10: f'=IF($A{r}="","",ROUND($G{r}*$H{r},2))',
@@ -322,16 +368,30 @@ def build(out_path):
             16: f'=IF($A{r}="","",ROUND(($L{r}+$M{r})*INDEX(\'قنوات وعمولات\'!$C$2:$C${CH_LAST},MATCH($C{r},{ch_range},0)),2))',
             17: f'=IF($A{r}="","",$L{r}+$M{r}-$O{r}-$P{r}-$N{r})',
             19: f'=IF(OR($A{r}="",$R{r}=""),"",$R{r}-$Q{r})',
-            20: f'=IF($A{r}="","",IF($V{r}="مرتجع",0,ROUND($G{r}*$I{r},2)))',
+            20: (f'=IF($A{r}="","",IF($V{r}="مرتجع",'
+                 f'IF(OR($AZ{r}="خصم القيمة (بيع مخفض)",$AZ{r}="شطب تالف"),$BD{r},0),'
+                 f'ROUND($G{r}*$I{r},2)))'),
             21: f'=IF($A{r}="","",$L{r}-$T{r}-$O{r}-$P{r}-($N{r}-$M{r}))',
             23: (f'=IF($A{r}="","",IF($R{r}="","بانتظار التحويل",'
                  f'IF($S{r}<-0.01,"عجز",IF($S{r}>0.01,"زيادة","مطابق"))))'),
             30: f'=IF($A{r}="","",ROUND($AA{r}-$AB{r},2))',
             40: f'=IF(OR($A{r}="",$R{r}="",$AL{r}=""),"",ROUND($R{r}-$AL{r},2))',
             41: f'=IF($A{r}="","",IF($V{r}="قيد الشحن",ROUND($L{r}+$M{r},2),0))',
+            47: f'=IF(OR($A{r}="",$AP{r}=""),"",ROUND($AP{r}-$O{r},2))',
+            48: f'=IF(OR($A{r}="",$AQ{r}=""),"",ROUND($AQ{r}-$P{r},2))',
+            49: f'=IF(AND($AU{r}="",$AV{r}=""),"",ROUND(IF($AU{r}="",0,$AU{r})+IF($AV{r}="",0,$AV{r}),2))',
+            50: f'=IF($A{r}="","",ROUND(MAX(IF($AU{r}="",0,$AU{r}),0)+MAX(IF($AV{r}="",0,$AV{r}),0),2))',
+            51: (f'=IF($A{r}="","",$B{r}+IF(INDEX(\'قنوات وعمولات\'!$N$2:$N${CH_LAST},'
+                 f'MATCH($C{r},{ch_range},0))="",7,'
+                 f'INDEX(\'قنوات وعمولات\'!$N$2:$N${CH_LAST},MATCH($C{r},{ch_range},0))))'),
+            55: f'=IF($A{r}="","",IF($V{r}="مرتجع",ROUND($G{r}*$I{r},2),0))',
+            56: (f'=IF($A{r}="","",IF(AND($V{r}="مرتجع",'
+                 f'OR($AZ{r}="خصم القيمة (بيع مخفض)",$AZ{r}="شطب تالف")),'
+                 f'ROUND($BC{r}-$BA{r},2),0))'),
         }
         for col, f in formulas.items():
-            put(ws, r, col, f, fill=BLUE, fmt=MONEY if col != 23 else None)
+            fmt = "dd/mm/yyyy" if col == 51 else (MONEY if col != 23 else None)
+            put(ws, r, col, f, fill=BLUE, fmt=fmt)
     dv_ch = DataValidation(type="list", formula1='"' + ",".join(c[0] for c in CHANNELS) + '"', allow_blank=True)
     dv_sku = DataValidation(type="list", formula1='"' + ",".join(s[0] for s in SKUS) + '"', allow_blank=True)
     dv_st = DataValidation(type="list", formula1='"' + ",".join(STATUS_AR.values()) + '"', allow_blank=True)
@@ -353,12 +413,28 @@ def build(out_path):
                                  showErrorMessage=True,
                                  errorTitle="احتياطي غير صالح",
                                  error="المفرج عنه لا يزيد على المحتجز")
+    dv_claim = DataValidation(type="list", formula1='"' + ",".join(FEE_CLAIM_AR) + '"', allow_blank=True)
+    dv_disp = DataValidation(type="list", formula1='"' + ",".join(DISPOSITION_AR) + '"', allow_blank=True)
+    dv_nonneg3 = DataValidation(type="decimal", operator="greaterThanOrEqual",
+                               formula1="0", allow_blank=True,
+                               showErrorMessage=True,
+                               errorTitle="قيمة غير صالحة",
+                               error="أدخل رقما غير سالب أو اتركه فارغا إذا لم يسجل")
+    dv_recovery = DataValidation(type="decimal", operator="lessThanOrEqual",
+                                 formula1="BC2", allow_blank=True,
+                                 showErrorMessage=True,
+                                 errorTitle="قيمة استرداد غير صالحة",
+                                 error="قيمة الاسترداد لا تزيد على تكلفة المرتجع")
     for dv, rng in ((dv_ch, f"C2:C{ORDERS_LAST}"), (dv_sku, f"D2:D{ORDERS_LAST}"),
                     (dv_st, f"V2:V{ORDERS_LAST}"), (dv_ret, f"X2:X{ORDERS_LAST}"),
                     (dv_rsn, f"Y2:Y{ORDERS_LAST}"), (dv_dis, f"AE2:AE{ORDERS_LAST}"),
                     (dv_nonneg, f"AA2:AA{ORDERS_LAST}"),
                     (dv_released, f"AB2:AB{ORDERS_LAST}"),
-                    (dv_nonneg2, f"AF2:AG{ORDERS_LAST}")):
+                    (dv_nonneg2, f"AF2:AG{ORDERS_LAST}"),
+                    (dv_claim, f"AR2:AR{ORDERS_LAST}"),
+                    (dv_disp, f"AZ2:AZ{ORDERS_LAST}"),
+                    (dv_nonneg3, f"AP2:AQ{ORDERS_LAST}"),
+                    (dv_recovery, f"BA2:BA{ORDERS_LAST}")):
         ws.add_data_validation(dv)
         dv.add(rng)
 
@@ -368,20 +444,22 @@ def build(out_path):
 
     # ---------- قنوات وعمولات ----------
     ws = wb.create_sheet("قنوات وعمولات")
-    back_link(ws, 14)
+    back_link(ws, 15)
     headers = ["قناة البيع", "عمولة القناة %", "بوابة الدفع %", "عدد الطلبات", "إجمالي المبيعات",
                "المسترد", "صافي المبيعات", "العمولات", "رسوم البوابات", "التحويل المتوقع",
-               "التحويل المستلم", "فرق التحويل", "بانتظار التحويل"]
-    setup_sheet(ws, [24, 14, 14, 12, 15, 12, 15, 12, 13, 15, 15, 13, 15])
+               "التحويل المستلم", "فرق التحويل", "بانتظار التحويل",
+               "أيام التسوية المتوقعة"]
+    setup_sheet(ws, [24, 14, 14, 12, 15, 12, 15, 12, 13, 15, 15, 13, 15, 17])
     for c, h in enumerate(headers, 1):
         ws.cell(row=1, column=c, value=h)
     style_header(ws, 1, len(headers))
-    ws.auto_filter.ref = f"A1:M{CH_LAST}"
+    ws.auto_filter.ref = f"A1:N{CH_LAST}"
     for r in range(2, CH_LAST + 1):
-        ch = CHANNELS[r - 2] if r - 2 < len(CHANNELS) else (None, None, None)
+        ch = CHANNELS[r - 2] if r - 2 < len(CHANNELS) else (None, None, None, None)
         put(ws, r, 1, ch[0], fill=YELLOW)
         put(ws, r, 2, ch[1], fill=YELLOW, fmt=PCT)
         put(ws, r, 3, ch[2], fill=YELLOW, fmt=PCT)
+        put(ws, r, 14, ch[3], fill=YELLOW)
         crit = f"{oc('C')},$A{r}"
         formulas = {
             4: f'=IF($A{r}="","",COUNTIFS({crit}))',
@@ -397,6 +475,13 @@ def build(out_path):
         }
         for col, f in formulas.items():
             put(ws, r, col, f, fill=BLUE, fmt=None if col == 4 else MONEY)
+    dv_settle = DataValidation(type="whole", operator="between",
+                               formula1="0", formula2="90", allow_blank=True,
+                               showErrorMessage=True,
+                               errorTitle="أيام تسوية غير صالحة",
+                               error="أدخل عددا صحيحا من 0 إلى 90 يوم")
+    ws.add_data_validation(dv_settle)
+    dv_settle.add(f"N2:N{CH_LAST}")
     tr = CH_LAST + 2
     put(ws, tr, 1, "الإجمالي", font=BOLD)
     for col in range(4, 14):
@@ -481,6 +566,121 @@ def build(out_path):
                    end_row=clr_total + 2, end_column=14)
     ws.row_dimensions[clr_total + 2].height = 36
 
+    # ---------- تدقيق الرسوم (v5) ----------
+    ws = wb.create_sheet("تدقيق الرسوم")
+    back_link(ws, 5)
+    setup_sheet(ws, [44, 18, 18, 62], landscape=False)
+    for c, htxt in enumerate(["المؤشر", "العمولة", "رسوم بوابة الدفع", "ملاحظة"], 1):
+        ws.cell(row=1, column=c, value=htxt)
+    style_header(ws, 1, 4)
+    fee_rows = [
+        ("المتوقع للطلبات المسجلة",
+         f'=SUMPRODUCT(--(طلبات!$AP$2:$AP${ORDERS_LAST}<>""),طلبات!$O$2:$O${ORDERS_LAST})',
+         f'=SUMPRODUCT(--(طلبات!$AQ$2:$AQ${ORDERS_LAST}<>""),طلبات!$P$2:$P${ORDERS_LAST})',
+         "الفعلي الفارغ غير مسجل ولا يفترض صفرا"),
+        ("الفعلي من كشف التسوية",
+         f"=SUM({oc('AP')})", f"=SUM({oc('AQ')})", ""),
+        ("الفرق (فعلي − متوقع)",
+         f"=SUM({oc('AU')})", f"=SUM({oc('AV')})",
+         "تفسير محتمل لفرق التحويل، لا يغير صافي المبيعات ولا التحويل المتوقع"),
+        ("قابل للمطالبة (الجزء الموجب)",
+         f'=SUMIF({oc("AU")},">0")', f'=SUMIF({oc("AV")},">0")', ""),
+        ("فروق سالبة",
+         f'=SUMIF({oc("AU")},"<0")', f'=SUMIF({oc("AV")},"<0")', ""),
+        ("عدد الطلبات المسجلة الرسوم",
+         f"=COUNT({oc('AP')})", f"=COUNT({oc('AQ')})", ""),
+    ]
+    for i, (label, fc, fg, note) in enumerate(fee_rows, 2):
+        put(ws, i, 1, label, font=BOLD)
+        put(ws, i, 2, fc, fill=BLUE, fmt=None if i == 7 else MONEY)
+        put(ws, i, 3, fg, fill=BLUE, fmt=None if i == 7 else MONEY)
+        put(ws, i, 4, note)
+    fee_extra = [
+        ("إجمالي فرق الرسوم المسجلة", f"=SUM({oc('AW')})", MONEY),
+        ("إجمالي قابل للمطالبة", f"=SUM({oc('AX')})", MONEY),
+        ("طلبات مدققة (الرسمان مسجلان)",
+         f"=SUMPRODUCT(--ISNUMBER({oc('AP')}),--ISNUMBER({oc('AQ')}))", None),
+        ("طلبات غير مدققة (لا رسم مسجل)",
+         f'=COUNTA({oc("A")})-SUMPRODUCT(--(ISNUMBER({oc("AP")})+ISNUMBER({oc("AQ")})>0))', None),
+        ("مطالبات مفتوحة", f'=COUNTIF({oc("AR")},"مطالبة مفتوحة")', None),
+        ("مبلغ المطالبات المفتوحة القابل للمطالبة",
+         f'=SUMIFS({oc("AX")},{oc("AR")},"مطالبة مفتوحة")', MONEY),
+        ("مطالبات فات تاريخ استحقاقها",
+         f'=COUNTIFS({oc("AR")},"مطالبة مفتوحة",{oc("AT")},"<"&TODAY(),{oc("AT")},"<>"&"")', None),
+        ("مبلغ المطالبات المتأخرة القابل للمطالبة",
+         f'=SUMIFS({oc("AX")},{oc("AR")},"مطالبة مفتوحة",{oc("AT")},"<"&TODAY())', MONEY),
+    ]
+    for i, (label, formula, fmt) in enumerate(fee_extra, 9):
+        put(ws, i, 1, label, font=BOLD)
+        put(ws, i, 2, formula, fill=BLUE, fmt=fmt)
+    put(ws, 18, 1, "الفرق سبب تحقيق وليس إثبات زيادة. تابع كل مطالبة بمسؤول وتاريخ استحقاق في ورقة الطلبات.")
+    ws.merge_cells("A18:D18")
+
+    # ---------- توقع التحويلات (v5) ----------
+    ws = wb.create_sheet("توقع التحويلات")
+    back_link(ws, 4)
+    setup_sheet(ws, [36, 16, 20], landscape=False)
+    for c, htxt in enumerate(["شريحة التوقع", "عدد الطلبات", "المبلغ المتوقع"], 1):
+        ws.cell(row=1, column=c, value=htxt)
+    style_header(ws, 1, 3)
+    forecast_crit = [
+        ("متأخر عن التاريخ المتوقع",
+         [f'{oc("AY")},"<"&TODAY()']),
+        ("خلال 7 أيام",
+         [f'{oc("AY")},">="&TODAY()', f'{oc("AY")},"<="&TODAY()+7']),
+        ("من 8 إلى 14 يوم",
+         [f'{oc("AY")},">"&TODAY()+7', f'{oc("AY")},"<="&TODAY()+14']),
+        ("بعد 14 يوم",
+         [f'{oc("AY")},">"&TODAY()+14']),
+    ]
+    for i, (label, crit) in enumerate(forecast_crit, 2):
+        put(ws, i, 1, label, font=BOLD)
+        put(ws, i, 2, f'=COUNTIFS({oc("R")},"=",{oc("A")},"<>",' + ",".join(crit) + ")",
+            fill=BLUE)
+        put(ws, i, 3, f'=SUMIFS({oc("Q")},{oc("R")},"=",{oc("A")},"<>",'
+            + ",".join(crit) + ")", fill=BLUE, fmt=MONEY)
+    put(ws, 6, 1, "الإجمالي بانتظار التحويل", font=BOLD)
+    put(ws, 6, 2, "=SUM(B2:B5)", fill=BLUE, font=BOLD)
+    put(ws, 6, 3, "=SUM(C2:C5)", fill=BLUE, fmt=MONEY, font=BOLD)
+    put(ws, 8, 1, "تاريخ التحويل المتوقع = تاريخ الطلب + أيام تسوية القناة. "
+                   "تقدير إداري للمتابعة وليس وعدا من القناة.")
+    ws.merge_cells("A8:C8")
+    ws.row_dimensions[8].height = 34
+
+    # ---------- مصير المرتجعات (v5) ----------
+    ws = wb.create_sheet("مصير المرتجعات")
+    back_link(ws, 8)
+    setup_sheet(ws, [28, 12, 16, 16, 16, 16, 20])
+    for c, htxt in enumerate(["مصير المرتجع", "العدد", "تكلفة المرتجع",
+                              "قيمة الاسترداد", "خسارة المصير",
+                              "تكلفة المناولة", "إجمالي تكلفة المصير"], 1):
+        ws.cell(row=1, column=c, value=htxt)
+    style_header(ws, 1, 7)
+    for i, disp in enumerate(DISPOSITION_AR, 2):
+        put(ws, i, 1, disp, font=BOLD)
+        crit = f'{oc("AZ")},$A{i},{oc("V")},"مرتجع"'
+        put(ws, i, 2, f"=COUNTIFS({crit})", fill=BLUE)
+        put(ws, i, 3, f"=SUMIFS({oc('BC')},{crit})", fill=BLUE, fmt=MONEY)
+        put(ws, i, 4, f"=SUMIFS({oc('BA')},{crit})", fill=BLUE, fmt=MONEY)
+        put(ws, i, 5, f"=SUMIFS({oc('BD')},{crit})", fill=BLUE, fmt=MONEY)
+        put(ws, i, 6, f"=SUMIFS({oc('BB')},{crit})", fill=BLUE, fmt=MONEY)
+        put(ws, i, 7, f"=E{i}+F{i}", fill=BLUE, fmt=MONEY)
+    put(ws, 8, 1, "الإجمالي", font=BOLD)
+    for col in range(2, 8):
+        letter = get_column_letter(col)
+        put(ws, 8, col, f"=SUM({letter}2:{letter}7)", fill=BLUE,
+            fmt=None if col == 2 else MONEY, font=BOLD)
+    put(ws, 10, 1, "بانتظار الفحص (بانتظار الفحص + لا مصير بعد)", font=BOLD)
+    put(ws, 10, 2, '=COUNTIFS(' + oc("V") + ',"مرتجع",' + oc("AZ") + ',"بانتظار الفحص")'
+        '+COUNTIFS(' + oc("V") + ',"مرتجع",' + oc("AZ") + ',"لا مصير بعد")', fill=BLUE)
+    put(ws, 11, 1, "قيمة استرداد إرجاع للمورد متوقعة كمذكرة", font=BOLD)
+    put(ws, 11, 2, f'=SUMIFS({oc("BA")},{oc("AZ")},"إرجاع إلى المورد",{oc("V")},"مرتجع")',
+        fill=BLUE, fmt=MONEY)
+    put(ws, 13, 1, "خسارة الخصم/الشطب فقط تدخل تكلفة البضاعة المباعة. "
+                   "إجمالي تكلفة المصير = خسارة المصير + تكلفة المناولة.")
+    ws.merge_cells("A13:G13")
+
+
     # ---------- استثناءات التحويل (v2) ----------
     ws = wb.create_sheet("استثناءات التحويل")
     back_link(ws, 5)
@@ -530,7 +730,7 @@ def build(out_path):
         [f'{oc("B")},">="&$B$1-60', f'{oc("B")},"<"&$B$1-30'],
         [f'{oc("B")},"<"&$B$1-60'],
     ]
-    for i, (ch_name, _c, _g) in enumerate(CHANNELS, 3):
+    for i, (ch_name, _c, _g, _s) in enumerate(CHANNELS, 3):
         put(ws, i, 1, ch_name)
         for j, cr in enumerate(crit, 2):
             put(ws, i, j, f'=SUMIFS({oc("Q")},{oc("C")},$A{i},{oc("R")},"=",'
@@ -671,6 +871,22 @@ def build(out_path):
          "مذكرة التزام فقط، ليس إيرادا مكتملا"),
         ("مدفوع ولم يشحن — قيمة مذكرة", f"=SUM({oc('AO')})", MONEY,
          "صافي المبيعات + الشحن المحصل لطلبات قيد الشحن"),
+        ("فرق الرسوم المسجلة", f"=SUM({oc('AW')})", MONEY,
+         "فعلي مسجل − متوقع مقابل، تفسير محتمل لفرق التحويل"),
+        ("قابل للمطالبة من فرق الرسوم", f"=SUM({oc('AX')})", MONEY,
+         "الجزء الموجب فقط من فروق الرسوم"),
+        ("مطالبات فرق رسوم مفتوحة",
+         f'=COUNTIF({oc("AR")},"مطالبة مفتوحة")', None, ""),
+        ("مطالبات رسوم فات استحقاقها",
+         f'=COUNTIFS({oc("AR")},"مطالبة مفتوحة",{oc("AT")},"<"&TODAY(),{oc("AT")},"<>"&"")',
+         None, ""),
+        ("تحويلات متأخرة عن التاريخ المتوقع", "='توقع التحويلات'!C2", MONEY,
+         "تقدير إداري وليس وعدا من القناة"),
+        ("خسارة مصير المرتجعات", f"=SUM({oc('BD')})", MONEY,
+         "خصم القيمة/الشطب فقط، وتدخل تكلفة البضاعة المباعة"),
+        ("تكلفة مناولة المرتجعات", f"=SUM({oc('BB')})", MONEY, "منفصلة عن المساهمة"),
+        ("مرتجعات بانتظار الفحص", "='مصير المرتجعات'!B10", None,
+         "بانتظار الفحص أو بلا مصير بعد"),
     ]
     for i, (label, formula, fmt, note) in enumerate(kpis, 2):
         put(ws, i, 1, label, font=BOLD)
@@ -715,6 +931,17 @@ def build(out_path):
          f"-'حساب وسيط القنوات'!J{clr_total})"),
         ("مجموع احتياطي متبق الطلبات − احتياطي متبق الحساب الوسيط",
          f"=SUM({oc('AD')})-'حساب وسيط القنوات'!G{clr_total}"),
+        ("فرق الرسوم المسجلة − (الفعلي المسجل − المتوقع المقابل)",
+         "='تدقيق الرسوم'!B9-(('تدقيق الرسوم'!B3+'تدقيق الرسوم'!C3)"
+         "-('تدقيق الرسوم'!B2+'تدقيق الرسوم'!C2))"),
+        ("القابل للمطالبة + الفروق السالبة − إجمالي فرق الرسوم",
+         "='تدقيق الرسوم'!B10+('تدقيق الرسوم'!B6+'تدقيق الرسوم'!C6)-'تدقيق الرسوم'!B9"),
+        ("مجموع شرائح توقع التحويلات − بانتظار التحويل",
+         "='توقع التحويلات'!C6-لوحة!B15"),
+        ("خسارة مصير الخصم/الشطب + قيمة استردادهما − تكلفتهما",
+         "=('مصير المرتجعات'!E5+'مصير المرتجعات'!E6)"
+         "+('مصير المرتجعات'!D5+'مصير المرتجعات'!D6)"
+         "-('مصير المرتجعات'!C5+'مصير المرتجعات'!C6)"),
     ]
     for i, (label, formula) in enumerate(checks, 2):
         put(ws, i, 1, label)
